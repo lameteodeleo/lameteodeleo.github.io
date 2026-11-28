@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-rNzHzhGaZqcVz/1aj3NP5aRBlic+xumKwveA4uoAkgQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-GjYaREHOMvDqIFDhmyj0oiyuNZ1bKEVJMgaF51KsAnk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3738,8 +3738,15 @@ async function renderSuivi(){const el=$("suiviJeu");if(!el)return;
   const som=(k,de)=>jours.filter(d=>d>=de&&d<=auj).reduce((a,d)=>a+(J[d][k]||0),0), A=J[auj]||{};
   const nbJ=Math.max(1,jours.filter(d=>d>=sept&&d<=auj).length), visMoy=Math.round(som("vis",sept)/nbJ), jA=jours.filter(d=>d>=sept&&d<=auj&&J[d].vapp!=null), appMoy=jA.length?Math.round(jA.reduce((x,d)=>x+J[d].vapp,0)/jA.length):0, reg=som("regulier",lun);
   const ab=S.abo||{}, dA=Object.keys(ab).sort().pop(), a0=dA?ab[dA]:{}, fb=a0.fb||0, ig=a0.ig||0, tot=fb+ig;
-  const jauge=(lab,v,max)=>{const k=Math.min(1,v/max), ok=v>=max;return '<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:.9rem"><span>'+lab+'</span><b>'+v+' / '+max+(ok?" ✅":"")+'</b></div><div style="height:8px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden"><div style="height:100%;width:'+Math.round(k*100)+'%;background:'+(ok?"var(--ok)":"var(--brand)")+'"></div></div></div>'};
-  const pret=reg>=30&&(tot>=300||visMoy>=100);
+  // Feuille de route : une seule jauge, celle du prochain palier pas encore atteint
+  const PALIERS=[{nom:"💛 Lien de dons",quoi:"le lien « Soutenir » dans À propos",c:[["Abonnés",tot,100]]},
+    {nom:"🏆 Météorologue du mois",quoi:"le meilleur joueur du mois mis à l'honneur dans un Reel",c:[["Joueurs réguliers",reg,30]]},
+    {nom:"💛 Badge Soutien",quoi:"le badge des donateurs dans le jeu",c:[["Abonnés",tot,500]]},
+    {nom:"🎁 Partenaire du jeu",quoi:"un commerce local offre le cadeau du Météorologue du mois",c:[["Abonnés",tot,1000],["Joueurs réguliers",reg,50]]}];
+  const fait=p=>p.c.every(([,v,m])=>v>=m), proch=PALIERS.find(p=>!fait(p)), acquis=PALIERS.filter(fait);
+  const jaugePalier=p=>{const k=Math.min(...p.c.map(([,v,m])=>Math.min(1,v/m)));return '<div style="margin-top:8px;font-weight:700">Prochain palier : '+p.nom+'</div><div class="sub">'+p.quoi+'</div>'+
+    '<div style="height:10px;border-radius:6px;background:var(--line);margin-top:8px;overflow:hidden"><div style="height:100%;width:'+Math.round(k*100)+'%;background:var(--brand)"></div></div>'+
+    '<div class="sub" style="margin-top:6px">'+p.c.map(([l,v,m])=>l+'&nbsp;: <b>'+v+'&nbsp;/&nbsp;'+m+'</b>'+(v>=m?" ✅":"")).join(" · ")+'</div>'};
   el.innerHTML='<div class="sub" style="line-height:1.7">'+
     '👥 <b>Visiteurs</b> : '+(A.vis||0)+' aujourd\'hui · '+visMoy+' par jour en moyenne ('+(nbJ>=7?"7 jours":"sur "+nbJ+" jour"+(nbJ>1?"s":"")+", le suivi vient de commencer")+')<br>'+
     (A.vapp!=null||jours.some(d=>J[d].vapp!=null)?'<span style="display:block;padding-left:1.6em">📱 dont <b>appli</b> : '+(A.vapp??"–")+' aujourd\'hui · '+appMoy+' par jour<br>🔎 dont <b>pages communes seulement</b> : '+(A.vapp!=null?Math.max(0,(A.vis||0)-A.vapp):"–")+' aujourd\'hui<br>➡️ passés d\'une page commune à l\'appli : '+som("depuis",sept)+' sur 7 jours</span>':'')+
@@ -3747,9 +3754,8 @@ async function renderSuivi(){const el=$("suiviJeu");if(!el)return;
     '📤 <b>Partages de résultats</b> : '+som("partage",sept)+' sur 7 jours<br>'+
     '🔁 <b>Joueurs réguliers</b> (3 parties ou plus) : '+reg+' cette semaine<br>'+
     '📣 <b>Abonnés</b> : '+(dA?fb+' Facebook · '+ig+' Instagram':"pas encore relevés")+'</div>'+
-    '<div style="margin-top:6px;font-weight:700">Seuil des partenariats</div>'+
-    jauge("Joueurs réguliers",reg,30)+jauge("Abonnés (Facebook + Instagram)",tot,300)+jauge("Visiteurs par jour",visMoy,100)+
-    '<div class="sub" style="margin-top:10px">'+(pret?"✅ C'est le moment de lancer l'annonce partenaires.":"Il faut 30 joueurs réguliers, et 300 abonnés ou 100 visiteurs par jour.")+'</div>'+
+    (proch?jaugePalier(proch):'<div style="margin-top:8px;font-weight:700">✅ Tous les paliers sont atteints</div>')+
+    (acquis.length?'<div class="sub" style="margin-top:8px">Déjà atteints : '+acquis.map(p=>p.nom).join(" · ")+'</div>':'')+
     '<div class="sub" style="margin-top:6px;opacity:.8">Mis à jour par le robot '+new Date(S.maj).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"}).replace(":"," h ")+'. Tes propres visites ne sont pas comptées.</div>'}
 function renderFiab(){
   const F=DATA&&DATA.fiabilite, el=$("fiab");if(!el)return;
