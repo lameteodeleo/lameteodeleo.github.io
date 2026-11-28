@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-yAQ9P58WQ4UbZRA+4f0u2io6R8QCpCskBYSWLAUWH40=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-s07CnF3QPA37fXxAMZXfF/ddw3ehFxBWaHnatN05sOk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2582,7 +2582,7 @@ async function renderCarte(){
   $("map").style.display="none";$("leaf").hidden=false;
   if(!LMAP){
     const pts=Object.values(COORDS), b=L.latLngBounds(pts);
-    LMAP=L.map("leaf",{zoomSnap:.25,scrollWheelZoom:false,maxBounds:b.pad(.35),attributionControl:false,minZoom:7.5,maxZoom:12});
+    LMAP=L.map("leaf",{zoomSnap:.25,scrollWheelZoom:false,maxBounds:b.pad(.35),attributionControl:false,zoomControl:false,minZoom:7.5,maxZoom:12});L.control.zoom({position:"bottomright"}).addTo(LMAP);   // zoom en bas à droite, sur la mer : il ne cache plus le Gard
     try{LMAP.createPane("zones").style.zIndex=410;const pe=LMAP.createPane("eaux");pe.style.zIndex=420;pe.style.pointerEvents="none";const pg=LMAP.createPane("geo");pg.style.zIndex=450;pg.style.pointerEvents="none"}catch(e){}
     LMAP.fitBounds(b,{padding:[22,40]});LMAP._cadre=b;LMAP._bouge=false;
     LMAP.on("dragstart",()=>{LMAP._bouge=true});LMAP.getContainer().addEventListener("click",e=>{if(e.target.closest(".leaflet-control-zoom"))LMAP._bouge=true});
