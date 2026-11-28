@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-n6xzQ4v0N7IxFL0dks2T6sYVC3y1jfcnyu4CGjoS70c=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-rNzHzhGaZqcVz/1aj3NP5aRBlic+xumKwveA4uoAkgQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3361,7 +3361,7 @@ async function creerReel(btn){
   const villeS=villeSourire(J,R);
   const sourire=(!al||al.niveau<3)?motDuJour(villeS,meteo(villeS,st.scen,J),J).replace(/(\d) (?=km\/h|mm|%)/g,"$1 "):null;
   const extra=(al||(cons&&cons.warn)||!sourire)?"cons":"sourire";
-  const SC=[{type:"hook",d:2.4},{type:"heures",d:3.6},{type:"communes",d:3.4},{type:extra,d:2.8},{type:"fin",d:3.2}];
+  const SC=[{type:"hook",d:2.4},{type:"heures",d:3.0},{type:"communes",d:3.4},{type:extra,d:2.8},{type:"fin",d:3.2}];
   REEL_PLAN={J,dom:R.dom,niveau:al?al.niveau:0,hook,phrase,creneaux,pic,picLab,communes:PROCHES,sourire,extra,cons:cons?cons.txt:null,rafMax:R.vent.m.raf};
   // Pluie ou vent qui bougent en fond, sur tous les écrans sombres : l'image n'est jamais figée
   // Un effet animé pour chaque type de temps (discret : il ne doit jamais gêner la lecture)
@@ -3396,7 +3396,10 @@ async function creerReel(btn){
   const halo=(g,cx,cy,r,col)=>{const h=g.createRadialGradient(cx,cy,0,cx,cy,r);h.addColorStop(0,col);h.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=h;g.fillRect(0,0,W,H)};
   // Fond pré-dessiné une seule fois par couleur : les halos coûtent cher à recalculer 30 fois par seconde
   const fondCache={};
-  const fond=c=>{const k=(c||"")+"|"+(al?al.niveau:0);let im=fondCache[k];if(!im){im=fondCache[k]=document.createElement("canvas");im.width=W;im.height=H;fondBrut(im.getContext("2d"),c)}x.drawImage(im,0,0);if(c!==B.sun)animMeteo()};
+  const fond=c=>{const k=(c||"")+"|"+(al?al.niveau:0);let im=fondCache[k];if(!im){im=fondCache[k]=document.createElement("canvas");im.width=W;im.height=H;fondBrut(im.getContext("2d"),c)}x.drawImage(im,0,0);if(c!==B.sun)animMeteo();scintille(c===B.sun)};
+  // Petites lumières qui scintillent en haut et en bas à chaque image : les bords bougent, Facebook n'y voit pas de bordure
+  const SCI=Array.from({length:30},(_,i)=>{const f=v=>v-Math.floor(v);const haut=i<10;return {x:f(Math.sin(i*91.7)*9137.1)*W,y:haut?f(Math.sin(i*17.3)*4211.7)*H*.11:H*(.86+f(Math.sin(i*33.1)*7731.3)*.14),r:8+(i*7%14),p:i*1.7}});
+  const scintille=sun=>{x.save();x.globalCompositeOperation="lighter";for(const o of SCI){const a=.35+.35*Math.sin(tG*2.1+o.p);if(a<=.02)continue;const h=x.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);h.addColorStop(0,sun?"rgba(255,255,255,"+a*.5+")":"rgba(255,210,120,"+a*.45+")");h.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=h;x.fillRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2)}x.restore()};
   const fondBrut=(g,c)=>{if(c===B.sun){g.fillStyle=B.sun;g.fillRect(0,0,W,H);halo(g,W*.85,H*.08,900,"rgba(255,255,255,.45)");halo(g,W*.1,H*.95,900,"rgba(230,150,0,.35)");decor(g,"sun");return}
     const lg=g.createLinearGradient(0,0,W*.35,H);lg.addColorStop(0,c||B.ink);lg.addColorStop(1,al?CA(al).fonce:"#2B2366");g.fillStyle=lg;g.fillRect(0,0,W,H);
     halo(g,W*.9,H*.05,820,al?"rgba(255,255,255,.10)":"rgba(255,194,26,.16)");halo(g,W*.05,H*.9,1000,al?"rgba(0,0,0,.18)":"rgba(91,75,208,.45)");halo(g,W*.75,H*.7,700,"rgba(255,255,255,.05)");decor(g,al?"alerte":"")};
@@ -3409,12 +3412,13 @@ async function creerReel(btn){
     for(let i=0;i<34;i++){const zone=i<12?0:i<24?1:2,cx=zone<2?rnd()*W:(rnd()<.5?rnd()*W*.16:W*.84+rnd()*W*.16),cy=zone===0?rnd()*H*.14:zone===1?H*.86+rnd()*H*.14:rnd()*H,rr=30+rnd()*100,h=g.createRadialGradient(cx,cy,0,cx,cy,rr);
       h.addColorStop(0,sun?"rgba(255,255,255,.11)":alerte?"rgba(255,255,255,.05)":"rgba(170,155,255,.075)");h.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=h;g.fillRect(cx-rr,cy-rr,rr*2,rr*2)}
     g.restore();
-    const pts=[[0,.958],[.12,.952],[.22,.946],[.3,.94],[.36,.93],[.41,.915],[.445,.9],[.47,.893],[.49,.889],[.51,.892],[.54,.894],[.58,.898],[.63,.902],[.69,.908],[.76,.916],[.84,.926],[.92,.936],[1,.944]];
+    const pts=[[0,.958],[.12,.952],[.22,.946],[.3,.94],[.36,.93],[.41,.915],[.445,.9],[.47,.893],[.49,.889],[.51,.892],[.54,.894],[.58,.898],[.63,.902],[.69,.908],[.76,.916],[.84,.926],[.92,.936],[1,.944]].map(([a,b])=>[a,1-(1-b)*1.9]);   // montagne plus haute : le bas de l'image vit, aucune bande unie
+    {const gl=g.createLinearGradient(0,H*.72,0,H);gl.addColorStop(0,"rgba(0,0,0,0)");gl.addColorStop(1,sun?"rgba(255,255,255,.10)":"rgba(255,170,60,.10)");g.fillStyle=gl;g.fillRect(0,H*.72,W,H*.28)}
     g.beginPath();g.moveTo(0,H);pts.forEach(([px,py])=>g.lineTo(px*W,py*H));g.lineTo(W,H);g.closePath();g.fillStyle=sun?"rgba(200,120,0,.22)":alerte?"rgba(0,0,0,.22)":"rgba(18,12,60,.55)";g.fill();
-    g.beginPath();pts.forEach(([px,py],k)=>k?g.lineTo(px*W,py*H):g.moveTo(px*W,py*H));g.strokeStyle=sun?"rgba(255,255,255,.30)":alerte?"rgba(255,255,255,.12)":"rgba(255,194,26,.16)";g.lineWidth=3;g.stroke();
-    g.beginPath();g.moveTo(0,H);[[0,.975],[.2,.968],[.4,.974],[.6,.966],[.8,.972],[1,.965]].forEach(([px,py])=>g.lineTo(px*W,py*H));g.lineTo(W,H);g.closePath();g.fillStyle=sun?"rgba(190,110,0,.25)":alerte?"rgba(0,0,0,.28)":"rgba(12,8,40,.6)";g.fill();
+    g.beginPath();pts.forEach(([px,py],k)=>k?g.lineTo(px*W,py*H):g.moveTo(px*W,py*H));g.strokeStyle=sun?"rgba(255,255,255,.38)":alerte?"rgba(255,255,255,.16)":"rgba(255,194,26,.30)";g.lineWidth=4;g.stroke();
+    g.beginPath();g.moveTo(0,H);[[0,.95],[.2,.937],[.4,.948],[.6,.933],[.8,.944],[1,.93]].forEach(([px,py])=>g.lineTo(px*W,py*H));g.lineTo(W,H);g.closePath();g.fillStyle=sun?"rgba(190,110,0,.25)":alerte?"rgba(0,0,0,.28)":"rgba(12,8,40,.6)";g.fill();
     // Petites lumières de village au pied de la montagne, jusqu'au bord bas
-    g.save();g.globalCompositeOperation="lighter";for(let i=0;i<26;i++){const cx=rnd()*W,cy=H*(.95+rnd()*.05),rr=6+rnd()*22,h=g.createRadialGradient(cx,cy,0,cx,cy,rr);
+    g.save();g.globalCompositeOperation="lighter";for(let i=0;i<26;i++){const cx=rnd()*W,cy=H*(.91+rnd()*.09),rr=6+rnd()*22,h=g.createRadialGradient(cx,cy,0,cx,cy,rr);
       h.addColorStop(0,sun?"rgba(255,255,255,.25)":"rgba(255,200,90,.20)");h.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=h;g.fillRect(cx-rr,cy-rr,rr*2,rr*2)}g.restore()};
   const centre=(txt,y,font,col,a)=>{x.globalAlpha=a==null?1:a;x.fillStyle=col;x.font=font;x.textAlign="center";x.fillText(txt,W/2,y);x.textAlign="left";x.globalAlpha=1};
   const progression=(k,f)=>{const n=SC.length,gap=10,w=(W-140-gap*(n-1))/n,clair=SC[k].type==="sourire";for(let i=0;i<n;i++){x.fillStyle=clair?"rgba(29,24,56,.2)":"rgba(255,255,255,.28)";rr(x,70+i*(w+gap),236,w,8,4);x.fill();
