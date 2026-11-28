@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-hMkjNxvEDsbfXqvvkttsFgEQzQV6aJed8Xgcs7KhO+w=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-cDqjTb9mmTF8vioJ1qGssmYqZL6rVqZmCYQK6/hb36k=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -849,13 +849,14 @@ function iconParts(t){
     case "bruine": return [[cloudD(-6),"cloud"],["M18 36.5l-.9 2.4M26 36.5l-.9 2.4M34 36.5l-.9 2.4M22 41.5l-.9 2.4M30 41.5l-.9 2.4","rain"]];   // petits traits fins : de la pluie faible, pas de la neige ni de la grêle
     case "verglas": return [[cloudD(-6),"cloud"],["M18 36l-2 6","rain"],["M30 35v9M26.1 37.2l7.8 4.6M26.1 41.8l7.8-4.6","rain"]];
     case "orage": return [[cloudD(-6),"cloud"],["M26 32l-5 7h6l-3 6","sun"]];
-    case "gel": return iconParts("soleil");   // le gel ne change pas le ciel : soleil, et la min en bleu
+    case "gel": return iconParts("soleil");
+    case "flocon": return [["M24 7v34M9.3 15.5l29.4 17M9.3 32.5l29.4-17M20 10.5l4 3 4-3M20 37.5l4-3 4 3","rain"]];   // symbole du froid (accroche « 0° au petit matin »), pas un ciel   // le gel ne change pas le ciel : soleil, et la min en bleu
     default: return [["M9 16h30M7 24h34M10 32h28M14 40h20","cloud"]];
   }
 }
-const TYPES=["lune","nuitNuageux","soleil","nuageux","mistral","vent","pluie","gel","brouillard","neige","chaleur","orage","couvert","averses","pluieForte","bruine","verglas"];
+const TYPES=["lune","nuitNuageux","soleil","nuageux","mistral","vent","pluie","gel","brouillard","neige","chaleur","orage","couvert","averses","pluieForte","bruine","verglas","flocon"];
 const ICONS={};TYPES.forEach(t=>ICONS[t]='<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'+iconParts(t).map(([d,k])=>'<path d="'+d+'" stroke="'+PAL[k]+'"'+(/z$/.test(d)?' fill="'+PAL[k]+'" fill-opacity=".22"':'')+'/>').join("")+'</g></svg>');
-const LIB={lune:"Nuit claire",nuitNuageux:"Nuit nuageuse",soleil:"Ensoleillé",nuageux:"Éclaircies",mistral:"Mistral",vent:"Vent fort",pluie:"Pluie",gel:"Gelée matinale",brouillard:"Brouillard",neige:"Neige",chaleur:"Très chaud",orage:"Orages",couvert:"Couvert",averses:"Averses",pluieForte:"Forte pluie",bruine:"Pluie faible",verglas:"Pluie verglaçante"};
+const LIB={lune:"Nuit claire",nuitNuageux:"Nuit nuageuse",soleil:"Ensoleillé",nuageux:"Éclaircies",mistral:"Mistral",vent:"Vent fort",pluie:"Pluie",gel:"Gelée matinale",flocon:"Gel",brouillard:"Brouillard",neige:"Neige",chaleur:"Très chaud",orage:"Orages",couvert:"Couvert",averses:"Averses",pluieForte:"Forte pluie",bruine:"Pluie faible",verglas:"Pluie verglaçante"};
 /* Icône plus précise, comme une météo pro (le type général reste utilisé pour les conseils et les textes).
    Couvert = ciel entièrement nuageux ; averses = pluie passagère avec éclaircies ; bruine = pluie faible ; forte pluie ; pluie verglaçante. */
 function variante(code,type,nuit){
@@ -3300,7 +3301,7 @@ function choixAccroche(J,R,al){
     if(R.pl.jour>=10) L.push({t:"pluie",fort:R.pl.jour>=30,n:Math.round(R.pl.jour),u:" mm",lab:"de pluie attendus dans le 13",ico:"pluieForte"});
     if(R.vent.m.raf>=60||(R.dom==="mistral"&&R.vent.m.raf>=40)) L.push({t:"vent",fort:R.vent.m.raf>=90,n:R.vent.m.raf,u:" km/h",lab:R.dom==="mistral"?"de rafales de mistral dans le 13":"de rafales dans le 13",ico:R.dom==="mistral"?"mistral":"vent"});
     if(R.chaud.m.max>=32) L.push({t:"chaud",fort:R.chaud.m.max>=38,n:R.chaud.m.max,u:"°",lab:"au plus chaud dans le 13",ico:"chaleur"});
-    if(R.min<=0) L.push({t:"froid",fort:R.min<=-5,n:R.min,u:"°",lab:"au petit matin dans le 13",ico:"gel"});
+    if(R.min<=0) L.push({t:"froid",fort:R.min<=-5,n:R.min,u:"°",lab:"au petit matin dans le 13",ico:"flocon"});
     if(R.pl.jour>=2&&R.pl.jour<10) L.push({t:"pluie",n:Math.round(R.pl.jour),u:" mm",lab:"de pluie attendus dans le 13",ico:R.ico||"pluie"});
     if(R.min>0&&R.min<=3) L.push({t:"froid",n:R.min,u:"°",lab:"au petit matin dans le 13",ico:R.ico||R.dom});
     const venteux=R.dom==="mistral"||R.dom==="vent";   // quand on évite le vent, l'accroche température ne reparle pas de vent
