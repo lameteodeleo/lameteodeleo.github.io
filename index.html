@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-Dr9f+8av0mhPCx9V/Afr3cy5d0huu1RtT9oq7qgoP9c=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-hMkjNxvEDsbfXqvvkttsFgEQzQV6aJed8Xgcs7KhO+w=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -425,7 +425,7 @@ details.plus[open] .tiles{margin-top:10px}
 .install-h .tx{flex:1;min-width:0}
 .install-h .mm svg{width:38px;height:38px;display:block}
 .install-h .btn-brand{padding:9px 16px;font-size:.88rem;min-height:40px}
-#installAide{display:flex;flex-direction:column;gap:10px}#installAide[hidden]{display:none}
+.install-steps .ouvrirChrome{display:inline-block;margin-top:4px;color:var(--brand);font-weight:800}#installAide{display:flex;flex-direction:column;gap:10px}#installAide[hidden]{display:none}
 .install-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
 .install .close{border:0;background:none;color:var(--muted);font-size:1rem;font-weight:800;min-width:36px;min-height:40px;cursor:pointer}
 .suivez{padding:16px;display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center}.suivez b{font-size:1.02rem}
@@ -2616,11 +2616,13 @@ $("map").addEventListener("keydown",e=>{const g=e.target.closest(".mk");if(g&&(e
 /* Bandeau « Ajouter à l'écran d'accueil » : une seule fois, jamais dans l'app déjà installée */
 // Sur iPhone, rien ne s'installe d'un seul geste : on explique les étapes exactes, et on ne demande d'ouvrir Safari que si on n'y est pas déjà
 const UA=navigator.userAgent, dansSafari=/iPhone|iPad|iPod/.test(UA)&&/Safari/.test(UA)&&!/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|GSA|Line/.test(UA),
-  dansChrome=/android/i.test(UA)&&/Chrome/.test(UA)&&!/FBAN|FBAV|Instagram|SamsungBrowser|wv\)/.test(UA);
-const STEPS={ios:[...(dansSafari?[]:["Ouvrez le lien lameteodeleo.fr dans Safari."]),"Touchez Partager : le carré avec une flèche vers le haut, en bas de l'écran (ou ⋯ puis Partager).","Faites défiler et touchez « Sur l'écran d'accueil ».","Touchez « Ajouter » en haut à droite. L'icône apparaît sur votre écran d'accueil."],
-  and:[...(dansChrome?[]:["Ouvrez le lien lameteodeleo.fr dans Chrome."]),"Touchez ⋮ en haut à droite.","Touchez « Installer l'application » (ou « Ajouter à l'écran d'accueil »), puis « Installer »."]};
+  dansChrome=/android/i.test(UA)&&/Chrome/.test(UA)&&!/FBAN|FBAV|Instagram|SamsungBrowser|wv\)/.test(UA),
+  // Ouvert depuis Facebook ou Instagram (navigateur intégré) : l'installation n'y est pas possible, on explique comment en sortir
+  dansAppli=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger/.test(UA), nomAppli=/Instagram/.test(UA)?"Instagram":"Facebook";
+const STEPS={ios:[...(dansSafari?[]:[dansAppli?"Vous êtes dans "+nomAppli+" : touchez ⋯ (en haut ou en bas à droite), puis «&nbsp;Ouvrir dans le navigateur&nbsp;» ou «&nbsp;Ouvrir dans Safari&nbsp;».":"Ouvrez le lien lameteodeleo.fr dans Safari."]),"Touchez Partager : le carré avec une flèche vers le haut, en bas de l'écran (ou ⋯&nbsp;puis Partager).","Faites défiler et touchez « Sur l'écran d'accueil ».","Touchez « Ajouter » en haut à droite. L'icône apparaît sur votre écran d'accueil."],
+  and:[...(dansChrome?[]:[dansAppli?"Vous êtes dans "+nomAppli+" : touchez ⋮ en haut à droite, puis «&nbsp;Ouvrir dans Chrome&nbsp;» (ou «&nbsp;Ouvrir dans le navigateur&nbsp;»). <a class=\"ouvrirChrome\" href=\"intent://lameteodeleo.fr/#Intent;scheme=https;package=com.android.chrome;end\">Ou touchez ici pour ouvrir Chrome</a>":"Ouvrez le lien lameteodeleo.fr dans Chrome."]),"Touchez ⋮ en haut à droite.","Touchez « Installer l'application » (ou « Ajouter à l'écran d'accueil »), puis « Installer »."]};
 let os=/android/i.test(navigator.userAgent)?"and":"ios";
-function renderInstall(){$("os-ios").setAttribute("aria-pressed",os==="ios");$("os-and").setAttribute("aria-pressed",os==="and");$("installSteps").innerHTML=STEPS[os].map(t=>"<li>"+t+"</li>").join("")}
+function renderInstall(){$("os-ios").setAttribute("aria-pressed",os==="ios");$("os-and").setAttribute("aria-pressed",os==="and");$("installSteps").innerHTML=STEPS[os].map(t=>"<li>"+insec(t)+"</li>").join("")}
 (()=>{
   $("markInstall").innerHTML=MARK;
   const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
