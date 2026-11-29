@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-GjYaREHOMvDqIFDhmyj0oiyuNZ1bKEVJMgaF51KsAnk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-Z1b0iPOJSf6vo8NiG9Gr/IzRDkP4Eqs4zbgHQqOMAbA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3668,7 +3668,9 @@ noms.forEach(n=>{const o=document.createElement("option");o.value=o.textContent=
 const lien=n=>"https://lameteodeleo.fr/meteo/"+norm(n).replace(/ /g,"-")+"/";
 const a=n=>/^Le /.test(n)?n.replace(/^Le /,"au "):/^Les /.test(n)?n.replace(/^Les /,"aux "):"à "+n;
 const de=n=>/^Le /.test(n)?n.replace(/^Le /,"du "):/^Les /.test(n)?n.replace(/^Les /,"des "):/^[AEIOUYÉÈÊaeiouy]/.test(n)?"d'"+n:"de "+n;
-const texte=n=>{const an=SAVIEZ_COMMUNE[n];return `Une météo précise et locale pour ${n} 🌤️
+// « Le saviez-vous ? » des textes de groupes : seulement une anecdote confirmée par une source officielle ; les autres attendent leur vérification
+const ANEC_ATTENTE=new Set(["La Penne-sur-Huveaune", "Carnoux-en-Provence", "Plan-de-Cuques", "Auriol", "La Destrousse", "Belcodène", "Le Tholonet", "Vauvenargues", "Beaurecueil", "Châteauneuf-le-Rouge", "Puyloubier", "Gardanne", "Cabriès", "Saint-Cannat", "Saint-Estève-Janson", "La Roque-d'Anthéron", "Velaux", "Coudoux", "La Fare-les-Oliviers", "Saint-Chamas", "Istres", "Port-de-Bouc", "Salon-de-Provence", "Pélissanne", "Aurons", "Vernègues", "Plan-d'Orgon", "Verquières", "Noves", "Saint-Rémy-de-Provence", "Les Baux-de-Provence", "Saint-Martin-de-Crau", "Boulbon", "Fuveau", "Saint-Victoret", "Rognac", "Rognonas", "Saint-Pierre-de-Mézoargues"]), ANEC_CHOIX={"Marseille": 3, "La Ciotat": 1, "Aix-en-Provence": 1, "Arles": 1};
+const texte=n=>{const L=SAVIEZ_COMMUNE[n], an=L&&L.length&&!ANEC_ATTENTE.has(n)?[L[ANEC_CHOIX[n]||0]]:null;return `Une météo précise et locale pour ${n} 🌤️
 
 Bonjour à tous ! Je m'appelle Léo, j'habite dans les Bouches-du-Rhône, et j'ai créé une appli météo gratuite pour toutes les communes du 13. Retrouvez la météo ${de(n)} ici :
 👉 ${lien(n)}
@@ -3682,11 +3684,13 @@ Vous y trouvez :
 
 Les prévisions viennent des modèles de Météo-France et sont mises à jour toutes les 2 heures. Pas de pub, pas d'inscription.
 
-Astuce : touchez « Ouvrir dans l'appli gratuite », puis ajoutez l'appli à votre écran d'accueil. Elle s'ouvre en plein écran, comme une appli.
+Astuce : sur la page, touchez « 📱 Ouvrir dans l'appli gratuite », puis « Comment faire ? » : les étapes pour l'ajouter à votre écran d'accueil s'affichent, sur iPhone comme sur Android. Elle s'ouvre ensuite en plein écran, comme une vraie appli.
 ${an&&an.length?`
 💡 Le saviez-vous ? ${an[0]}
 `:""}
-Et vous, ${a(n)}, la météo vous sert surtout pour quoi : le travail, le jardin, les sorties… ? 👇`};
+Et vous, ${a(n)}, la météo vous sert surtout pour quoi : le travail, le jardin, les sorties… ? 👇
+
+👉 Et pour recevoir la météo chaque matin, suivez la page Facebook La météo de Léo ou @lameteodeleo sur Instagram !`};
 const maj=()=>{txt.value=texte(sel.value)};
 sel.addEventListener("change",maj);maj();
 $("copyFb").addEventListener("click",e=>copyText(txt.value,e.currentTarget,"Texte copié !"));})();
