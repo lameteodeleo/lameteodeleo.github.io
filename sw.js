@@ -1,6 +1,6 @@
 // La météo de Léo : service worker minimal.
 // Il rend l'app installable comme une vraie app et garde la dernière version pour l'afficher hors connexion.
-const CACHE = "lameteodeleo-v4";
+const CACHE = "lameteodeleo-v5";
 const BASE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -13,25 +13,29 @@ self.addEventListener("activate", e => {
 });
 
 // Télécharge la dernière version de l'appli, la garde, et prévient l'appli ouverte si elle a changé
+let changement = 0;
 async function verifier(req, cle, clientId) {
-  const r = await fetch(req, { cache: "no-cache" });
+  // Une requête de navigation ne peut pas être recopiée avec des options : on redemande l'adresse elle-même
+  const r = await fetch(typeof req === "string" ? req : req.url, { cache: "no-cache", credentials: "same-origin" });
   if (!r.ok || r.redirected || r.type !== "basic") return r;
   const c = await caches.open(CACHE), ancienne = await c.match(cle, { ignoreSearch: true });
   const neuf = await r.clone().text(), avant = ancienne ? await ancienne.text() : null;
   await c.put(cle, r.clone());
   if (avant !== null && avant !== neuf) {
-    // L'appli vient peut-être d'ouvrir : on lui laisse le temps d'écouter avant de la prévenir
+    changement = Date.now();
+    // L'appli vient peut-être d'ouvrir : on la prévient maintenant, et elle redemande aussi d'elle-même (« pret »)
     for (const attente of [0, 1500, 4000]) {
       await new Promise(ok => setTimeout(ok, attente));
       const L = await self.clients.matchAll({ type: "window" });
-      if (L.length) { L.forEach(cl => cl.postMessage({ type: "nouvelle-version" })); break; }
+      L.forEach(cl => cl.postMessage({ type: "nouvelle-version" }));
     }
   }
   return r;
 }
 // L'appli demande une vérification (retour sur l'appli après un long moment)
 self.addEventListener("message", e => {
-  if (e.data && e.data.type === "verifier") e.waitUntil(verifier(new Request("./"), "/", null).catch(() => {}));
+  if (e.data && e.data.type === "pret" && changement && Date.now() - changement < 60000 && e.source) { e.source.postMessage({ type: "nouvelle-version" }); return; }
+  if (e.data && e.data.type === "verifier") e.waitUntil(verifier(new URL("./", self.registration.scope).href, "/", null).catch(() => {}));
 });
 
 // Toujours le réseau d'abord (prévisions fraîches), la copie gardée seulement si le réseau ne répond pas
