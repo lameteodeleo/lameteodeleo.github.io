@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-pDVa4JFprGJUWU6qM6FwPgfte4INdQcMbHaMsPDhaEE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-w+3BNL1O49EJM+jgH/DBSzpLJL1kAzZBAlRbzLDNCHQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -580,7 +580,7 @@ details.plus[open] .tiles{margin-top:10px}
 
 
     <div class="card install" id="install" hidden>
-      <div class="install-h"><span class="mm" id="markInstall"></span><div class="tx"><b>Installez l'app</b><div class="sub">Une icône sur votre écran d'accueil.</div></div>
+      <div class="install-h"><span class="mm" id="markInstall"></span><div class="tx"><b>Installez l'appli</b><div class="sub">Une icône sur votre écran d'accueil.</div></div>
         <button class="btn-brand" type="button" id="installGo">Comment faire ?</button>
         <button class="close" type="button" id="installClose" aria-label="Fermer">✕</button></div>
       <div id="installAide" hidden>
@@ -639,7 +639,7 @@ details.plus[open] .tiles{margin-top:10px}
     </div>
     <div class="share-card">
       <span class="sub">Vous aimez La météo de Léo ?</span>
-      <button class="btn-brand" type="button" id="shareApp">Partager l'app</button>
+      <button class="btn-brand" type="button" id="shareApp">Partager l'appli</button>
     </div>
   </main>
 
@@ -678,7 +678,7 @@ details.plus[open] .tiles{margin-top:10px}
       <p>Les modèles de Météo-France, mis à jour toutes les 2&nbsp;heures. La température du moment et la pluie des 2&nbsp;prochaines heures sont actualisées à chaque ouverture.</p>
       <h3>Les vigilances</h3>
       <p>Celles de Météo-France. En orange ou en rouge, l'humour s'efface : il ne reste que les consignes. Pour toute décision importante, suivez le site officiel <a href="https://vigilance.meteofrance.fr/fr" target="_blank" rel="noopener">vigilance.meteofrance.fr</a>.</p>
-      <h3>🔥 Chaud ou froid&nbsp;?</h3>
+      <h3>Chaud ou froid&nbsp;?</h3>
       <p>Chaque jour, devinez la température max de demain. Résultat le lendemain soir, avec la mesure officielle la plus proche.</p>
     </div>
     <details class="card prose legal">
@@ -1721,7 +1721,7 @@ const CONTEXTE=[
   "À {v}, la pluie arrive avec {raf} km/h de vent. Elle tombe de travers : la capuche gagne par K.-O."]},
  {si:(m,d)=>m.type==="pluie"&&m.pl>=5&&m.pl<15&&d.getDay()>=1&&d.getDay()<=5, p:[
   "{pl} mm attendus à {v}. Les essuie-glaces font des heures supplémentaires, non payées.",
-  "{pl} mm sur {v} aujourd'hui. Le trajet du matin prend un petit air d'aventure."]},
+  "{pl} mm attendus sur {v}. Le trajet du matin prend un petit air d'aventure."]},
  {si:(m,d)=>m.min<=3&&["nuageux","couvert"].includes(m.ico||m.type), p:[
   "{min}° au réveil et un ciel gris à {v}. La couette a déposé une demande de prolongation.",
   "À {v}, {min}° au lever et pas de soleil pour réchauffer. Le café du matin passe en mode chauffage."]},
@@ -2395,7 +2395,7 @@ function render(){
     if(t<=P[0][0])return P[0][1];for(let k=1;k<P.length;k++)if(t<=P[k][0]){const [a,ca]=P[k-1],[b,cb]=P[k],f=(t-a)/(b-a),h=c=>[1,3,5].map(o=>parseInt(c.substr(o,2),16));const A=h(ca),Bc=h(cb);return "rgb("+A.map((v,n)=>Math.round(v+(Bc[n]-v)*f)).join(",")+")"}return P[P.length-1][1]};
   const days=[0,1,2,3,4,5,6].map(i=>({i,m:meteo(c,st.scen,i)}));
   const gmin=Math.min(...days.map(d=>d.m.min)), gmax=Math.max(...days.map(d=>d.m.max)), span=Math.max(1,gmax-gmin);
-  $("days").innerHTML=days.map(d=>'<button type="button" class="day" data-i="'+d.i+'" aria-pressed="'+(d.i===st.jour)+'" aria-label="'+fmt(dayDate(d.i))+', '+LIB[d.m.ico||d.m.type]+', '+d.m.min+' à '+d.m.max+' degrés'+(d.m.prob>=30?', risque de pluie '+d.m.prob+' pour cent'+(d.m.plNuit?', surtout la nuit':''):'')+'"><span class="dn">'+dayName(d.i)+'</span><span class="ic">'+ICONS[d.m.ico||d.m.type]+(d.m.prob>=30&&d.m.type!=="neige"?'<small>'+d.m.prob+' %'+(d.m.plNuit?'<em>nuit</em>':'')+'</small>':'')+'</span><span class="lo'+(d.m.min<=0?' gel':'')+'">'+d.m.min+'°</span><span class="bar" aria-hidden="true"><span style="left:'+((d.m.min-gmin)/span*100)+'%;right:'+((gmax-d.m.max)/span*100)+'%;background:linear-gradient(90deg,'+coulT(d.m.min)+','+coulT((d.m.min+d.m.max)/2)+','+coulT(d.m.max)+')"></span>'+(d.i===0&&heroNow&&heroNow.t!=null?'<i style="left:'+Math.max(0,Math.min(100,(heroNow.t-gmin)/span*100))+'%"></i>':'')+'</span><span class="hi">'+d.m.max+'°</span></button>').join("");
+  $("days").innerHTML=days.map(d=>'<button type="button" class="day" data-i="'+d.i+'" aria-pressed="'+(d.i===st.jour)+'" aria-label="'+fmt(dayDate(d.i))+', '+LIB[d.m.ico||d.m.type]+', '+d.m.min+' à '+d.m.max+' degrés'+(d.m.prob>=30?', risque '+(d.m.type==='neige'?'de neige':'de pluie')+' '+d.m.prob+' pour cent'+(d.m.plNuit?', surtout la nuit':''):'')+'"><span class="dn">'+dayName(d.i)+'</span><span class="ic">'+ICONS[d.m.ico||d.m.type]+(d.m.prob>=30&&d.m.type!=="neige"?'<small>'+d.m.prob+' %'+(d.m.plNuit?'<em>nuit</em>':'')+'</small>':'')+'</span><span class="lo'+(d.m.min<=0?' gel':'')+'">'+d.m.min+'°</span><span class="bar" aria-hidden="true"><span style="left:'+((d.m.min-gmin)/span*100)+'%;right:'+((gmax-d.m.max)/span*100)+'%;background:linear-gradient(90deg,'+coulT(d.m.min)+','+coulT((d.m.min+d.m.max)/2)+','+coulT(d.m.max)+')"></span>'+(d.i===0&&heroNow&&heroNow.t!=null?'<i style="left:'+Math.max(0,Math.min(100,(heroNow.t-gmin)/span*100))+'%"></i>':'')+'</span><span class="hi">'+d.m.max+'°</span></button>').join("");
   $("barNow").hidden=!(heroNow&&heroNow.t!=null);
   // tuiles : on précise le jour, car le soir les conseils passent déjà à demain
   $("detJour").textContent=" · "+(st.jour===0?"aujourd'hui":st.jour===1?"demain":dayDate(st.jour).toLocaleDateString("fr-FR",{weekday:"long"}));
@@ -2409,7 +2409,7 @@ function render(){
   // Du plus consulté au moins consulté : pluie, vent, air, mer, UV, soleil
   T.push('<div class="card tile"><span class="k">'+SMALL.drop+'Pluie</span><span class="v">'+plV+'</span><span class="d">'+plD+'</span></div>');
   T.push('<div class="card tile"><span class="k">'+SMALL.wind+'Rafales</span><span class="v">'+m.raf+' km/h</span><span class="d">'+windTxt+dirDe+'</span></div>');
-  if(tAir){const [lbl]=AQI(tAir.aqi), pf=pollenFort(tAir.pol);T.push('<div class="card tile"><span class="k">'+CICO.air+"Air</span><span class=\"v\">"+lbl+'</span><span class="d">Indice européen '+tAir.aqi+(pf?" · pollens "+POLNOM[pf.k].replace(/^d'|^de /,"")+" "+(pf.niv===2?"élevés":"modérés"):" · pollens faibles")+'</span></div>')}
+  if(tAir){const [lbl]=AQI(tAir.aqi), pf=pollenFort(tAir.pol);T.push('<div class="card tile"><span class="k">'+CICO.air+"Air</span><span class=\"v\">"+lbl+'</span><span class="d">Indice européen '+tAir.aqi+(pf?" · pollens "+POLNOM[pf.k]+" "+(pf.niv===2?"élevés":"modérés"):" · pollens faibles")+'</span></div>')}
   if(tMer) T.push('<div class="card tile"><span class="k">'+CICO.mer+'La mer</span><span class="v">'+(tMer.eau!=null?tMer.eau+"°":"–")+'</span><span class="d">Vagues jusqu\'à '+fr(tMer.vague)+' m · '+tMer.zone+'</span></div>');
   T.push('<div class="card tile"><span class="k">'+SMALL.sun+'Indice UV</span><span class="v">'+m.uv+' · '+uvLabel(m.uv)+'</span><div class="uvbar" aria-hidden="true"><i style="left:'+Math.min(100,m.uv/11*100)+'%"></i></div><span class="d">'+(m.uv>=3&&m.uvDe!=null&&m.uvA!=null?'Protection de '+m.uvDe+' h à '+m.uvA+' h':m.uv<3?'Pas de protection nécessaire':(st.jour===0&&estNuit(new Date(),new Date().getHours()*60+new Date().getMinutes())?'Maximum de la journée':'Protection conseillée'))+'</span></div>');
   T.push('<div class="card tile"><span class="k">'+SMALL.rise+'Soleil</span><span class="v soleil">'+sun.lever+' <i>→</i> '+sun.coucher+'</span><span class="d">'+sun.duree+' de jour : '+dureeJourDelta(dayDate(st.jour))+'</span><span class="d">'+lune(new Date(dayDate(st.jour).getTime()+12*36e5))+'</span></div>');
@@ -2652,7 +2652,7 @@ async function renderCarte(){
   $("map").style.display="none";$("leaf").hidden=false;
   if(!LMAP){
     const pts=Object.values(COORDS), b=L.latLngBounds(pts);
-    LMAP=L.map("leaf",{zoomSnap:.25,scrollWheelZoom:false,maxBounds:b.pad(.35),attributionControl:false,zoomControl:false,minZoom:7.5,maxZoom:12});L.control.zoom({position:"bottomright"}).addTo(LMAP);   // zoom en bas à droite, sur la mer : il ne cache plus le Gard
+    LMAP=L.map("leaf",{zoomSnap:.25,scrollWheelZoom:false,maxBounds:b.pad(.35),attributionControl:false,zoomControl:false,minZoom:7.5,maxZoom:12});L.control.zoom({position:"bottomright",zoomInTitle:"Zoomer",zoomOutTitle:"Dézoomer"}).addTo(LMAP);   // zoom en bas à droite, sur la mer : il ne cache plus le Gard
     try{LMAP.createPane("zones").style.zIndex=410;const pe=LMAP.createPane("eaux");pe.style.zIndex=420;pe.style.pointerEvents="none";const pg=LMAP.createPane("geo");pg.style.zIndex=450;pg.style.pointerEvents="none"}catch(e){}
     LMAP.fitBounds(b,{padding:[22,40]});LMAP._cadre=b;LMAP._bouge=false;
     LMAP.on("dragstart",()=>{LMAP._bouge=true});LMAP.getContainer().addEventListener("click",e=>{if(e.target.closest(".leaflet-control-zoom"))LMAP._bouge=true});
@@ -3457,8 +3457,9 @@ async function creerReel(btn){
   REEL_PLAN={J,dom:R.dom,niveau:al?al.niveau:0,hook,phrase:phraseR,podium:POD,creneaux,pic,picLab,communes:PROCHES,sourire,extra,cons:cons?cons.txt:null,rafMax:R.vent.m.raf};
   // Pluie ou vent qui bougent en fond, sur tous les écrans sombres : l'image n'est jamais figée
   // Un effet animé pour chaque type de temps (discret : il ne doit jamais gêner la lecture)
-  const animType=R.dom==="orage"?"orage":R.dom==="neige"?"neige":(R.pl.jour>=2||R.dom==="pluie")?"pluie":(R.dom==="mistral"||R.vent.m.raf>=50)?"vent":
-    R.dom==="brouillard"?"brume":(R.dom==="gel"||R.min<=0)?"gel":(R.dom==="chaleur"||R.chaud.m.max>=32)?"chaleur":R.dom==="soleil"?"soleil":"nuages";
+  // L'effet suit le sujet du Reel (l'accroche) : le scintillement du givre seulement quand on parle du froid
+  const animType=R.dom==="orage"?"orage":R.dom==="neige"?"neige":(hook.t==="pluie"||R.dom==="pluie")?"pluie":(hook.t==="vent"||R.dom==="mistral")?"vent":
+    hook.t==="froid"&&R.min<=0?"gel":R.dom==="brouillard"?"brume":(hook.t==="chaud"||R.dom==="chaleur")?"chaleur":R.dom==="soleil"?"soleil":"nuages";
   const parts=Array.from({length:70},(_,i)=>{const f=v=>v-Math.floor(v);return {x:f(Math.sin(i*12.9898)*43758.5453)*W,y:f(Math.sin(i*78.233)*24634.6345)*H,v:.7+(i*37%10)/16,l:40+(i*13%60)}});
   let tG=0;
   const photo=(PHOTO_JOUR&&!al)?PHOTO_JOUR:null, credit=photo?photoCredit():"";let photoCv=null;
