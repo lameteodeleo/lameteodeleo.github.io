@@ -327,7 +327,7 @@ function preparerVideo(brut, sortie, plan) {
   return sortie;
 }
 function videoDepuisImage(img, sortie, secondes = 7, plan = null) {
-  // Story du matin : la même musique du jour, en version douce (lo-fi ou chillhop, jamais la house), plus bas que le Reel
+  // Story du matin : la même musique du jour, en version douce (lounge lo-fi), plus bas que le Reel
   if (plan) try {
     const { ambiance, intensite } = ambianceDe(plan), g = genreDe(plan), genre = g === "jazzhouse" ? "chillhop" : g;
     const m = composer({ ambiance, genre, duree: secondes + 1, date: plan.date + "-story", intensite: Math.min(intensite, 0.5) });
