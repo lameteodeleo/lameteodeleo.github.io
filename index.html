@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-dFO50VTYV/H8DUhjzkXba13OXM9t7wvqHCKM8cKKzaw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-bcfulJr6CttpSVnn6BlblOPpPQ5sSAEISXlusX4J8Lk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -603,7 +603,7 @@ details.plus[open] .tiles{margin-top:10px}
       <p class="days-note" id="barNote"><i class="pastille" style="background:#3D8BE0"></i>froid <i class="pastille" style="background:#9BD46A"></i>doux <i class="pastille" style="background:#F5962E"></i>chaud <i class="pastille" style="background:#E0412A"></i>très chaud<span id="barNow"> · <i class="pastille" style="background:#fff;box-shadow:0 0 0 2px var(--ink)"></i>maintenant</span></p>
     </section>
 
-    <button type="button" class="rappel-jeu" id="jeuRappel" hidden><span class="rj"><span class="tuile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 9v6.2" stroke-width="2.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></span>Votre pronostic pour demain&nbsp;?</span><b>Jouer</b></button>
+    <button type="button" class="rappel-jeu" id="jeuRappel" hidden><span class="rj"><span class="tuile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 9v6.2" stroke-width="2.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></span>Devinez la température de demain&nbsp;?</span><b>Jouer</b></button>
 
     <section>
       <div class="sec-h"><h2 id="tipsTitre">Les conseils du jour</h2></div>
@@ -2284,7 +2284,7 @@ function renderJeu(){
     const prop=Math.round(m0?m0.max:15);
     h+='<div class="js">Devinez la température max de demain à <b>'+escJ(nomSt)+'</b>'+(nomSt!==c.n?' (la station officielle la plus proche)':'')+'.</div>'+
       '<div class="choix"><button type="button" id="jeuMoins" aria-label="Un degré de moins">−</button><span class="val" id="jeuVal">'+prop+'°</span><button type="button" id="jeuPlus" aria-label="Un degré de plus">+</button></div>'+
-      '<button type="button" class="go" id="jeuGo">Je tente&nbsp;!</button>'}
+      '<button type="button" class="go" id="jeuGo">Valider</button>'}
   // Nouveau badge, puis la ligne du bas : les 5 badges et le score du mois
   const mois=jourISO(0).slice(0,7), nomMois=cap(new Date().toLocaleDateString("fr-FR",{month:"long"}));
   if(Object.keys(d.p).length){
