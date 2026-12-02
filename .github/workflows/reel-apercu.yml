@@ -1,6 +1,10 @@
 name: Aperçu du Reel (images)
 on:
   workflow_dispatch:
+    inputs:
+      format:
+        description: "Format du Reel (actuel ou podium)"
+        default: "actuel"
 permissions:
   contents: write
 jobs:
@@ -20,14 +24,17 @@ jobs:
         env:
           FABRIQUER_SEUL: "1"
           TYPE_TEST: reel
-        run: node scripts/publier.mjs
+          REEL_FORMAT: ${{ inputs.format }}
+        run: node scripts/publier.mjs | tee /tmp/journal.txt
       - name: Planche d'images (1 par seconde)
         run: |
           mkdir -p demos/reel && rm -f demos/reel/*
           V=$(ls publication/reel-instagram*.mp4 publication/reel-instagram-brut.mp4 2>/dev/null | head -1); echo "Vidéo : $V"
-          ffmpeg -loglevel error -y -i "$V" -vf "fps=1,scale=270:480,tile=8x2:padding=6:color=white" -frames:v 1 demos/reel/planche.jpg
+          ffmpeg -loglevel error -y -i "$V" -vf "fps=1,scale=270:480,tile=10x1:padding=6:color=white" -frames:v 1 demos/reel/planche.jpg
           ffmpeg -loglevel error -y -ss 1 -i "$V" -frames:v 1 demos/reel/image-1s.png
           ffmpeg -loglevel error -y -ss 7 -i "$V" -frames:v 1 demos/reel/image-7s.png
+          cp "$V" demos/reel/reel.mp4
+          sed -n '/^instagram :/,$p' /tmp/journal.txt > demos/reel/legende.txt || true
           ls -la demos/reel
       - name: Enregistrer
         run: |
