@@ -421,6 +421,16 @@ async function principal() {
   if (!TOKEN) throw new Error("La clé META_PAGE_TOKEN est absente des secrets GitHub.");
   log(`Mode ${MODE}, ${maintenant.jour} ${String(Math.floor(maintenant.min / 60)).padStart(2, "0")} h ${String(maintenant.min % 60).padStart(2, "0")} (Paris)`);
 
+  // Essai : le robot peut-il trouver le numéro d'un lieu (pour l'attacher aux Reels Instagram) ?
+  if (MODE === "test-lieu") {
+    for (const q of ["Bouches-du-Rhône", "Marseille"]) {
+      for (const [ch, pr] of [["/pages/search", { q, fields: "id,name,location,link" }], ["/search", { type: "place", q, fields: "id,name,location" }]]) {
+        try { const r = await api(ch, { params: pr }); log(`${ch} « ${q} » : ` + (r.data || []).slice(0, 5).map(x => `${x.name} [${x.id}]${x.location ? " " + (x.location.city || "") + " " + (x.location.country || "") : ""}`).join(" | ")); }
+        catch (e) { log(`${ch} « ${q} » impossible : ${masque(e.message).slice(0, 160)}`); }
+      }
+    }
+    return;
+  }
   let type = null;
   if (MODE === "reel" || MODE === "story") type = MODE;
   else if (MODE === "test") type = process.env.TYPE_TEST || "reel";
