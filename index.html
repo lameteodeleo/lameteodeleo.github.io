@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-D7W3b5oUr5hJOElG2S6870W6XohZNi3hPfFvfGQcfZQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-iHbz/IQ6HchRt5XcRzixTswzavwJr7LwhQz7E1/NjUc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3401,7 +3401,9 @@ async function creerReel(btn){
   const extra=(al||(cons&&cons.warn)||!sourire)?"cons":"sourire";
   // Format court (≈ 9 s) : une seule idée, le podium du jour, qui répond à la question de l'accroche. En vigilance : l'ancien format, sérieux et complet.
   const POD=al?null:podiumDe(J,hook,R), phraseR=POD?POD.q:phrase;
-  const SC=POD?[{type:"hook",d:1.8},{type:"podium",d:3.2},{type:extra,d:2.4},{type:"fin",d:2.2}]
+  // Le sourire n'apparaît que s'il se lit d'un coup d'œil ; un conseil important (avertissement) est toujours gardé
+  const garde=extra==="cons"?!!(cons&&cons.warn):!!(sourire&&sourire.length<=95);
+  const SC=POD?[{type:"hook",d:1.8},{type:"podium",d:3.2},...(garde?[{type:extra,d:extra==="cons"?2.6:2.2}]:[]),{type:"fin",d:2.0}]
     :[{type:"hook",d:2.4},{type:"heures",d:3.0},{type:"communes",d:3.4},{type:extra,d:2.8},{type:"fin",d:3.2}];
   REEL_PLAN={J,dom:R.dom,niveau:al?al.niveau:0,hook,phrase:phraseR,podium:POD,creneaux,pic,picLab,communes:PROCHES,sourire,extra,cons:cons?cons.txt:null,rafMax:R.vent.m.raf};
   // Pluie ou vent qui bougent en fond, sur tous les écrans sombres : l'image n'est jamais figée
@@ -3498,20 +3500,20 @@ async function creerReel(btn){
         if(fort){x.fillStyle=B.sun;x.font="800 28px "+FB;x.fillText(picLab,400,y+100)}
         x.fillStyle=B.white;x.font="800 60px "+FB;x.textAlign="right";x.fillText(o.t+"°",W-160,y+80);x.textAlign="left";x.restore()});
     }else if(sc.type==="podium"){fond();titreSc(POD.titre,t);sousSc(jourTxt+" · "+POD.sous,t);
-      x.save();x.globalAlpha=ease(t/.4);cIcon(x,hook.ico,W/2-90,560,180,true);x.restore();
+      x.save();x.globalAlpha=ease(t/.4);cIcon(x,hook.ico,W/2-75,535,150,true);x.restore();
       // Les marches montent l'une après l'autre : 3e, 2e, puis la 1re (le suspense dure jusqu'au bout)
-      const base=1490, cw=286, gap=24, x0=(W-3*cw-2*gap)/2, marches=[{r:2,col:2,h:230,dl:.25},{r:1,col:0,h:330,dl:.65},{r:0,col:1,h:440,dl:1.05}];
+      const base=1500, cw=304, gap=18, x0=(W-3*cw-2*gap)/2, marches=[{r:2,col:2,h:300,dl:.25},{r:1,col:0,h:420,dl:.65},{r:0,col:1,h:560,dl:1.05}];
       for(const mq of marches){const o=POD.L[mq.r], e=ease((t-mq.dl)/.45);if(e<=0)continue;
         const cx=x0+mq.col*(cw+gap), h=mq.h*e, top=base-h, prem=mq.r===0;
         x.save();x.fillStyle=prem?B.sun:"rgba(255,255,255,.16)";rr(x,cx,top,cw,h+40,28);x.fill();
         if(h>110){x.fillStyle=prem?B.sunInk:B.white;x.font="800 96px "+FD;x.textAlign="center";x.fillText(String(mq.r+1),cx+cw/2,top+108)}
         x.globalAlpha=ease((t-mq.dl-.25)/.3);x.textAlign="center";
-        x.fillStyle=prem?B.sun:B.white;let fv=prem?84:68;x.font="800 "+fv+"px "+FB;while(x.measureText(o.txt).width>cw&&fv>40){fv-=4;x.font="800 "+fv+"px "+FB}x.fillText(o.txt,cx+cw/2,top-28);
+        x.fillStyle=prem?B.sun:B.white;let fv=prem?92:76;x.font="800 "+fv+"px "+FB;while(x.measureText(o.txt).width>cw&&fv>40){fv-=4;x.font="800 "+fv+"px "+FB}x.fillText(o.txt,cx+cw/2,top-28);
         // Le nom tient sur une ou deux lignes, coupé au trait d'union ou à l'espace le plus proche du milieu
-        let L=[o.nom],fn=40;x.font="800 "+fn+"px "+FB;
+        let L=[o.nom],fn=48;x.font="800 "+fn+"px "+FB;
         if(x.measureText(o.nom).width>cw){const cut=[...o.nom].map((ch,i)=>ch==="-"||ch===" "?i:-1).filter(i=>i>0);
           if(cut.length){const i=cut.sort((a,b)=>Math.abs(a-o.nom.length/2)-Math.abs(b-o.nom.length/2))[0];L=[o.nom.slice(0,i+(o.nom[i]==="-"?1:0)),o.nom.slice(i+1)]}}
-        while(L.some(l=>x.measureText(l).width>cw)&&fn>26){fn-=2;x.font="800 "+fn+"px "+FB}
+        while(L.some(l=>x.measureText(l).width>cw)&&fn>30){fn-=2;x.font="800 "+fn+"px "+FB}
         x.fillStyle=B.white;const yN=top-28-fv-14-(L.length-1)*(fn+6);L.forEach((l,i)=>x.fillText(l,cx+cw/2,yN+i*(fn+6)));
         x.textAlign="left";x.restore()}
     }else if(sc.type==="communes"){fond();titreSc("Près de chez vous",t);sousSc(jourTxt,t);
@@ -3535,12 +3537,10 @@ async function creerReel(btn){
     }else{fond(B.brand);
       // La fin pose une question simple : dire en commentaire le temps qu'il fait chez soi (sans promesse de réponse) (c'est ce qui fait réagir), puis le lien et l'abonnement
       drawMark(x,W/2,470,190,true);
-      if(POD){centre("Votre commune",700,"800 84px "+FD,B.white,ease(t/.35));centre("sur le podium ?",800,"800 84px "+FD,B.white,ease(t/.35));
-        centre("Identifiez en commentaire",900,"800 52px "+FB,B.sun,ease((t-.15)/.35));centre("un ami qui y habite 💬",968,"800 52px "+FB,B.sun,ease((t-.15)/.35));
-        const b=ease((t-.4)/.4);centre("Le détail de votre commune :",1080,"700 40px "+FB,B.white,b);x.globalAlpha=b;x.fillStyle=B.white;rr(x,240,1110,W-480,110,55);x.fill();x.globalAlpha=1;
-        centre(RESEAU==="facebook"?"lameteodeleo.fr":"Lien en bio",1182,"800 52px "+FB,B.brand,b);
-        centre("🔔 Abonnez-vous",1320,"800 56px "+FB,B.sun,ease((t-.6)/.4));centre("Chaque soir, la météo de demain",1390,"700 42px "+FB,B.white,ease((t-.6)/.4));
-        centre(PSEUDO,1460,"800 38px "+FB,B.white,ease((t-.6)/.4)*.8);}else{
+      if(POD){centre("Votre commune",720,"800 92px "+FD,B.white,ease(t/.3));centre("sur le podium ?",830,"800 92px "+FD,B.white,ease(t/.3));
+        centre("Identifiez un ami 💬",960,"800 60px "+FB,B.sun,ease((t-.15)/.3));
+        const b=ease((t-.35)/.35);x.globalAlpha=b;x.fillStyle=B.white;rr(x,220,1090,W-440,120,60);x.fill();x.globalAlpha=1;
+        centre(RESEAU==="facebook"?"lameteodeleo.fr":"Lien en bio",1168,"800 56px "+FB,B.brand,b);}else{
       centre("Et chez vous ?",730,"800 108px "+FD,B.white,ease(t/.35));
       centre("Dites-nous quel temps",850,"800 60px "+FB,B.sun,ease((t-.2)/.35));
       centre("il fait en commentaire 💬",925,"800 60px "+FB,B.sun,ease((t-.2)/.35));
