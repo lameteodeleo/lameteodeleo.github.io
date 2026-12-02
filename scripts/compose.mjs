@@ -173,6 +173,12 @@ export function ambianceDe(a) {
   if (t === "vent") return { ambiance: "vent", intensite: Math.min(1, Math.max(0, (n - 40) / 60)) };
   if (t === "pluie") return { ambiance: "pluie", intensite: Math.min(1, n / 30) };
   if (t === "froid") return { ambiance: "froid", intensite: 0.5 };
+  // Accroche « température » : l'ambiance suit le ciel dominant du jour (un jour gris n'a pas la musique du grand soleil)
+  const d = a && a.dom;
+  if (d === "mistral" || d === "vent") return { ambiance: "vent", intensite: 0.3 };
+  if (d === "pluie" || d === "orage" || d === "averses") return { ambiance: "pluie", intensite: 0.4 };
+  if (d === "gel" || d === "neige") return { ambiance: "froid", intensite: 0.5 };
+  if (d && d !== "soleil" && d !== "chaleur") return { ambiance: "pluie", intensite: 0.2 };   // nuageux, couvert, brouillard : doux et posé
   return { ambiance: "soleil", intensite: 0.5 };
 }
 if (process.argv[1] && process.argv[1].endsWith("compose.mjs") && process.argv[2]) {
