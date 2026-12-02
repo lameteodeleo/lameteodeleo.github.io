@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-mgb1HBmuJ/5PVKN58rrC0kXOVJMMZrieHakYu61f6BE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-KkgVrZ/Xqvgslwojs1PV9oNyAKv9pY2tdx+q4frx9zw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -243,6 +243,15 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .jeu .duel div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:7px 8px;text-align:center}
 .jeu .duel small{display:block;color:var(--muted);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
 .jeu .duel b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.jeu .duel .ref{border:2px solid var(--brand)}
+.jeu .jt{display:inline-flex;align-items:center;gap:7px}.jeu .jt .ti{width:24px;height:24px;color:var(--ink);flex:none}
+.jeu .regl{margin:4px 2px 10px}.jeu .regl .rt{position:relative;height:6px;border-radius:3px;background:var(--line);margin:9px 6px 6px}
+.jeu .regl i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%)}
+.jeu .regl .rm{background:var(--brand)}.jeu .regl .rv{background:var(--surface);border:3px solid var(--sun);width:16px;height:16px}
+.jeu .regl .rl{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.jeu .regl .lg{display:inline-flex;align-items:center;gap:5px}.jeu .regl .lg i{position:static;transform:none;display:inline-block;width:9px;height:9px;border-width:2px}.jeu .regl .lg i.rv{margin-left:6px}
+.jeu .stats{margin-top:8px;font-size:.8rem;color:var(--muted);text-align:center}.jeu .stats b{color:var(--ink)}
+.jeu .bn{display:inline-flex;align-items:center;gap:6px}.jeu .bn svg{width:18px;height:18px;flex:none}
 .jeu .verdict{font-weight:900;font-size:1.15rem;text-align:center;margin:4px auto 2px;padding:6px 16px;border-radius:999px;width:fit-content}
 .jeu .verdict.vb{background:#FFB020;color:#3A2200}.jeu .verdict.vc{background:#FFD84D;color:#3A2E00}.jeu .verdict.vt{background:#B9C3DA;color:#1E2640}.jeu .verdict.vg{background:#9FD8FF;color:#08304D}
 .jeu .detail{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:2px}
@@ -251,8 +260,9 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .jeu .attente{background:var(--surface);border-radius:12px;padding:9px 12px;text-align:center;font-size:.88rem;color:var(--muted);margin-bottom:10px}.jeu .attente b{color:var(--ink)}.jeu .attente .r{font-size:.82rem}
 .jeu .sep{border-top:1px solid var(--line);margin:10px 0}
 .jeu .badges{display:flex;align-items:center;gap:5px;margin-top:12px;flex-wrap:nowrap}
-.jeu .bdg{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:1.05rem;cursor:pointer;filter:grayscale(1);opacity:.5;padding:0;border-style:dashed}
-.jeu .bdg.ok{filter:none;opacity:1;border-color:var(--sun);box-shadow:0 0 0 2px var(--sun) inset}
+.jeu .bdg{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;opacity:.75}
+.jeu .bdg svg{width:18px;height:18px}
+.jeu .bdg.ok{opacity:1;background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
 .jeu .mois{margin-left:auto;font-size:.8rem;text-align:right;line-height:1.25;min-width:0;color:var(--muted)}.jeu .mois b{color:var(--ink)}
 .jeu .bdgtxt{margin-top:10px;background:var(--surface);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--muted)}.jeu .bdgtxt b{color:var(--ink)}.jeu .bdgtxt .bt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}.jeu .bdgtxt .etat{flex:none;font-size:.74rem;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.jeu .bdgtxt .etat.ok{background:var(--sun);color:var(--sun-ink);border-color:transparent}.jeu .bdg.sel{outline:2px solid var(--brand);outline-offset:2px}.jeu .okb{color:var(--brand);font-weight:800}
 .jeu .nbadge{margin:0 0 8px;background:var(--sun);color:var(--sun-ink);border-radius:14px;padding:10px 12px;text-align:center;font-size:.92rem}.jeu .nbadge span{font-size:.85rem}
@@ -2145,14 +2155,29 @@ function serieJeu(p){const dates=Object.keys(p).sort();if(!dates.length)return 0
 function resultatJeu(date,g){const r=JEU&&JEU.tx&&JEU.tx[date]&&JEU.tx[date][g.st];if(!r)return null;if(date>=jourISO(0)&&(!r[1]||new Date().getHours()<20))return null;
   const ecart=Math.round(Math.abs(g.v-r[0])*10)/10, v=VERDICTS.find(x=>ecart<=x[0]);return {mes:r[0],ecart,titre:v[1],pts:v[2],det:v[3]}}
 const escJ=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/-/g,"\u2011");   // les noms de ville ne se coupent pas au trait d'union
+/* Icônes du jeu, dessinées dans le style de l'appli (un emoji change d'aspect d'un téléphone à l'autre) */
+const ICO_JEU=(d,cls)=>'<svg class="'+(cls||"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const THERMO_JEU='<path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 9v6.2" stroke="var(--sun)" stroke-width="2.6"/><circle cx="12" cy="17" r="1.6" fill="var(--sun)" stroke="var(--sun)"/>';
+const ICO_BADGE={premier:'<path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><circle cx="12" cy="17" r="1.4" fill="currentColor"/>',
+  chaud:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+  pile:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  mistral:'<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+  thermo:'<path d="M12 3l2.6 5.5 6 .8-4.4 4.1 1.1 6L12 16.6l-5.3 2.8 1.1-6-4.4-4.1 6-.8z"/>'};
+const icoBadge=id=>ICO_JEU(ICO_BADGE[id]||"");
+/* La réglette : la mesure (●) et votre pronostic (○) sur une même échelle, pour voir l'écart d'un coup d'œil */
+function reglette(v,mes){const lo=Math.floor(Math.min(v,mes))-1, hi=Math.ceil(Math.max(v,mes))+1, pos=t=>((t-lo)/(hi-lo)*100).toFixed(1)+"%";
+  return '<div class="regl" role="img" aria-label="Votre pronostic '+v+' degrés, mesure '+fr(mes)+' degrés"><div class="rt"><i class="rv" style="left:'+pos(v)+'"></i><i class="rm" style="left:'+pos(mes)+'"></i></div>'+
+    '<div class="rl"><span>'+lo+'°</span><span class="lg"><i class="rm"></i>Mesure <i class="rv"></i>Vous</span><span>'+hi+'°</span></div></div>'}
 /* Les 5 badges : gagnés une fois, gardés pour toujours */
 const BADGES=[["premier","🌡️","Premier degré","Jouer sa première partie"],["chaud","🔥","Chaud devant !","Jouer 7 jours d'affilée"],["pile","🎯","Pile-poil","3 fois « Vous brûlez ! »"],
   ["mistral","🌬️","Mistral gagnant","« Vous brûlez ! » un jour de mistral"],["thermo","🎓","Thermo-maître","10 fois « Vous brûlez ! »"]];
 // Les résultats arrivés et pas encore comptés : points du mois, « brûlez », badges
 function comptesJeu(d){
   d.vus=d.vus||[];d.mois=d.mois||{};d.b=d.b||{};d.nb=d.nb||0;const nouveaux=[];
+  // Écart moyen (statistique personnelle) : on rattrape une fois les parties déjà comptées
+  if(d.ne==null){d.ne=0;d.se=0;for(const x of d.vus){const r=d.p[x]&&resultatJeu(x,d.p[x]);if(r){d.ne++;d.se+=r.ecart}}}
   for(const x of Object.keys(d.p).sort()){if(d.vus.includes(x))continue;const r=resultatJeu(x,d.p[x]);if(!r)continue;
-    d.vus.push(x);const k=x.slice(0,7);d.mois[k]=(d.mois[k]||0)+r.pts;
+    d.vus.push(x);d.ne++;d.se+=r.ecart;const k=x.slice(0,7);d.mois[k]=(d.mois[k]||0)+r.pts;
     if(r.pts===10){d.nb++;if(d.p[x].mis&&!d.b.mistral){d.b.mistral=x;nouveaux.push("mistral")}}}
   d.vus=d.vus.slice(-60);
   const gagne=(id,ok)=>{if(ok&&!d.b[id]){d.b[id]=jourISO(0);nouveaux.push(id)}};
@@ -2178,18 +2203,18 @@ function imageJeu(g,res,serie,d){
   x.globalAlpha=1;
   x.translate(0,285);
   drawMark(x,130,130,96,true);logoCanvas(x,200,148,52,B.white,B.sun);
-  x.textAlign="center";x.fillStyle=B.white;x.font="900 84px "+FD;x.fillText("🔥 Chaud ou froid ? 🧊",W/2,330);
-  x.fillStyle=B.sun;x.font="800 38px "+FB;x.fillText(cap(new Date(g.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))+" · "+g.n,W/2,400);
+  x.textAlign="center";x.fillStyle=B.white;x.font="900 84px "+FD;x.fillText("Chaud ou froid ?",W/2,330);
+  x.fillStyle=B.sun;x.font="800 38px "+FB;x.fillText(cap(new Date(g.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})).replace(/ 1 /," 1er ")+" · "+g.n,W/2,400);
   // Les deux chiffres face à face
-  [[W/2-230,"VOUS",g.v+"°"],[W/2+230,"MESURE OFFICIELLE",fr(res.mes)+"°"]].forEach(([cx,l,v])=>{x.fillStyle="rgba(255,255,255,.12)";rr(x,cx-200,470,400,260,40);x.fill();
+  [[W/2-230,"VOUS",g.v+"°"],[W/2+230,"MESURE OFFICIELLE",fr(res.mes)+"°"]].forEach(([cx,l,v])=>{x.fillStyle="rgba(255,255,255,.12)";rr(x,cx-200,470,400,260,40);x.fill();if(l!=="VOUS"){x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=5;rr(x,cx-200,470,400,260,40);x.stroke()}
     x.fillStyle="rgba(255,255,255,.8)";x.font="800 30px "+FB;x.fillText(l,cx,535);x.fillStyle=B.white;x.font="900 120px "+FD;x.fillText(v,cx,670)});
   // la couleur du bandeau suit le résultat : orangé (brûlez), jaune (chauffez), gris-bleu (tiède), bleu glacé (gelé)
   const coul=res.pts>=10?["#FFB020","#3A2200"]:res.pts>=6?["#FFD84D","#3A2E00"]:res.pts>=3?["#B9C3DA","#1E2640"]:["#9FD8FF","#08304D"];
   x.fillStyle=coul[0];rr(x,90,790,W-180,190,48);x.fill();x.fillStyle=coul[1];x.font="900 76px "+FD;x.fillText(res.titre,W/2,880);
   x.font="700 38px "+FB;x.fillText((res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"° près":fr(res.ecart)+"° d'écart")+(res.pts?"  ·  +"+res.pts+" pts":""),W/2,940);
   // le dernier badge gagné, avec son nom (un emoji seul ne veut rien dire pour celui qui regarde)
-  const dernier=BADGES.filter(b=>d.b&&d.b[b[0]]).sort((a,b2)=>String(d.b[b2[0]]).localeCompare(String(d.b[a[0]])))[0], gagnes=dernier?dernier[1]+" "+dernier[2]:"";
-  x.fillStyle=B.white;x.font="800 42px "+FB;x.fillText((serie>=2?"🔥 Série : "+serie+" jours":"")+(serie>=2&&gagnes?"   ·   ":"")+gagnes,W/2,1080);
+  const dernier=BADGES.filter(b=>d.b&&d.b[b[0]]).sort((a,b2)=>String(d.b[b2[0]]).localeCompare(String(d.b[a[0]])))[0], gagnes=dernier?"Badge « "+dernier[2]+" »":"";
+  x.fillStyle=B.white;x.font="800 42px "+FB;x.fillText((serie>=2?serie+" jours de suite":"")+(serie>=2&&gagnes?"   ·   ":"")+gagnes,W/2,1080);
   x.font="800 44px "+FD;x.fillStyle=B.white;x.fillText("Et vous, chaud ou froid ?",W/2,1190);x.fillStyle=B.sun;x.fillText("Jouez aussi sur lameteodeleo.fr",W/2,1260);
   x.setTransform(1,0,0,1,0,0);x.textAlign="left";return cv;
 }
@@ -2203,16 +2228,16 @@ function renderJeu(){
   const id=stationProche(c);if(!id){sec.hidden=true;return}
   const d=jeuLire(), dem=jourISO(1), nomSt=JEU.stations[id].n, serie=serieJeu(d.p);
   const nouveaux=comptesJeu(d);jeuEcrire(d);
-  let h='<div class="jh"><span class="jt">🔥 Chaud ou froid&nbsp;? 🧊</span>'+(serie>=2?'<span class="serie">🔥 '+serie+' jours</span>':'')+'</div>';
+  let h='<div class="jh"><span class="jt">'+ICO_JEU(THERMO_JEU,"ti")+'Chaud ou froid&nbsp;?</span>'+(serie>=2?'<span class="serie">'+serie+'&nbsp;jours de suite</span>':'')+'</div>';
   // Le dernier résultat arrivé
   const faits=Object.keys(d.p).filter(x=>x<=jourISO(0)).sort().reverse();
   let res=null,dres=null;for(const x of faits){const r=resultatJeu(x,d.p[x]);if(r){res=r;dres=x;break}}
   if(res&&dres>=jourISO(-2)){const g=d.p[dres], jl=new Date(dres+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}).replace(/ 1 /," 1er ");
-    h+='<div class="js">Résultat du '+jl+'<br>'+escJ(g.n)+'</div><div class="duel"><div><small>Vous</small><b>'+g.v+'°</b></div><div><small>Mesure officielle</small><b>'+fr(res.mes)+'°</b></div></div>'+
+    h+='<div class="js">Résultat du '+jl+'<br>'+escJ(g.n)+'</div><div class="duel"><div><small>Vous</small><b>'+g.v+'°</b></div><div class="ref"><small>Mesure officielle</small><b>'+fr(res.mes)+'°</b></div></div>'+reglette(g.v,res.mes)+
       '<div class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+res.titre+'</div><div class="detail">'+(res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"°&nbsp;près":fr(res.ecart)+"°&nbsp;d'écart")+' · +'+res.pts+'&nbsp;points</div>'+
       '<div style="text-align:center"><button type="button" class="partage" id="jeuPartage"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Partager mon résultat</button></div><div class="sep"></div>'}
   // Un badge vient d'être gagné : on le fête juste après le résultat
-  for(const n of nouveaux){const b=BADGES.find(x=>x[0]===n);h+='<div class="nbadge">🎉 Nouveau badge : <b>'+b[1]+' '+escJ(b[2])+'</b><br><span>'+escJ(b[3])+'</span></div>'}
+  for(const n of nouveaux){const b=BADGES.find(x=>x[0]===n);h+='<div class="nbadge">Nouveau badge : <b class="bn">'+icoBadge(b[0])+escJ(b[2])+'</b><br><span>'+escJ(b[3])+'</span></div>'}
   if(nouveaux.length)h+='<div class="sep"></div>';
   // La partie en cours pour aujourd'hui (jouée hier) : on la rappelle, résultat ce soir
   const auj=d.p[jourISO(0)];
@@ -2227,15 +2252,16 @@ function renderJeu(){
   // Nouveau badge, puis la ligne du bas : les 5 badges et le score du mois
   const mois=jourISO(0).slice(0,7), nomMois=cap(new Date().toLocaleDateString("fr-FR",{month:"long"}));
   if(Object.keys(d.p).length){
-    h+='<div class="badges" role="group" aria-label="Badges">'+BADGES.map(b=>'<button type="button" class="bdg'+(d.b[b[0]]?' ok':'')+'" data-b="'+b[0]+'" aria-label="'+escJ(b[2]+(d.b[b[0]]?" (gagné)":" (à gagner)")+" : "+b[3])+'">'+b[1]+'</button>').join("")+
-      '<span class="mois">'+nomMois+'&nbsp;: <b style="white-space:nowrap">'+(d.mois&&d.mois[mois]||0)+'&nbsp;pts</b></span></div><div class="bdgtxt" id="jeuBdgTxt" hidden></div>'}
+    h+='<div class="badges" role="group" aria-label="Badges">'+BADGES.map(b=>'<button type="button" class="bdg'+(d.b[b[0]]?' ok':'')+'" data-b="'+b[0]+'" aria-label="'+escJ(b[2]+(d.b[b[0]]?" (gagné)":" (à gagner)")+" : "+b[3])+'">'+icoBadge(b[0])+'</button>').join("")+
+      '<span class="mois">'+nomMois+'&nbsp;: <b style="white-space:nowrap">'+(d.mois&&d.mois[mois]||0)+'&nbsp;pts</b></span></div><div class="bdgtxt" id="jeuBdgTxt" hidden></div>'+
+      (d.ne>=3?'<div class="stats">En moyenne, vous visez <b>à&nbsp;'+fr(Math.round(d.se/d.ne*10)/10)+'°&nbsp;près</b> · <span class="nw"><b>'+d.ne+'</b>&nbsp;parties</span></div>':'')}
   box.innerHTML=h;sec.hidden=false;
   // Rappel discret en haut de page : pas encore de pronostic pour demain
   {const r=$("jeuRappel");if(r){r.hidden=!!dj;r.onclick=()=>{suivi("jeu-rappel");sec.scrollIntoView({behavior:"smooth",block:"start"})}}}
   for(const el of box.querySelectorAll(".bdg"))el.onclick=()=>{const b=BADGES.find(x=>x[0]===el.dataset.b),t=$("jeuBdgTxt");
     if(el.classList.contains("sel")){el.classList.remove("sel");t.hidden=true;return}   // 2e toucher : on referme
     box.querySelectorAll(".bdg.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");const ok=!!d.b[b[0]];
-    t.innerHTML='<div class="bt"><b>'+b[1]+'&nbsp;'+escJ(b[2])+'</b><span class="etat'+(ok?' ok':'')+'">'+(ok?'Gagné&nbsp;✓':'À&nbsp;gagner')+'</span></div><div class="bd">'+escJ(b[3])+'</div>';t.hidden=false};
+    t.innerHTML='<div class="bt"><b class="bn">'+icoBadge(b[0])+escJ(b[2])+'</b><span class="etat'+(ok?' ok':'')+'">'+(ok?'Gagné&nbsp;✓':'À&nbsp;gagner')+'</span></div><div class="bd">'+escJ(b[3])+'</div>';t.hidden=false};
   let val=dj?null:Math.round(m0?m0.max:15);
   const maj=()=>{$("jeuVal").textContent=val+"°"};
   if(!dj){$("jeuMoins").onclick=()=>{if(val>-15){val--;maj()}};$("jeuPlus").onclick=()=>{if(val<45){val++;maj()}};
@@ -2247,7 +2273,7 @@ function renderJeu(){
       {const lun=(()=>{const x=new Date();x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toLocaleDateString("sv-SE")})();
        if(Object.keys(e.p).filter(k=>k>=jourISO(-5)).length>=3&&e.reg!==lun){e.reg=lun;suivi("jeu-regulier")}}
       jeuEcrire(e);renderJeu()}}
-  const bp=$("jeuPartage");if(bp)bp.onclick=async()=>{suivi("jeu-partage");const g=d.p[dres],t="🔥 Chaud ou froid ? 🧊 J'avais dit "+g.v+"°, il a fait "+fr(res.mes)+"° à "+g.n+" : "+res.titre.replace(/^\S+ /,"")+" Et vous ?",u="https://lameteodeleo.fr";
+  const bp=$("jeuPartage");if(bp)bp.onclick=async()=>{suivi("jeu-partage");const g=d.p[dres],t="Chaud ou froid ? J'avais dit "+g.v+"°, il a fait "+fr(res.mes)+"° à "+g.n+" : "+res.titre.replace(/^\S+ /,"")+" Et vous ?",u="https://lameteodeleo.fr";
     // D'abord l'image (story, message), sinon le texte, sinon une copie
     try{try{await document.fonts.ready}catch(e){}const blob=await new Promise(r=>imageJeu(Object.assign({date:dres},g),res,serieJeu(d.p),d).toBlob(r,"image/png"));
       const f=new File([blob],"chaud-ou-froid.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t+" "+u});return}}catch(e){if(e&&e.name==="AbortError")return}
