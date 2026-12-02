@@ -1,22 +1,17 @@
 {
  "Allauch": [
   {
-   "t": "À Allauch, la chapelle Notre-Dame-du-Château date du XIIe siècle. Elle domine le village, à 15 minutes de marche."
+   "t": "À Allauch, la chapelle Notre-Dame-du-Château, perchée à 310 mètres d'altitude, date du XIIe siècle. On y admire un magnifique panorama."
   }
  ],
  "Aubagne": [
   {
-   "t": "Grâce à son argile rouge, idéale pour modeler les figurines, Aubagne revendique depuis longtemps le titre de capitale française du santon."
-  }
- ],
- "La Penne-sur-Huveaune": [
-  {
-   "t": "La Penne-sur-Huveaune doit son nom à l'Huveaune, le fleuve qui la traverse. Sur seulement 3,56 km², son altitude va de 70 à 404 mètres."
+   "t": "Aubagne se présente comme la capitale du santon : on y découvre, dans les ateliers, les secrets de fabrication des santons en argile."
   }
  ],
  "Carnoux-en-Provence": [
   {
-   "t": "Carnoux a été fondée en 1957 par des Français rapatriés du Maroc, sur des terres de Roquefort-la-Bédoule. Elle est devenue une commune à part entière en 1966."
+   "t": "Carnoux est née d'une coopérative créée à Casablanca en 1957 par des Français du Maroc, sur des terres de Roquefort-la-Bédoule. Elle est devenue une commune à part entière en 1966."
   }
  ],
  "Cassis": [
@@ -24,17 +19,12 @@
    "t": "Le vin de Cassis fait partie des six toutes premières appellations d'origine contrôlée de France, reconnues en 1936."
   },
   {
-   "t": "Entre Cassis et La Ciotat, le cap Canaille culmine à 394 mètres : c'est la plus haute falaise maritime de France. Ses couches de grès ocre lui donnent sa couleur."
+   "t": "Entre Cassis et La Ciotat, le cap Canaille domine la mer de 394 mètres : c'est la plus haute falaise maritime de France. Ses marnes et ses grès rouges lui donnent ses tons d'ocre et d'or."
   }
  ],
  "Roquefort-la-Bédoule": [
   {
    "t": "À Roquefort-la-Bédoule, la chapelle Saint-André-de-Julhans date du XIIe siècle. Elle est inscrite aux Monuments historiques depuis 1987."
-  }
- ],
- "Plan-de-Cuques": [
-  {
-   "t": "Plan-de-Cuques comptait 5 183 habitants en 1968. Ils sont plus de 11 600 aujourd'hui : la population a plus que doublé."
   }
  ],
  "Ceyreste": [
@@ -49,7 +39,7 @@
  ],
  "Cuges-les-Pins": [
   {
-   "t": "Cuges-les-Pins est bâti au bord d'un poljé, une vaste cuvette fermée creusée dans le calcaire, un phénomène naturel rare en Provence."
+   "t": "Cuges-les-Pins s'étend dans un poljé, une vaste plaine fertile entourée de collines calcaires : un phénomène naturel rare en Provence."
   }
  ],
  "Roquevaire": [
@@ -59,12 +49,12 @@
  ],
  "Auriol": [
   {
-   "t": "Les numismates connaissent Auriol pour un trésor de plus de 2 000 pièces de monnaie grecques du VIe siècle avant J.-C. découvert sur la commune. Sa tour de l'Horloge date de 1564."
+   "t": "À Auriol, un agriculteur a découvert en 1867 un trésor de plus de 2 000 pièces d'argent du VIe siècle avant J.-C., d'origine grecque et ibérique."
   }
  ],
  "La Destrousse": [
   {
-   "t": "La Destrousse est une commune jeune : elle a été créée en 1870 à partir d'une partie de Peypin."
+   "t": "La Destrousse est une commune jeune : elle n'est devenue une commune à part entière qu'en 1870, par un décret de Napoléon III."
   }
  ],
  "Peypin": [
@@ -74,7 +64,7 @@
  ],
  "Belcodène": [
   {
-   "t": "L'exploitation du charbon a marqué Belcodène dès le XVIe siècle. Le village garde aussi la chapelle Saint-Clair, du XVIIe siècle."
+   "t": "À Belcodène, les premières traces d'exploitation du lignite remontent à 1584. En 1845, le village comptait 205 mineurs."
   }
  ],
  "La Bouilladisse": [
@@ -84,7 +74,7 @@
  ],
  "Cadolive": [
   {
-   "t": "Cadolive est un ancien village minier. La première vague d'ouvriers venus travailler à la mine est arrivée d'Italie dès 1850."
+   "t": "À Cadolive, la mine a accueilli plusieurs vagues d'ouvriers immigrés : la première est venue d'Italie dès 1850."
   }
  ],
  "Saint-Savournin": [
@@ -99,7 +89,7 @@
  ],
  "Le Rove": [
   {
-   "t": "La chèvre du Rove, une race rustique, porte le nom de ce village. Elle donne peu de lait, mais il fait une excellente brousse : la brousse du Rove est devenue une AOP le 28 mai 2020."
+   "t": "La chèvre du Rove porte le nom de ce village. Elle donne peu de lait, mais ce lait a un très bon rendement fromager : la brousse du Rove est devenue une AOP le 28 mai 2020."
   }
  ],
  "Ensuès-la-Redonne": [
@@ -199,7 +189,7 @@
  ],
  "Les Pennes-Mirabeau": [
   {
-   "t": "Aux Pennes-Mirabeau, l'oppidum de la Teste-Nègre a été habité par les Ligures dès le IIIe siècle avant J.-C. Il est protégé au titre des Monuments historiques."
+   "t": "Aux Pennes-Mirabeau, les premiers habitants se sont installés dès le IIIe siècle avant J.-C. sur l'oppidum de la Teste-Nègre, habité par les Ligures."
   }
  ],
  "Ventabren": [
@@ -249,7 +239,7 @@
  ],
  "Saint-Antonin-sur-Bayon": [
   {
-   "t": "Au pied de la Sainte-Victoire, Saint-Antonin-sur-Bayon était le point de départ d'un des aqueducs romains qui amenaient l'eau jusqu'à Aix."
+   "t": "Au pied de la Sainte-Victoire, Saint-Antonin fait partie des sources captées par les Romains : un des quatre aqueducs bâtis à partir du IIe siècle amenait son eau jusqu'à Aix."
   }
  ],
  "La Roque-d'Anthéron": [
@@ -259,12 +249,12 @@
  ],
  "Châteauneuf-les-Martigues": [
   {
-   "t": "La raffinerie de La Mède, à Châteauneuf-les-Martigues, a démarré en 1935. Elle est devenue une bioraffinerie."
+   "t": "La raffinerie de La Mède, à Châteauneuf-les-Martigues, a été construite en 1935. Elle est devenue une bioraffinerie, qui a démarré en 2019."
   }
  ],
  "Gignac-la-Nerthe": [
   {
-   "t": "Le tunnel du Rove passe sous Gignac-la-Nerthe. Inauguré en 1927 et long de 7,2 km, c'est le plus long tunnel-canal maritime du monde."
+   "t": "Le tunnel du Rove passe en partie sous Gignac-la-Nerthe. Inauguré en 1927, ce souterrain de plus de 7 km est le plus long ouvrage hydraulique souterrain de France."
   }
  ],
  "Marignane": [
@@ -272,7 +262,7 @@
    "t": "Les hangars Boussiron, à Marignane, ont été bâtis entre 1950 et 1953 au bord de l'étang de Berre. Ils devaient abriter la construction d'hydravions."
   },
   {
-   "t": "En 2021, l'endroit le plus ensoleillé de France était Marignane, avec 2 920 heures de soleil selon Météo-France. En 2017, la station y avait même compté 3 110 heures."
+   "t": "À Marignane, la station de Météo-France mesure en moyenne près de 2 900 heures de soleil par an."
   }
  ],
  "Vitrolles": [
@@ -287,7 +277,7 @@
  ],
  "Velaux": [
   {
-   "t": "Sur la commune de Velaux se trouve Roquepertuse, un ancien sanctuaire celte. Son portique en pierre avait des niches où étaient placés des crânes humains. Les vestiges sont exposés au musée d'Archéologie méditerranéenne de Marseille."
+   "t": "À Velaux, le site gaulois de Roquepertuse, classé Monument historique en 1967, a livré deux statues de guerriers et une sculpture à deux têtes, le Bicéphale, exposées aujourd'hui au musée d'Histoire de Marseille."
   }
  ],
  "Coudoux": [
@@ -295,44 +285,39 @@
    "t": "Coudoux n'est une commune que depuis 1950 : avant, le village faisait partie de Ventabren."
   }
  ],
- "La Fare-les-Oliviers": [
-  {
-   "t": "À La Fare-les-Oliviers, le Castellas, un château bien connu dans la région, a été construit au Xe siècle."
-  }
- ],
  "Saint-Chamas": [
   {
-   "t": "Le pont Flavien, à Saint-Chamas, a probablement été construit entre 20 et 10 avant J.-C. Ses deux arcs, de 7 mètres de haut, encadrent le passage au-dessus de la Touloubre."
+   "t": "Le pont Flavien, à Saint-Chamas, a été érigé par les Romains au Ier siècle avant J.-C., à l'époque de l'empereur Auguste. Il enjambe la Touloubre."
   }
  ],
  "Istres": [
   {
-   "t": "La base aérienne d'Istres possède l'une des plus longues pistes d'Europe, plus de 5 km. En 2005, la NASA l'a choisie comme piste de secours pour ses navettes spatiales."
+   "t": "La base aérienne d'Istres possède la piste la plus longue d'Europe. Elle était même capable d'accueillir la navette spatiale américaine !"
   }
  ],
  "Fos-sur-Mer": [
   {
-   "t": "Fos-sur-Mer doit son nom aux Fossae Marianae, un canal creusé entre 104 et 102 avant J.-C. par les soldats du consul romain Marius pour relier le Rhône à la mer."
+   "t": "Le canal de Marius, creusé par les Romains entre 104 et 102 avant J.-C. pour relier le Rhône à la mer, a donné son nom au port antique de Fos-sur-Mer : Fossae Marianae."
   }
  ],
  "Port-de-Bouc": [
   {
-   "t": "À Port-de-Bouc, sur la rive sud de la passe, se dresse le fort de Bouc, élevé par Vauban au XVIIe siècle."
+   "t": "Face à Port-de-Bouc, le fort de Bouc porte la signature de l'ingénieur Vauban. Il est inscrit aux Monuments historiques depuis 1930."
   }
  ],
  "Saint-Mitre-les-Remparts": [
   {
-   "t": "L'oppidum de Saint-Blaise, à Saint-Mitre-les-Remparts, a été habité du néolithique à la fin du XIVe siècle. Il garde un très beau rempart grec du IIe siècle avant J.-C."
+   "t": "L'oppidum de Saint-Blaise, à Saint-Mitre-les-Remparts, a été habité du néolithique à la fin du XIVe siècle. Il garde un très beau rempart hellénistique du IIe siècle avant J.-C."
   }
  ],
  "Port-Saint-Louis-du-Rhône": [
   {
-   "t": "La tour Saint-Louis a été construite en 1737, à l'embouchure du Rhône. Elle servait à la fois de sémaphore, de poste de douane et de défense contre les pirates barbaresques."
+   "t": "La tour Saint-Louis a été construite en 1737, à l'embouchure du Rhône de l'époque. Elle servait à la fois de sémaphore, de poste de douane et de défense contre les Barbaresques."
   }
  ],
  "Miramas": [
   {
-   "t": "Le village de Miramas-le-Vieux est posé sur une table rocheuse entourée d'un rempart. Sa chapelle Saint-Julien, du XIIe siècle, est un joyau de l'art roman provençal."
+   "t": "Le village de Miramas-le-Vieux est posé sur une table rocheuse bordée d'une enceinte. Sa chapelle Saint-Julien, du XIIe siècle, est un joyau de l'art roman provençal."
   }
  ],
  "Cornillon-Confoux": [
@@ -347,20 +332,20 @@
  ],
  "Salon-de-Provence": [
   {
-   "t": "Nostradamus a passé les 19 dernières années de sa vie à Salon-de-Provence, où il est mort le 2 juillet 1566. Ses restes reposent dans la collégiale Saint-Laurent."
+   "t": "Nostradamus s'est installé à Salon-de-Provence en 1547, dans la maison qui porte aujourd'hui son nom. Mort le 2 juillet 1566, il repose dans la collégiale Saint-Laurent."
   },
   {
-   "t": "Le canal de Craponne, creusé de 1554 à 1559, amène l'eau de la Durance jusqu'à Salon-de-Provence. Il a rendu cultivable une partie de la plaine aride de la Crau."
+   "t": "Le canal de Craponne a été creusé de 1554 à 1559 par l'ingénieur Adam de Craponne. En dérivant l'eau de la Durance, il a permis d'irriguer les terres sèches de Provence."
   }
  ],
  "Pélissanne": [
   {
-   "t": "À Pélissanne, la fontaine dite du Pélican, symbole du village, est protégée au titre des Monuments historiques."
+   "t": "À Pélissanne, la fontaine dite du Pélican, symbole du village, est protégée au titre des Monuments historiques depuis 1942."
   }
  ],
  "Grans": [
   {
-   "t": "À Grans, le moulin Saint-Joseph, dont les origines remontent au XVIIe siècle, moud encore de la farine grâce à l'énergie de la Touloubre."
+   "t": "À Grans, le moulin Saint-Joseph, dont les origines remontent au XVIIe siècle, moud encore les céréales de façon artisanale grâce à l'énergie de la rivière."
   }
  ],
  "Lambesc": [
@@ -370,17 +355,17 @@
  ],
  "Alleins": [
   {
-   "t": "Alleins est légèrement perché au-dessus de la plaine de la Durance, face aux Alpilles et au Luberon. Dans le village, on découvre les ruines des remparts médiévaux et du château."
+   "t": "Alleins est légèrement surélevé au-dessus de la plaine de la Durance, avec vue sur les Alpilles et le Luberon. Dans le village, on découvre les ruines des remparts médiévaux et du château."
   }
  ],
  "Aurons": [
   {
-   "t": "À Aurons, la place Louis-Estienne est ombragée par un platane planté en 1820."
+   "t": "À Aurons, la place Louis-Estienne est ombragée par un majestueux platane, vieux de plus de deux siècles."
   }
  ],
  "Vernègues": [
   {
-   "t": "Le séisme de Lambesc, en 1909, a détruit presque entièrement le château de Vernègues et le vieux village bâti autour."
+   "t": "À Vernègues, le château seigneurial a été en partie détruit par le tremblement de terre de 1909."
   }
  ],
  "Lamanon": [
@@ -390,7 +375,7 @@
  ],
  "Eyguières": [
   {
-   "t": "Eyguières est un village de fontaines : Coquille, Trinquetaille, Cocotte, Calandalo… La fontaine Coquille en est l'emblème."
+   "t": "À Eyguières, la fontaine Coquille est l'emblème du village. Et ce n'est pas la seule : Trinquetaille, Cocotte, Calandalo…"
   }
  ],
  "Sénas": [
@@ -400,7 +385,7 @@
  ],
  "Mallemort": [
   {
-   "t": "À Mallemort, le donjon est le seul vestige du château des évêques de Marseille, seigneurs du village de 1260 à 1789."
+   "t": "À Mallemort, le donjon est le seul vestige du château des évêques de Marseille, propriétaires des lieux de 1260 à 1789."
   }
  ],
  "Charleval": [
@@ -413,14 +398,9 @@
    "t": "La chapelle Notre-Dame-de-Beauregard domine Orgon et toute la vallée de la Durance. Les Augustins y ont bâti un couvent en 1660, et le pèlerinage y a repris en 1875."
   }
  ],
- "Plan-d'Orgon": [
-  {
-   "t": "Plan-d'Orgon n'est une commune que depuis 1923 : elle a été créée à partir d'une partie du territoire d'Orgon."
-  }
- ],
  "Cabannes": [
   {
-   "t": "À Cabannes, l'ancien château, cité dès le XIIe siècle, a été agrandi et fortifié à partir de 1415. Il est inscrit aux Monuments historiques depuis 2022."
+   "t": "À Cabannes, l'ancien château, attesté dès le XIIe siècle, a été agrandi et fortifié par Antoine de Pontevès, seigneur des lieux à partir de 1415. Il est inscrit aux Monuments historiques depuis 2022."
   }
  ],
  "Saint-Andiol": [
@@ -430,17 +410,17 @@
  ],
  "Mollégès": [
   {
-   "t": "L'abbaye cistercienne de Mollégès remonte au XIIIe siècle. Il en reste une belle porte fortifiée, aux fenêtres de style Renaissance, et une partie de l'enceinte."
+   "t": "L'abbaye cistercienne de Mollégès remonte au XIIIe siècle. Il en reste une belle porte fortifiée, encadrée de fenêtres Renaissance, et une partie de l'enceinte."
   }
  ],
  "Verquières": [
   {
-   "t": "Verquières, village d'environ 800 habitants, possède un magnifique clocher classé Monument historique."
+   "t": "À Verquières, le clocher de l'église Saint-Vérédème est inscrit aux Monuments historiques depuis 1926, et l'église entière depuis 2024."
   }
  ],
  "Noves": [
   {
-   "t": "Laure, la muse du poète Pétrarque, était la fille du chevalier Audibert de Noves. Pétrarque l'a vue pour la première fois le 6 avril 1327, dans une église d'Avignon."
+   "t": "Selon la tradition, Pétrarque a vu Laure pour la première fois le 6 avril 1327, dans une église d'Avignon. Sa muse est traditionnellement identifiée à Laure de Noves."
   }
  ],
  "Eyragues": [
@@ -470,17 +450,17 @@
  ],
  "Saint-Rémy-de-Provence": [
   {
-   "t": "Nostradamus est né à Saint-Rémy-de-Provence en 1503. Plus tard, de 1889 à 1890, Van Gogh a été soigné à l'asile Saint-Paul, où il a peint « La Nuit étoilée »."
+   "t": "Nostradamus est né à Saint-Rémy-de-Provence en 1503. Bien plus tard, de mai 1889 à mai 1890, Van Gogh a séjourné à Saint-Paul-de-Mausole, où il était soigné."
   }
  ],
  "Eygalières": [
   {
-   "t": "La chapelle Saint-Sixte, romane du XIIe siècle, est posée sur un tertre rocheux à 2 km d'Eygalières. Chaque année, le mardi de Pâques, les habitants y montent en « roumavage », un pèlerinage."
+   "t": "La chapelle Saint-Sixte, romane du XIIe siècle, est posée sur un tertre rocheux à environ 2 km d'Eygalières. Tous les ans, le mardi de Pâques, les habitants y montent en « roumavage », un pèlerinage."
   }
  ],
  "Mouriès": [
   {
-   "t": "La fête des Olives vertes de Mouriès a été lancée en 1968, pour relancer l'olivier après le terrible gel de 1956. Elle a lieu en septembre et ouvre la saison des olivades."
+   "t": "La fête des Olives vertes de Mouriès a été lancée en 1968, pour sauvegarder l'oléiculture locale après le terrible gel de 1956. Elle a lieu en septembre et ouvre la saison des olivades."
   }
  ],
  "Maussane-les-Alpilles": [
@@ -495,13 +475,10 @@
  ],
  "Les Baux-de-Provence": [
   {
-   "t": "Les Carrières de Lumières, aux Baux-de-Provence, ont ouvert en 2011 dans d'anciennes carrières de calcaire, d'où l'on tirait autrefois la pierre de construction."
+   "t": "Les Carrières des Lumières, aux Baux-de-Provence, ont ouvert en 2012 dans une ancienne carrière de calcaire, d'où l'on tirait autrefois la pierre de construction."
   },
   {
-   "t": "La bauxite, le minerai dont on tire l'aluminium, doit son nom aux Baux-de-Provence. Le géologue Pierre Berthier l'y a découverte le 23 mars 1821."
-  },
-  {
-   "t": "Le nom des Baux vient du provençal « baou », qui désigne un éperon rocheux. Et c'est de ce village que vient le nom de la bauxite, source de plus de 99 % de l'aluminium industriel."
+   "t": "La bauxite, le minerai dont on tire l'aluminium, doit son nom au village des Baux-de-Provence."
   }
  ],
  "Mas-Blanc-des-Alpilles": [
@@ -511,21 +488,21 @@
  ],
  "Saint-Martin-de-Crau": [
   {
-   "t": "La Crau est une steppe méditerranéenne unique en Europe, ancien delta de la Durance couvert de galets. La réserve naturelle des Coussouls de Crau en protège 7 400 hectares, et l'Écomusée de la Crau est à Saint-Martin-de-Crau."
+   "t": "La plaine de la Crau est couverte de galets déposés par la Durance, qui s'étendait jadis ici en un vaste delta. Elle abrite la réserve naturelle des Coussouls de Crau."
   },
   {
-   "t": "Le foin de Crau a obtenu son appellation d'origine en 1997. C'était la première pour un produit agricole qui n'est pas destiné à l'alimentation humaine."
+   "t": "Le foin de Crau a obtenu son appellation d'origine contrôlée en 1997. Il sert à nourrir les chevaux, les vaches, les moutons et les chèvres."
   },
   {
-   "t": "Le foin de Crau est fauché trois fois par an. Ses prairies sont arrosées par submersion, et cette eau fournit environ 70 % de la nappe phréatique de la Crau."
+   "t": "Les prairies du foin de Crau sont irriguées par submersion. Cette irrigation assure environ 70 % de l'alimentation de la nappe phréatique de la Crau."
   },
   {
-   "t": "Le canal de Craponne, creusé de 1554 à 1559, amène l'eau de la Durance jusqu'à Salon-de-Provence. Il a rendu cultivable une partie de la plaine aride de la Crau."
+   "t": "Le canal de Craponne a été creusé de 1554 à 1559 par l'ingénieur Adam de Craponne. En dérivant l'eau de la Durance, il a permis d'irriguer les terres sèches de Provence."
   }
  ],
  "Boulbon": [
   {
-   "t": "Chaque année, les hommes de Boulbon montent à la chapelle Saint-Marcellin avec leur meilleure bouteille de vin. Le prêtre bénit les bouteilles : c'est la procession des bouteilles."
+   "t": "Tous les 1er juin, à Boulbon, les hommes du village montent à la chapelle Saint-Marcellin avec une bouteille de vin, qui est ensuite bénie : c'est la procession des bouteilles."
   }
  ],
  "Fontvieille": [
@@ -535,7 +512,7 @@
  ],
  "Cadenet": [
   {
-   "t": "André Estienne, le « tambour d'Arcole », est né à Cadenet en 1777. En 1796, il a traversé l'Alpone à la nage, son tambour au-dessus de la tête, puis a battu la charge. En 1943, des résistants ont caché sa statue pour la sauver des Allemands."
+   "t": "André Estienne, le « tambour d'Arcole », est né à Cadenet en 1777. En 1796, il a traversé la rivière à la nage, son tambour sur la tête, puis a battu la charge. En 1943, des résistants ont mis sa statue en lieu sûr pour la soustraire aux Allemands."
   }
  ],
  "Pertuis": [
@@ -545,57 +522,54 @@
  ],
  "Marseille": [
   {
-   "t": "Le 5 octobre 1688, un édit royal a fixé les règles du savon de Marseille : uniquement des huiles d'olive pures, sans graisse animale."
+   "t": "En 1688, un édit de Colbert a fixé les règles de fabrication du savon en Provence : aucune graisse animale. Aujourd'hui, le vrai savon de Marseille contient au moins 72 % d'huile végétale."
   },
   {
-   "t": "Marseille, l'antique Massalia, a été fondée vers 600 avant J.-C. par des Grecs venus de Phocée. D'où son surnom de cité phocéenne."
+   "t": "Marseille, l'antique Massalia, a été fondée au début du VIe siècle avant J.-C. par des Grecs venus de Phocée."
   },
   {
-   "t": "Selon la légende de la fondation de Marseille, le Grec Protis aurait épousé Gyptis, fille du roi gaulois local, qui offrit un terrain pour bâtir la ville."
+   "t": "Selon la légende, le Grec Protis a épousé Gyptis, fille de Nann, roi gaulois des Ségobriges. Le roi lui a offert un terrain pour bâtir une ville : Marseille."
   },
   {
-   "t": "La foire aux santons de Marseille existe depuis le lendemain de la Révolution. Elle se tient chaque année de fin novembre à début janvier."
+   "t": "La première foire aux santons de Marseille a eu lieu en 1803, sur le cours Saint-Louis. Elle ouvre chaque année en novembre et dure jusqu'au début de janvier."
   },
   {
-   "t": "À Marseille, le palais Longchamp a été construit pour fêter l'arrivée de l'eau de la Durance dans la ville. Il a été inauguré le 14 août 1869."
+   "t": "À Marseille, le palais Longchamp a été construit pour célébrer l'arrivée de l'eau de la Durance dans la ville. Il a été inauguré en 1869."
   },
   {
-   "t": "Le ferry boat du Vieux-Port relie les deux quais depuis 1880, en 3 à 4 minutes. Marcel Pagnol l'a rendu célèbre dans son film « Marius », sorti en 1931."
+   "t": "Le ferry boat du Vieux-Port relie les deux quais depuis 1880, en 3 à 4 minutes. On le voit dans « Marius », le film de Marcel Pagnol sorti en 1931."
   },
   {
-   "t": "La Marseillaise n'est pas née à Marseille. Rouget de Lisle l'a composée à Strasbourg, dans la nuit du 25 au 26 avril 1792. Elle doit son nom aux volontaires marseillais, qui l'ont fait connaître à Paris."
+   "t": "La Marseillaise n'est pas née à Marseille : Rouget de Lisle l'a composée à Strasbourg, dans la nuit du 25 au 26 avril 1792. Ce sont les fédérés de Marseille qui l'ont chantée à Paris, en août 1792."
   },
   {
-   "t": "Près d'Aix, l'aqueduc de Roquefavour mesure 83 mètres de haut et 375 mètres de long. Construit de 1841 à 1847, il fait passer l'eau du canal de Marseille au-dessus de la vallée de l'Arc."
+   "t": "Construit de 1841 à 1847, l'aqueduc de Roquefavour est l'un des plus hauts aqueducs en pierre de taille du monde. Il amène l'eau de la Durance jusqu'à Marseille."
   },
   {
-   "t": "L'entrée de la grotte Cosquer, dans les calanques de Marseille, se trouve à 37 mètres sous la mer. Le plongeur Henri Cosquer l'a découverte en 1985 ; des humains l'ont fréquentée il y a plus de 19 000 ans."
+   "t": "L'entrée de la grotte Cosquer, dans les calanques de Marseille, se trouve à 37 mètres sous la mer. Des humains l'ont fréquentée il y a 32 500 à 19 000 ans, et le plongeur Henri Cosquer y a découvert des œuvres en 1991."
   },
   {
-   "t": "À Marseille, la statue de la « Bonne Mère », au sommet de Notre-Dame-de-la-Garde, mesure 11,20 mètres et pèse 9 796 kilos. Elle a été posée sur son socle en 1870."
-  },
-  {
-   "t": "Pendant le terrible froid de février 1956, l'étang de Berre a gelé, tout comme un bassin du Vieux-Port. Environ 800 000 oliviers ont été détruits dans le sud de la vallée du Rhône."
+   "t": "À Marseille, la statue de la « Bonne Mère », au sommet de Notre-Dame-de-la-Garde, mesure 11,20 mètres et pèse 9 796 kilos. Elle a été achevée en 1869 par la maison Christofle."
   },
   {
    "t": "La navette de Marseille a été créée en 1781. Ce biscuit en forme de barque, parfumé à la fleur d'oranger, se mange traditionnellement à la Chandeleur, à la place des crêpes."
   },
   {
-   "t": "Le château d'If a été construit sous François Ier pour défendre Marseille, avant de devenir une prison. Son prisonnier le plus célèbre, Edmond Dantès, n'a jamais existé : c'est un héros d'Alexandre Dumas."
+   "t": "Le château d'If a été construit sous François Ier pour défendre le royaume contre les invasions venues de la mer. Son prisonnier le plus célèbre, Edmond Dantès, est en fait le héros d'un roman d'Alexandre Dumas."
   },
   {
-   "t": "L'olivier serait cultivé en Provence depuis le VIe siècle avant notre ère. Il y aurait été introduit par les Grecs de Phocée, les fondateurs de Marseille."
+   "t": "L'olivier aurait commencé à être cultivé en Provence au VIe siècle avant J.-C., sous l'impulsion des Grecs de Phocée, les fondateurs de Marseille."
   }
  ],
  "La Ciotat": [
   {
-   "t": "Entre Cassis et La Ciotat, le cap Canaille culmine à 394 mètres : c'est la plus haute falaise maritime de France. Ses couches de grès ocre lui donnent sa couleur."
+   "t": "Entre Cassis et La Ciotat, le cap Canaille culmine à 394 mètres : c'est l'une des plus hautes falaises maritimes d'Europe. Ses couches de calcaire, de grès et de poudingue lui donnent sa couleur ocre rouge."
   },
   {
-   "t": "La pétanque est née à La Ciotat en 1907. Son nom vient de l'expression « pieds tanqués » : on joue les pieds plantés au sol, sans élan."
+   "t": "La pétanque est née à La Ciotat en 1907. Au lieu de prendre de l'élan, on y joue « les pieds tanqués », plantés au sol."
   },
   {
-   "t": "« L'Arrivée d'un train en gare de La Ciotat », des frères Lumière, dure 50 secondes. Il a été tourné sur le quai de la gare de La Ciotat."
+   "t": "« L'Arrivée d'un train en gare de La Ciotat », des frères Lumière, ne dure que 50 secondes. Il a été projeté pour la première fois le 25 janvier 1896, à Lyon."
   },
   {
    "t": "À La Ciotat, l'Eden-Théâtre est surnommé « le plus ancien cinéma du monde ». La première séance payante y a eu lieu le 21 mars 1899, avec des films des frères Lumière."
@@ -603,7 +577,7 @@
  ],
  "Aix-en-Provence": [
   {
-   "t": "Paul Cézanne a représenté la montagne Sainte-Victoire dans plus de 80 œuvres, peintures à l'huile et aquarelles."
+   "t": "Paul Cézanne a représenté la montagne Sainte-Victoire dans plus de 80 œuvres."
   },
   {
    "t": "Le point culminant de la Sainte-Victoire est le pic des Mouches, à 1 011 mètres."
@@ -611,7 +585,7 @@
  ],
  "Arles": [
   {
-   "t": "Avec 758,93 km², Arles est la plus grande commune de France métropolitaine."
+   "t": "Avec plus de 750 km², Arles fait partie des communes les plus étendues de France métropolitaine."
   },
   {
    "t": "Vincent van Gogh est arrivé à Arles le 20 février 1888. Il y a passé un peu plus de quatorze mois, et y a réalisé une multitude de tableaux et de dessins."
@@ -622,18 +596,15 @@
  ],
  "Tarascon": [
   {
-   "t": "Selon la légende, la Tarasque, un monstre des bords du Rhône, a été domptée par sainte Marthe. Ses fêtes ont lieu chaque dernier week-end de juin à Tarascon, et l'UNESCO les a reconnues en 2005."
+   "t": "Selon la légende, la Tarasque, un monstre des bords du Rhône, a été vaincue par sainte Marthe. Ses fêtes ont lieu chaque dernier week-end de juin à Tarascon, et l'UNESCO les a reconnues en 2005."
   },
   {
-   "t": "Le 14 avril 1474, le roi René a créé à Tarascon l'ordre des Tarascaires, chargé des fêtes de la Tarasque."
-  },
-  {
-   "t": "En février 1956, à Tarascon, le petit bras du Rhône a entièrement gelé sur trois kilomètres."
+   "t": "Le 14 avril 1474, les jeux de la Tarasque ont été célébrés pour la première fois à Tarascon. On en attribue la création au roi René."
   }
  ],
  "Saintes-Maries-de-la-Mer": [
   {
-   "t": "Chaque année, les 24 et 25 mai, les Saintes-Maries-de-la-Mer accueillent un grand pèlerinage. Le 24 mai, les gens du voyage y honorent Sara, avec une procession jusqu'à la mer."
+   "t": "Chaque année, les 24 et 25 mai, les Saintes-Maries-de-la-Mer accueillent un grand pèlerinage. Le 24 mai, les gens du voyage viennent y honorer Sara."
   }
  ],
  "Rousset": [
@@ -648,22 +619,12 @@
  ],
  "Martigues": [
   {
-   "t": "Martigues doit son surnom de « Venise provençale » à ses ponts, ses îles et ses canaux. Son petit port du Miroir aux oiseaux est un site protégé depuis 1942, et a fasciné des peintres comme Félix Ziem."
-  }
- ],
- "Saint-Victoret": [
-  {
-   "t": "Vers 965, des moines de l'abbaye Saint-Victor de Marseille ont fondé un prieuré à Saint-Victoret : le nom du village veut dire « petit Saint-Victor »."
-  }
- ],
- "Rognac": [
-  {
-   "t": "Une formation géologique porte le nom de la commune : le calcaire de Rognac. Il renferme des fossiles du Maastrichtien, le tout dernier étage du Crétacé."
+   "t": "Martigues doit son surnom de « Venise provençale » à ses ponts, ses îles et ses canaux. Le Miroir aux oiseaux et ses quais forment un site classé depuis 1942, qui a fasciné des peintres comme Félix Ziem."
   }
  ],
  "Rognonas": [
   {
-   "t": "Rognonas est blotti dans la vallée de la Durance, sur la rive gauche. Son église Saint-Pierre, reconstruite et agrandie aux XVIIe et XIXe siècles, compte 23 vitraux."
+   "t": "À Rognonas, l'église Saint-Pierre date des XVIe et XVIIe siècles. Elle a été remaniée en 1758, puis agrandie en 1832 et en 1894."
   }
  ],
  "Aureille": [
@@ -673,17 +634,17 @@
  ],
  "Saint-Étienne-du-Grès": [
   {
-   "t": "Saint-Étienne-du-Grès n'est une commune que depuis 1935 : elle a été détachée de Tarascon. Sa chapelle Notre-Dame-du-Château est inscrite aux Monuments historiques depuis 1926."
+   "t": "À Saint-Étienne-du-Grès, la chapelle Notre-Dame-du-Château est inscrite aux Monuments historiques depuis 1926. À l'époque, elle se trouvait encore sur la commune de Tarascon."
   }
  ],
  "Saint-Pierre-de-Mézoargues": [
   {
-   "t": "Saint-Pierre-de-Mézoargues ne compte qu'environ 230 habitants, sur 4,13 km². Avant 1992, la commune s'appelait simplement Mézoargues."
+   "t": "Saint-Pierre-de-Mézoargues ne compte qu'environ 230 habitants, sur un peu plus de 4 km²."
   }
  ],
  "Avignon": [
   {
-   "t": "Au XIVe siècle, Avignon a remplacé Rome comme siège de la papauté pendant près d'un siècle. Du célèbre pont Saint-Bénezet, il ne reste que 4 des 22 arches d'origine."
+   "t": "Au XIVe siècle, Avignon a été le siège de la papauté. Du célèbre pont Saint-Bénezet, il ne reste que 4 des 22 arches d'origine."
   }
  ],
  "Saint-Maximin-la-Sainte-Baume": [
@@ -693,7 +654,7 @@
  ],
  "Lauris": [
   {
-   "t": "Sur les terrasses classées du château de Lauris, un jardin conservatoire réunit plus de 250 espèces de plantes utilisées pour l'alimentation, les cosmétiques et la teinture. Il a reçu le label « Jardin remarquable »."
+   "t": "À Lauris, le jardin du château, inscrit aux Monuments historiques, réunit près de 250 espèces de plantes utilisées pour la teinture, l'encre ou l'alimentation. Il a reçu le label « Jardin remarquable » en 2011."
   }
  ],
  "La Tour-d'Aigues": [
