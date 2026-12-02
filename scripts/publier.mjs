@@ -278,7 +278,7 @@ async function fabriquer(type) {
         const b64 = await page.evaluate(async r => { STORY_AUTO = r; try { return slideStory().toDataURL("image/jpeg", .92).split(",")[1]; } finally { STORY_AUTO = null; } }, reseau);
         const img = `${OUT}/story-${reseau}.jpg`; await writeFile(img, Buffer.from(b64, "base64"));
         // Musique douce de la story : selon le temps du jour (jamais en vigilance)
-        const plan = await page.evaluate(() => { try { const R = bilanDep(0), h = choixAccroche(0, R, R.al); return R.al ? null : { t: h.t, n: h.n, niveau: 0, date: dayDate(0).toLocaleDateString("sv-SE") }; } catch (e) { return null; } });
+        const plan = await page.evaluate(() => { try { const R = bilanDep(0), h = choixAccroche(0, R, R.al); return R.al ? null : { t: h.t, n: h.n, dom: R.dom, niveau: 0, date: dayDate(0).toLocaleDateString("sv-SE") }; } catch (e) { return null; } });
         res[reseau] = { image: img, legende: "", plan };
       } else {
         await page.click(`#reelReseau .chip[data-r="${reseau}"]`);
@@ -294,7 +294,7 @@ async function fabriquer(type) {
         if (!/mp4/.test(info.type)) throw new Error(`La vidéo n'est pas au format MP4 (${info.type}).`);
         const brut = `${OUT}/reel-${reseau}-brut.mp4`; await writeFile(brut, Buffer.from(info.b64, "base64"));
         // De quoi composer la musique du jour : le type d'accroche, son chiffre, la vigilance et la date
-        const plan = await page.evaluate(() => { try { return { t: REEL_PLAN.hook.t, n: REEL_PLAN.hook.n, niveau: REEL_PLAN.niveau, date: dayDate(REEL_PLAN.J).toLocaleDateString("sv-SE") }; } catch (e) { return null; } });
+        const plan = await page.evaluate(() => { try { return { t: REEL_PLAN.hook.t, n: REEL_PLAN.hook.n, dom: REEL_PLAN.dom, niveau: REEL_PLAN.niveau, date: dayDate(REEL_PLAN.J).toLocaleDateString("sv-SE") }; } catch (e) { return null; } });
         res[reseau] = { video: brut, legende, plan };
       }
     }
