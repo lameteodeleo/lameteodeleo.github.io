@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-WhrrDF1W8JfRYymmkcY7rD+vxX7hOBpJPNDJVAuDmc8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-xFae+AopixIgkLvaB1bqM5o5SmsV+9PdKfPnObfhikM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3331,10 +3331,14 @@ function podiumDe(J,hook,R){if(!PODIUM_ACTIF||!hook||hook.t==="alerte")return nu
   else{f=m=>m.max;ordre=-1;u="°";const chaud=hook.t==="chaud"||Math.max(...L.map(o=>o.m.max))>=25;
     P=chaud?{mot:"de la chaleur",titre:"Le podium de la chaleur",sous:"au plus chaud de la journée",q:fut?"Où fera-t-il le plus chaud ?":"Où fait-il le plus chaud ?"}
            :{mot:"de la douceur",titre:"Le podium de la douceur",sous:"au plus doux de la journée",q:fut?"Où fera-t-il le plus doux ?":"Où fait-il le plus doux ?"}}
-  const T=L.map(o=>({nom:o.nom,v:f(o.m)})).filter(o=>isFinite(o.v)).sort((a,b)=>ordre*(a.v-b.v)||a.nom.localeCompare(b.nom,"fr"));
+  // Départage au dixième près (valeurs brutes de Météo-France) : pas d'ex æquo arbitraire
+  const iB={froid:3,vent:4,pluie:6}[hook.t]??2, brut=o=>{try{const r=DATA&&DATA.par&&DATA.par[o.nom],d=r&&r.d&&r.d[J];return d&&d[iB]!=null&&isFinite(d[iB])?+d[iB]:null}catch(e){return null}};
+  const T=L.map(o=>{const v=f(o.m),b=brut(o);return {nom:o.nom,v,b:b==null?v:b}}).filter(o=>isFinite(o.v)).sort((a,b)=>ordre*(a.v-b.v)||ordre*(a.b-b.b)||a.nom.localeCompare(b.nom,"fr"));
   if(T.length<3||(hook.t==="pluie"&&T[0].v<1))return null;
-  if(T[3]&&T[0].v===T[3].v)return null;   // plus de 3 communes à égalité en tête : pas de vrai podium, on garde le format complet
-  P.L=T.slice(0,3).map(o=>({...o,txt:o.v+u}));P.exaequo=T.slice(3).filter(o=>o.v===T[2].v).length;return P}
+  if(T[3]&&T[0].v===T[3].v&&T[0].b===T[3].b)return null;   // égalité parfaite à plus de 3 en tête : pas de vrai podium, on garde le format complet
+  // Températures égales une fois arrondies : on affiche le dixième, pour que le classement se comprenne
+  const temp=u==="°", dixieme=temp&&T.slice(0,4).some((o,i,a)=>i&&o.v===a[i-1].v);
+  P.L=T.slice(0,3).map(o=>({nom:o.nom,v:o.v,txt:(dixieme?fr((Math.round(o.b*10)/10).toFixed(1)):o.v)+u}));P.dixieme=dixieme;return P}
 async function creerReel(btn){
   DEBORDE=[];
   const out=$("reelOut");if(!SLIDES.length){flash(btn,"Pas d'images");return}
@@ -3618,7 +3622,7 @@ function majLegende(){if(!LEG)return;const {R,al,c,m,J,dj}=LEG, fb=RESEAU==="fac
   const tags=fb?"#meteo #provence #bouchesdurhone"+(al?" #vigilance":R.dom&&R.dom!=="soleil"&&TAG_TEMPS[R.dom]?" "+TAG_TEMPS[R.dom]:""):"#meteo #provence #bouchesdurhone #marseille #aixenprovence"+(al?" #vigilance":TAG_TEMPS[R.dom]?" "+TAG_TEMPS[R.dom]:"");
   $("caption").value=al
     ?"⚠️ "+al.titre+" sur les Bouches-du-Rhône, "+fmt(dj)+".\n\n"+al.cons.slice(0,2).join("\n")+"\n\nConsignes officielles : vigilance.meteofrance.fr\n"+lien+"\n\n"+tags
-    :(R.vj?"⚠️ "+R.vj+" sur les Bouches-du-Rhône : soyez attentifs.\n\n":"")+quand+" dans le 13 : "+(R.moment?R.moment.leg:R.titre.toLowerCase())+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n")+(POD.exaequo?"\n(ex æquo avec "+POD.exaequo+(POD.exaequo>1?" autres communes)":" autre commune)"):""):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+(POD?"Votre commune est-elle sur le podium "+POD.mot+" ? Identifiez en commentaire un ami qui y habite 👇":"Et chez vous, quel temps fait-il ? Dites-le en commentaire 👇")+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous vos photos du ciel en message.":"")+"\n\n"+tags;
+    :(R.vj?"⚠️ "+R.vj+" sur les Bouches-du-Rhône : soyez attentifs.\n\n":"")+quand+" dans le 13 : "+(R.moment?R.moment.leg:R.titre.toLowerCase())+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+(POD?"Votre commune est-elle sur le podium "+POD.mot+" ? Identifiez en commentaire un ami qui y habite 👇":"Et chez vous, quel temps fait-il ? Dites-le en commentaire 👇")+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous vos photos du ciel en message.":"")+"\n\n"+tags;
 }
 /* Le sourire du Reel et de sa légende : Marseille si elle a le temps du jour, sinon une commune connue qui l'a */
 function villeSourire(J,R){const ville=COMMUNES[idx("Marseille")];
