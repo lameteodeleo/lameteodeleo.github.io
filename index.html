@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-IN+PTNvwzexwsEkoseMAIR10vfGFpdpPXvK7mLF0grY=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q3vS7pWX32S1lsFkwonLVl8lPfBgAFO8ki4iIq94j1E=' 'sha256-D7W3b5oUr5hJOElG2S6870W6XohZNi3hPfFvfGQcfZQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -246,6 +246,8 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .jeu .verdict{font-weight:900;font-size:1.15rem;text-align:center;margin:4px auto 2px;padding:6px 16px;border-radius:999px;width:fit-content}
 .jeu .verdict.vb{background:#FFB020;color:#3A2200}.jeu .verdict.vc{background:#FFD84D;color:#3A2E00}.jeu .verdict.vt{background:#B9C3DA;color:#1E2640}.jeu .verdict.vg{background:#9FD8FF;color:#08304D}
 .jeu .detail{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:2px}
+.rappel-jeu{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.rappel-jeu b{flex:0 0 auto;background:var(--brand);color:var(--surface);border-radius:999px;padding:6px 14px;font-weight:900}
 .jeu .attente{background:var(--surface);border-radius:12px;padding:9px 12px;text-align:center;font-size:.88rem;color:var(--muted);margin-bottom:10px}.jeu .attente b{color:var(--ink)}.jeu .attente .r{font-size:.82rem}
 .jeu .sep{border-top:1px solid var(--line);margin:10px 0}
 .jeu .badges{display:flex;align-items:center;gap:5px;margin-top:12px;flex-wrap:nowrap}
@@ -272,13 +274,15 @@ footer{line-height:1.35;text-wrap:pretty}footer span{text-wrap:pretty}
 .scard h3{margin:0 0 6px;font-family:var(--f-display);font-size:1.05rem;font-weight:700;display:flex;justify-content:space-between;gap:10px}
 .scard h3 small{font-family:var(--f-body);font-weight:700;color:var(--muted);font-size:.8rem}
 .crow{display:grid;grid-template-columns:28px 1fr auto auto;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 0;cursor:pointer;text-align:left;font-variant-numeric:tabular-nums}
+.mm-tete{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mm-tete span{text-align:right}.mm-tete span:first-child{grid-column:3;min-width:2.4em}.mm-tete span:last-child{min-width:34px}
 .crow+.crow{border-top:1px solid var(--line)}
 /* Petit retour visuel au toucher, partout : on sent que le bouton a réagi */
 button,.chip,a.chip{transition:transform .12s ease,background-color .15s}button:active:not(:disabled),a.chip:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){button,.chip{transition:none}button:active,a.chip:active{transform:none}}
 .crow svg{width:30px;height:30px}
 .crow .n{font-weight:700;min-width:0;font-variant-numeric:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.crow .lo{color:var(--muted)}
+.crow .lo{color:var(--muted);min-width:2.4em;text-align:right}
 .crow .hi{font-weight:800;min-width:34px;text-align:right}
 .wide{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:13px;font-weight:800;color:var(--brand);cursor:pointer}
 /* recherche plein écran */
@@ -558,6 +562,8 @@ details.plus[open] .tiles{margin-top:10px}
       </div>
     </div>
 
+    <button type="button" class="rappel-jeu" id="jeuRappel" hidden><span>🎯 Votre pronostic pour demain&nbsp;?</span><b>Jouer</b></button>
+
     <div class="card install" id="install" hidden>
       <div class="install-h"><span class="mm" id="markInstall"></span><div class="tx"><b>Installez l'app</b><div class="sub">Une icône sur votre écran d'accueil.</div></div>
         <button class="btn-brand" type="button" id="installGo">Comment faire ?</button>
@@ -648,7 +654,7 @@ details.plus[open] .tiles{margin-top:10px}
       <h2 style="font-size:1.3rem">À propos de La météo de Léo</h2>
     </div>
     <div class="card prose">
-      <p>Je suis Léo, j'habite dans les Bouches-du-Rhône.</p>
+      <p>Je suis Léo, j'habite les Bouches-du-Rhône.</p>
       <p>J'ai&nbsp;créé cette appli pour avoir une météo fiable, claire et locale, avec un sourire chaque matin.</p>
       <p>Gratuite, sans pub, sans inscription.</p>
       <h3>Les prévisions</h3>
@@ -1683,7 +1689,8 @@ function saviezDuJour(m,jour,nom){
   const d=dayDate(jour), n=Math.floor(d.getTime()/864e5), mois=d.getMonth()+1;
   // Un jour sur trois, une anecdote sur la commune choisie, quand elle en a
   const loc=nom&&SAVIEZ_COMMUNE[nom];
-  if(loc&&loc.length&&n%3===1) return {t:loc[(n/3|0)%loc.length]};
+  // La commune choisie passe en priorité : 2 jours sur 3 si elle a plusieurs anecdotes, 1 jour sur 2 sinon
+  if(loc&&loc.length&&(loc.length>=2?n%3!==0:n%2===1)) return {t:loc[n%loc.length]};
   const ok=SAVIEZ.filter(x=>!x.mois||x.mois.includes(mois));
   const lies=ok.filter(x=>x.m&&x.m===m.type);
   // Un jour sur deux, une anecdote liée au temps du jour s'il y en a ; sinon on suit l'ordre de la liste, sans répétition avant la fin du cycle
@@ -2190,6 +2197,7 @@ function renderJeu(){
   const sec=$("jeuSec"), box=$("jeu");if(!sec)return;
   const c=COMMUNES[st.c], m0=c&&meteo(c,st.scen,0), m1=c&&meteo(c,st.scen,1);
   const vig=[m0,m1].some(m=>m&&m.alert&&m.alert.niveau>=3);
+  {const r=$("jeuRappel");if(r)r.hidden=true}
   if(!enReel()||vig||st.jour!==0){sec.hidden=true;return}
   if(!JEU){sec.hidden=true;chargerJeu();return}
   const id=stationProche(c);if(!id){sec.hidden=true;return}
@@ -2222,6 +2230,8 @@ function renderJeu(){
     h+='<div class="badges" role="group" aria-label="Badges">'+BADGES.map(b=>'<button type="button" class="bdg'+(d.b[b[0]]?' ok':'')+'" data-b="'+b[0]+'" aria-label="'+escJ(b[2]+(d.b[b[0]]?" (gagné)":" (à gagner)")+" : "+b[3])+'">'+b[1]+'</button>').join("")+
       '<span class="mois">'+nomMois+'&nbsp;: <b style="white-space:nowrap">'+(d.mois&&d.mois[mois]||0)+'&nbsp;pts</b></span></div><div class="bdgtxt" id="jeuBdgTxt" hidden></div>'}
   box.innerHTML=h;sec.hidden=false;
+  // Rappel discret en haut de page : pas encore de pronostic pour demain
+  {const r=$("jeuRappel");if(r){r.hidden=!!dj;r.onclick=()=>{suivi("jeu-rappel");sec.scrollIntoView({behavior:"smooth",block:"start"})}}}
   for(const el of box.querySelectorAll(".bdg"))el.onclick=()=>{const b=BADGES.find(x=>x[0]===el.dataset.b),t=$("jeuBdgTxt");
     if(el.classList.contains("sel")){el.classList.remove("sel");t.hidden=true;return}   // 2e toucher : on referme
     box.querySelectorAll(".bdg.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");const ok=!!d.b[b[0]];
@@ -2376,7 +2386,7 @@ function renderSecteurs(){
   $("sgrid").innerHTML=ORDRE.map(k=>{
     const s=SECTEURS[k];
     const rows=s.v.map(n=>{const c=COMMUNES[idx(n)],m=meteo(c,st.scen,0);return '<button type="button" class="crow" data-n="'+n+'">'+ICONS[m.ico||m.type]+'<span class="n">'+(n.length>22&&SHORT[n]?SHORT[n]:n)+'</span><span class="lo">'+m.min+'°</span><span class="hi">'+m.max+'°</span></button>'}).join("");
-    return '<div class="card scard"><h3>'+s.n+'<small>'+s.c.length+' communes</small></h3>'+rows+'</div>';
+    return '<div class="card scard"><h3>'+s.n+'<small>'+s.c.length+' communes</small></h3><div class="mm-tete" aria-hidden="true"><span>min</span><span>max</span></div>'+rows+'</div>';
   }).join("");
 }
 /* Carte simplifiée : projection simple, longitude corrigée par le cosinus de la latitude */
@@ -2539,6 +2549,8 @@ function dessinerMarqueurs(){
   LCOUCHE.clearLayers();
   const taille=LMAP.getSize(), places=[];
   const POS=positions();
+  // Carte de la pluie un jour sec : les étiquettes « 0 mm » n'apportent rien, la phrase au-dessus suffit
+  if(mapMode==="pluie"&&Object.keys(POS).every(n=>{const i=idx(n),m=i>=0&&mCarte(COMMUNES[i]);return !m||m.pl<0.3}))return;
   const noms=[...PRIORITE.filter(n=>POS[n]),...Object.keys(POS).filter(n=>!PRIORITE.includes(n)).sort((a,b)=>a.localeCompare(b,"fr"))];
   noms.forEach((n,rang)=>{
     if(!POS[n]||idx(n)<0) return;
@@ -3319,8 +3331,8 @@ function choixAccroche(J,R,al){
     const P=podiumDe(J,hook,R);if(P){hook={...hook,n:P.L[0].v};if(hook.t==="pluie")hook.lab="de pluie au maximum dans le 13"}}
   return hook}
 /* Le podium du Reel : les 3 communes du 13 les plus marquantes pour le thème de l'accroche, avec des formulations soignées */
-// Nouveau format « podium » : activé seulement pour l'aperçu (?podium=1) tant que Léo ne l'a pas validé
-const PODIUM_ACTIF=/[?&]podium=1/.test(location.search);
+// Format « podium » (?podium=0 pour revenir à l'ancien format)
+const PODIUM_ACTIF=!/[?&]podium=0/.test(location.search);   // validé par Léo le 2/12
 function podiumDe(J,hook,R){if(!PODIUM_ACTIF||!hook||hook.t==="alerte")return null;
   const fut=J>=1, mis=R&&R.dom==="mistral";
   const L=COMMUNES.filter(c=>c.dep==="13").map(c=>({nom:c.n,m:meteo(c,st.scen,J)}));
