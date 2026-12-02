@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-6S6cWbpQBV9PZI0huncku/thmL83jBtyCal7LHVlcC0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-pDVa4JFprGJUWU6qM6FwPgfte4INdQcMbHaMsPDhaEE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -258,10 +258,13 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .jeu .verdict{font-weight:900;font-size:1.15rem;text-align:center;margin:4px auto 2px;padding:6px 16px;border-radius:999px;width:fit-content}
 .jeu .verdict.vb{background:#FFB020;color:#3A2200}.jeu .verdict.vc{background:#FFD84D;color:#3A2E00}.jeu .verdict.vt{background:#B9C3DA;color:#1E2640}.jeu .verdict.vg{background:#9FD8FF;color:#08304D}
 .jeu .detail{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:2px}
-.rappel-jeu{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.rappel-jeu{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 22px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.rappel-jeu .rj{display:inline-flex;align-items:center;gap:8px}.rappel-jeu .rj svg{width:22px;height:22px;flex:none}
 .rappel-jeu b{flex:0 0 auto;background:var(--brand);color:var(--surface);border-radius:999px;padding:6px 14px;font-weight:900}
 .jeu .attente{background:var(--surface);border-radius:12px;padding:9px 12px;text-align:center;font-size:.88rem;color:var(--muted);margin-bottom:10px}.jeu .attente b{color:var(--ink)}.jeu .attente .r{font-size:.82rem}
 .jeu .sep{border-top:1px solid var(--line);margin:10px 0}
+.jeu .rescompact{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;padding:8px 10px 8px 12px;font:inherit;font-size:.85rem;text-align:left;cursor:pointer;margin-top:4px}
+.jeu .rescompact b{color:var(--ink)}.jeu .rescompact small{display:block;font-size:.78rem;margin-bottom:1px}.jeu .rescompact .verdict{font-size:.8rem;margin:0;padding:4px 10px;flex:none}
 .jeu .badges{display:flex;align-items:center;gap:5px;margin-top:12px;flex-wrap:nowrap}
 .jeu .bdg{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;opacity:.75}
 .jeu .bdg svg{width:18px;height:18px}
@@ -575,7 +578,6 @@ details.plus[open] .tiles{margin-top:10px}
       </div>
     </div>
 
-    <button type="button" class="rappel-jeu" id="jeuRappel" hidden><span>🎯 Votre pronostic pour demain&nbsp;?</span><b>Jouer</b></button>
 
     <div class="card install" id="install" hidden>
       <div class="install-h"><span class="mm" id="markInstall"></span><div class="tx"><b>Installez l'app</b><div class="sub">Une icône sur votre écran d'accueil.</div></div>
@@ -598,6 +600,8 @@ details.plus[open] .tiles{margin-top:10px}
       <div class="card days" id="days"></div>
       <p class="days-note" id="barNote"><i class="pastille" style="background:#3D8BE0"></i>froid <i class="pastille" style="background:#9BD46A"></i>doux <i class="pastille" style="background:#F5962E"></i>chaud <i class="pastille" style="background:#E0412A"></i>très chaud<span id="barNow"> · <i class="pastille" style="background:#fff;box-shadow:0 0 0 2px var(--ink)"></i>maintenant</span></p>
     </section>
+
+    <button type="button" class="rappel-jeu" id="jeuRappel" hidden><span class="rj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 9v6.2" stroke="var(--sun)" stroke-width="2.6"/><circle cx="12" cy="17" r="1.6" fill="var(--sun)" stroke="var(--sun)"/></svg>Votre pronostic pour demain&nbsp;?</span><b>Jouer</b></button>
 
     <section>
       <div class="sec-h"><h2 id="tipsTitre">Les conseils du jour</h2></div>
@@ -2231,6 +2235,7 @@ function imageJeu(g,res,serie,d){
   x.font="800 44px "+FD;x.fillStyle=B.white;x.fillText("Et vous, chaud ou froid ?",W/2,1190);x.fillStyle=B.sun;x.fillText("Jouez aussi sur lameteodeleo.fr",W/2,1260);
   x.setTransform(1,0,0,1,0,0);x.textAlign="left";return cv;
 }
+var JEU_OUVERT=false;
 function renderJeu(){
   const sec=$("jeuSec"), box=$("jeu");if(!sec)return;
   const c=COMMUNES[st.c], m0=c&&meteo(c,st.scen,0), m1=c&&meteo(c,st.scen,1);
@@ -2245,7 +2250,11 @@ function renderJeu(){
   // Le dernier résultat arrivé
   const faits=Object.keys(d.p).filter(x=>x<=jourISO(0)).sort().reverse();
   let res=null,dres=null;for(const x of faits){const r=resultatJeu(x,d.p[x]);if(r){res=r;dres=x;break}}
-  if(res&&dres>=jourISO(-2)){const g=d.p[dres], jl=new Date(dres+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}).replace(/ 1 /," 1er ");
+  // Le résultat en entier pendant 2 heures après qu'on l'a vu, puis une seule ligne (qu'on peut rouvrir) : la météo garde la vedette
+  let compact=false;if(res&&dres>=jourISO(-2)){d.vr=d.vr||{};if(!d.vr[dres]){d.vr[dres]=Date.now();for(const k of Object.keys(d.vr))if(k<jourISO(-7))delete d.vr[k];jeuEcrire(d)}compact=Date.now()-d.vr[dres]>2*36e5&&!JEU_OUVERT;}
+  if(res&&dres>=jourISO(-2)&&compact){const g=d.p[dres],jc=new Date(dres+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}).replace(/ 1$/," 1er");
+    h+='<button type="button" class="rescompact" id="jeuRes"><span><small>'+cap(jc)+' · '+escJ(g.n)+'</small>Vous <b>'+g.v+'°</b> · mesure <b>'+fr(res.mes)+'°</b></span><span class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+res.titre+'</span></button><div class="sep"></div>'}
+  else if(res&&dres>=jourISO(-2)){const g=d.p[dres], jl=new Date(dres+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}).replace(/ 1 /," 1er ");
     h+='<div class="js">Résultat du '+jl+'<br>'+escJ(g.n)+'</div><div class="duel"><div><small>Vous</small><b>'+g.v+'°</b></div><div class="ref"><small>Mesure officielle</small><b>'+fr(res.mes)+'°</b></div></div>'+reglette(g.v,res.mes)+
       '<div class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+res.titre+'</div><div class="detail">'+(res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"°&nbsp;près":fr(res.ecart)+"°&nbsp;d'écart")+' · +'+res.pts+'&nbsp;points</div>'+
       '<div style="text-align:center"><button type="button" class="partage" id="jeuPartage"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Partager mon résultat</button></div><div class="sep"></div>'}
@@ -2269,6 +2278,7 @@ function renderJeu(){
       '<span class="mois">'+nomMois+'&nbsp;: <b style="white-space:nowrap">'+(d.mois&&d.mois[mois]||0)+'&nbsp;pts</b></span></div><div class="bdgtxt" id="jeuBdgTxt" hidden></div>'+
       (d.ne>=3?'<div class="stats">En moyenne, vous visez <b>à&nbsp;'+fr(Math.round(d.se/d.ne*10)/10)+'°&nbsp;près</b> · <span class="nw"><b>'+d.ne+'</b>&nbsp;parties</span></div>':'')}
   box.innerHTML=h;sec.hidden=false;
+  {const rc=$("jeuRes");if(rc)rc.onclick=()=>{JEU_OUVERT=true;renderJeu()}}
   // Rappel discret en haut de page : pas encore de pronostic pour demain
   {const r=$("jeuRappel");if(r){r.hidden=!!dj;r.onclick=()=>{suivi("jeu-rappel");sec.scrollIntoView({behavior:"smooth",block:"start"})}}}
   for(const el of box.querySelectorAll(".bdg"))el.onclick=()=>{const b=BADGES.find(x=>x[0]===el.dataset.b),t=$("jeuBdgTxt");
