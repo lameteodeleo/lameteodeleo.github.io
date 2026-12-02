@@ -12,7 +12,7 @@ const accord = (g, deg, n = 4) => Array.from({ length: n }, (_, k) => { const d 
 // Instruments General MIDI : 0 piano, 4 piano électrique, 24 guitare nylon, 25 guitare folk, 32 basse acoustique, 33 basse au doigt,
 // 48 cordes, 89 nappe chaude, 73 flûte ; batterie sur le canal 10
 // Une seule famille de son, celle que Léo aime : lo-fi au piano électrique feutré. Le temps change la gamme, le tempo et l'énergie.
-const GENRES = { lofi: {}, chillhop: { bpm: [86, 94] }, house: { bpm: [102, 108] }, jazzhouse: { bpm: [106, 110] } };
+const GENRES = { lofi: {}, lounge: { bpm: [78, 84] }, chillhop: { bpm: [86, 94] }, house: { bpm: [102, 108] }, jazzhouse: { bpm: [106, 110] } };
 const STYLES = {
   soleil: { g: MAJ, bpm: [88, 95], suites: [[0, 5, 3, 4], [0, 4, 5, 3], [3, 0, 4, 5], [0, 3, 5, 4]], toniques: [53, 55, 50, 52, 57], lead: 4, nappe: 89, basse: 32, batterie: "lofi", melodie: 2 },
   vent:   { g: MIN, bpm: [90, 96], suites: [[0, 5, 6, 4], [0, 3, 6, 5], [0, 6, 5, 6], [5, 6, 0, 0]], toniques: [50, 52, 53, 55, 48], lead: 4, nappe: 89, basse: 33, batterie: "lofiPlus", melodie: 1 },
@@ -42,7 +42,20 @@ export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date
       const k = m % 4, ac0 = accord(S.g, suite[k], 4).map(n => n + ton), b0 = m * 4, fin = m === mesures - 1;
       const ac = G === "chillhop" ? [...ac0, ac0[0] + 14] : ac0;                       // accords jazz : on ajoute la neuvième
       const bn = ac0[0] - 12 - (ac0[0] - 12 > 45 ? 12 : 0), B = pistes.bat, sw = e => e % 2 ? swing : 0;
-      if (G === "chillhop") {
+      if (G === "lounge") {
+        // lounge lo-fi : accords jazz riches (septième + neuvième) au piano électrique, posés et tenus, nappe chaude,
+        // basse ronde et lente, batterie très feutrée (baguette sur le bord, shaker, ride effleurée), mélodie rare avec écho
+        const acl = [...ac0.map(n => n - 12), ac0[0] + 2];
+        [[0, 2.5], [0, 1.5], [0.5, 2.5]][v].forEach((x, i) => acl.forEach((n, j) => note(pistes.lead, b0 + x + j * 0.03 + hum(), i ? 1.4 : 2.3, n, i ? 40 : 46)));
+        ac0.slice(0, 3).forEach(n => note(pistes.nappe, b0, 4, n, 30));
+        const bas = bn - (bn > 40 ? 12 : 0);
+        [[0, 0, 1.8], [2.5, 7, 0.9], [3.5, S.g === MIN ? 10 : 11, 0.45]].forEach(([x, d, du], i) => { if (v !== 2 || i !== 2) note(pistes.basse, b0 + x, du, bas + d, 70); });
+        if (m % 2 && !(signature && m === 0)) motif.forEach((d, e) => { if (d >= 0 && e % 4 === 0) { const h = ton + 12 + (S.g === MIN ? (d === 4 ? 3 : d === 9 ? 8 : d) : d);
+          note(pistes.lead, b0 + e * 0.5 + 0.25 + hum(), 1.1, h, 46); note(pistes.lead, b0 + e * 0.5 + 1, 0.8, h, 22); } });
+        if (!fin && !(signature && m === 0)) { note(B, b0, 0.2, 36, 54); note(B, b0 + 2.5, 0.2, 36, 44); [1, 3].forEach(x => note(B, b0 + x, 0.2, 37, 34));
+          for (let e = 0; e < 8; e++) note(B, b0 + e * 0.5 + (e % 2 ? 0.07 : 0), 0.1, 70, e % 2 ? 16 : 22);
+          [0, 1, 2, 3].forEach(q => note(B, b0 + q, 0.3, 51, 20)); }
+      } else if (G === "chillhop") {
         // piano électrique en accords syncopés, basse qui marche, rythme balancé avec baguette et cymbale douce
         [[0, 1.5, 3], [0.5, 2, 3.5], [0, 2.5]][v].forEach(x => ac.forEach((n, j) => note(pistes.lead, b0 + x + j * 0.02 + hum(), 1.2, n, 50)));
         if (m % 2) motif.forEach((d, e) => { if (d >= 0 && e % 2 === 0) note(pistes.lead, b0 + e * 0.5 + sw(e) + hum(), 0.8, ton + 12 + (S.g === MIN ? (d === 4 ? 3 : d === 9 ? 8 : d) : d), 52); });
@@ -128,7 +141,7 @@ export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date
     return Buffer.concat([Buffer.from("MTrk"), Buffer.from([o.length >>> 24, (o.length >> 16) & 255, (o.length >> 8) & 255, o.length & 255]), Buffer.from(o)]);
   };
   const us = Math.round(60e6 / bpm), tempo = Buffer.concat([Buffer.from("MTrk"), Buffer.from([0, 0, 0, 11, 0, 0xFF, 0x51, 3, us >> 16, (us >> 8) & 255, us & 255, 0, 0xFF, 0x2F, 0])]);
-  const basseG = G === "chillhop" || G === "jazzhouse" ? 32 : G === "house" ? 38 : S.basse;
+  const basseG = G === "chillhop" || G === "jazzhouse" || G === "lounge" ? 32 : G === "house" ? 38 : S.basse;
   const leadG = G === "house" ? 5 : S.lead, nappeG = G === "house" ? 89 : S.nappe;
   const tr = [tempo, piste(0, leadG, 100, 54, pistes.lead), piste(1, nappeG, G === "house" ? 80 : 72, 74, pistes.nappe, 90), piste(2, basseG, G === "house" ? 88 : 100, 64, pistes.basse, 30)];
   if (pistes.sig.length) tr.push(piste(4, 0, 96, 60, pistes.sig, 100));
@@ -138,15 +151,11 @@ export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date
   return { midi: Buffer.concat([head, ...tr]), resume: `${G} · ${nom}, ${bpm} bpm, tonique ${ton}, suite ${suite.join("-")}, variante ${v + 1}` };
 }
 // Le style du jour, choisi par le robot selon les prévisions :
-// Une seule famille, le lo-fi jazzy (identité sonore de la page) ; la météo change l'ambiance, pas le genre :
-//   lo-fi feutré pour la pluie, le froid, le gel et les vigilances ;
-//   chillhop jazzy pour le soleil, le vent et les journées ordinaires ;
-//   house jazzy seulement pour les vraies chaleurs (28° et plus).
+// Un seul style, le lounge lo-fi (identité sonore de la page) ; la météo change la gamme, les accords et l'ambiance.
+// Pendant une vigilance : lo-fi très sobre, sans batterie.
 export function genreDe(a) {
-  const t = a && a.t, n = a && +a.n;
-  if (!a || a.niveau || t === "pluie" || t === "froid") return "lofi";
-  if (t === "chaud" && n >= 28) return "jazzhouse";
-  return "chillhop";
+  if (a && a.niveau) return "lofi";      // vigilance : lo-fi très sobre, sans batterie
+  return "lounge";                       // choix de Léo (2/12) : lounge lo-fi pour tous les Reels et stories
 }
 // Le « studio » : aigus durs coupés, chaleur de cassette, compression douce, un peu d'espace et un souffle de vinyle très discret.
 // Renvoie un graphe pour -filter_complex : entrée [<entree>], sortie [a].
