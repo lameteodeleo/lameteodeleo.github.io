@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-0yMno+1n0M5pCh8LLPWqHd9vNFFXlh86GlvyenTgHwE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-6S6cWbpQBV9PZI0huncku/thmL83jBtyCal7LHVlcC0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3541,7 +3541,7 @@ async function creerReel(btn){
     }else if(sc.type==="podium"){fond();titreSc(POD.titre,t);sousSc(jourTxt+" · "+POD.sous,t);
       x.save();x.globalAlpha=ease(t/.4);cIcon(x,hook.ico,W/2-75,535,150,true);x.restore();
       // Les marches montent l'une après l'autre : 3e, 2e, puis la 1re (le suspense dure jusqu'au bout)
-      const base=1500, cw=304, gap=18, x0=(W-3*cw-2*gap)/2, marches=[{r:2,col:2,h:300,dl:.25},{r:1,col:0,h:420,dl:.65},{r:0,col:1,h:560,dl:1.05}];
+      const base=1500, cw=304, gap=18, x0=(W-3*cw-2*gap)/2, marches=[{r:2,col:2,h:300,dl:0},{r:1,col:0,h:420,dl:.4},{r:0,col:1,h:560,dl:.8}];
       for(const mq of marches){const o=POD.L[mq.r], e=ease((t-mq.dl)/.45);if(e<=0)continue;
         const cx=x0+mq.col*(cw+gap), h=mq.h*e, top=base-h, prem=mq.r===0;
         x.save();x.fillStyle=prem?B.sun:"rgba(255,255,255,.16)";rr(x,cx,top,cw,h+40,28);x.fill();
