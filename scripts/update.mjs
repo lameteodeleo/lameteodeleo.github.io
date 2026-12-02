@@ -847,14 +847,17 @@ async function pagesCommunes(ok, vig) {
     const deuxJours = `<div class="deux">${carte(J, 0)}${carte(D1, 1)}</div>`;
     const fil = `<nav class="fil" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/meteo/">Bouches-du-Rhône</a> › ${esc(NOMS_SECTEURS[x.s] || "")} › ${esc(x.n)}</nav>`;
     const ld = JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Accueil", SITE + "/"], ["Bouches-du-Rhône", SITE + "/meteo/"], [x.n, url]].map(([name, item], k) => ({ "@type": "ListItem", position: k + 1, name, item })) });
-    const titre = `Météo ${x.n} : prévisions heure par heure et à 7 jours`;
-    const desc = `Météo ${article(x.n)} aujourd'hui : ${lib0.toLowerCase()}, ${Math.round(J[3])}° à ${Math.round(J[2])}°, rafales ${Math.round(J[4])} km/h. Prévisions Météo-France sur 7 jours, mises à jour toutes les 2 heures.`;
+    // Référencement : « demain » est la recherche la plus fréquente ; la description donne aujourd'hui ET demain, en phrases
+    const titre = `Météo ${x.n} : demain, aujourd'hui et 7 jours`;
+    const j1 = D1 ? jourJ(x, 1) : null;
+    const resume = (lib, D) => `${lib.toLowerCase()}, ${Math.round(D[3])}° à ${Math.round(D[2])}°, rafales ${Math.round(D[4])}\u00a0km/h`;
+    const desc = `Météo ${article(x.n)} aujourd'hui : ${resume(lib0, J)}.` + (j1 ? ` Demain : ${resume(j1.lib, D1)}.` : "") + ` Heure par heure et sur 7 jours, mis à jour toutes les 2 heures.`;
     const corps = `${fil}<script type="application/ld+json">${ld}</script><h1>Météo ${article(x.n)}</h1><p class="sub">${esc(dep)}${dep ? " · " : ""}${NOMS_SECTEURS[x.s] || ""} · mis à jour ${maj}</p>${vigB}
 <div class="hero">${(() => { const e0 = n24[0], ik0 = e0 ? heureApp(e0[2], e0[3], e0[6], e0[4], e0[5], e0[1], nuitA(e0[0])) : j0.ico, t0 = e0 ? Math.round(e0[1]) : Math.round(J[2]);
   return `<div class="q">Maintenant · ${cap(jourTxt(J[0]))}</div><div class="l1"><div class="t" id="mt">${t0}°</div><span id="mi">${iconeK(ik0, 84)}</span></div>
 <p class="lib" id="ml">${LIB_APP[ik0] || lib0}</p>`; })()}
 <a class="btn" href="/?commune=${encodeURIComponent(x.n)}&depuis=page">📱 Ouvrir dans l'appli gratuite</a></div>
-${deuxJours}
+<h2>Aujourd'hui et demain ${article(x.n)}</h2>${deuxJours}${j1 ? `<p class="sub">Demain ${article(x.n)} : ${resume(j1.lib, D1)}.</p>` : ""}
 <div class="plus"><span class="pt">Encore plus dans l'appli</span><p class="ps">Gratuite, sans pub, sans inscription.</p><ul>
 <li><i>🌧️</i><span>La pluie dans les 2 prochaines heures<small>Pour savoir si vous pouvez sortir sans parapluie</small></span></li>
 <li><i>👕</i><span>Les conseils du jour<small>Comment s'habiller, quand sortir, le linge, le jardin</small></span></li>
