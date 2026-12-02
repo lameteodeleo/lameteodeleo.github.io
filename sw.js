@@ -12,6 +12,28 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+// Télécharge la dernière version de l'appli, la garde, et prévient l'appli ouverte si elle a changé
+async function verifier(req, cle, clientId) {
+  const r = await fetch(req, { cache: "no-cache" });
+  if (!r.ok || r.redirected || r.type !== "basic") return r;
+  const c = await caches.open(CACHE), ancienne = await c.match(cle, { ignoreSearch: true });
+  const neuf = await r.clone().text(), avant = ancienne ? await ancienne.text() : null;
+  await c.put(cle, r.clone());
+  if (avant !== null && avant !== neuf) {
+    // L'appli vient peut-être d'ouvrir : on lui laisse le temps d'écouter avant de la prévenir
+    for (const attente of [0, 1500, 4000]) {
+      await new Promise(ok => setTimeout(ok, attente));
+      const L = await self.clients.matchAll({ type: "window" });
+      if (L.length) { L.forEach(cl => cl.postMessage({ type: "nouvelle-version" })); break; }
+    }
+  }
+  return r;
+}
+// L'appli demande une vérification (retour sur l'appli après un long moment)
+self.addEventListener("message", e => {
+  if (e.data && e.data.type === "verifier") e.waitUntil(verifier(new Request("./"), "/", null).catch(() => {}));
+});
+
 // Toujours le réseau d'abord (prévisions fraîches), la copie gardée seulement si le réseau ne répond pas
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
@@ -23,16 +45,18 @@ self.addEventListener("fetch", e => {
   // se télécharge en arrière-plan pour la prochaine ouverture. Les prévisions, elles, sont toujours redemandées (voir plus bas).
   // On laisse le navigateur suivre lui-même les redirections (sinon Safari affiche une erreur).
   if (e.request.mode === "navigate") {
-    const cleNav = url.pathname.endsWith("/") ? url.pathname : e.request;
-    const reseau = fetch(e.request)
-      .then(r => { if (r.ok && !r.redirected && r.type === "basic") { const copie = r.clone(); caches.open(CACHE).then(c => c.put(cleNav, copie)); } return r; });
-    // Seulement l'appli elle-même (ses prévisions arrivent à part) ; les pages des communes, qui contiennent les prévisions, restent toujours fraîches
     const appli = url.pathname === "/" || url.pathname.endsWith("/index.html");
     if (appli) {
-      e.waitUntil(reseau.catch(() => {}));
-      e.respondWith(caches.match(cleNav, { ignoreSearch: true }).then(c => c || reseau).catch(() => caches.match("./")));
+      // L'appli : la copie gardée s'affiche tout de suite ; la dernière version se télécharge en même temps
+      // et, si elle a changé, l'appli est prévenue et se recharge (voir « nouvelle-version » dans la page)
+      const cleNav = url.pathname.endsWith("/") ? url.pathname : e.request;
+      const maj = verifier(e.request, cleNav, e.resultingClientId || e.clientId);
+      e.waitUntil(maj.catch(() => {}));
+      e.respondWith(caches.match(cleNav, { ignoreSearch: true }).then(c => c || maj.then(r => r || fetch(e.request))).catch(() => caches.match("./")));
     } else {
-      e.respondWith(reseau.catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("./"))));
+      // Les pages des communes contiennent les prévisions : toujours la version du réseau
+      e.respondWith(fetch(e.request).then(r => { if (r.ok && !r.redirected && r.type === "basic") { const copie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)); } return r; })
+        .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("./"))));
     }
     return;
   }
