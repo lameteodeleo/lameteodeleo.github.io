@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-bgwz/ZtiKPtkvGiHH2OVug9PKp5e1d2fk6WjlaarUfs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-dFO50VTYV/H8DUhjzkXba13OXM9t7wvqHCKM8cKKzaw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -247,7 +247,8 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .jeu .duel small{display:block;color:var(--muted);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
 .jeu .duel b{font-size:1.5rem;font-variant-numeric:tabular-nums}
 .jeu .duel .ref{border:2px solid var(--brand)}
-.jeu .jt{display:inline-flex;align-items:center;gap:7px}.jeu .jt .ti{width:24px;height:24px;color:var(--ink);flex:none}
+.jeu .jt{display:inline-flex;align-items:center;gap:10px}
+.tuile{flex:0 0 36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--sun) 20%,transparent);color:var(--sun)}.tuile svg{width:24px;height:24px}
 .jeu .regl{margin:4px 2px 10px}.jeu .regl .rt{position:relative;height:6px;border-radius:3px;background:var(--line);margin:9px 6px 6px}
 .jeu .regl i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%)}
 .jeu .regl .rm{background:var(--brand)}.jeu .regl .rv{background:var(--surface);border:3px solid var(--sun);width:16px;height:16px}
@@ -260,7 +261,7 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .jeu .detail{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:2px}
 #sortieActs svg.ia{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:5px}
 .rappel-jeu{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 22px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
-.rappel-jeu .rj{display:inline-flex;align-items:center;gap:8px}.rappel-jeu .rj svg{width:22px;height:22px;flex:none}
+.rappel-jeu .rj{display:inline-flex;align-items:center;gap:10px}
 .rappel-jeu b{flex:0 0 auto;background:var(--brand);color:var(--surface);border-radius:999px;padding:6px 14px;font-weight:900}
 .jeu .attente{background:var(--surface);border-radius:12px;padding:9px 12px;text-align:center;font-size:.88rem;color:var(--muted);margin-bottom:10px}.jeu .attente b{color:var(--ink)}.jeu .attente .r{font-size:.82rem}
 .jeu .sep{border-top:1px solid var(--line);margin:10px 0}
@@ -602,7 +603,7 @@ details.plus[open] .tiles{margin-top:10px}
       <p class="days-note" id="barNote"><i class="pastille" style="background:#3D8BE0"></i>froid <i class="pastille" style="background:#9BD46A"></i>doux <i class="pastille" style="background:#F5962E"></i>chaud <i class="pastille" style="background:#E0412A"></i>très chaud<span id="barNow"> · <i class="pastille" style="background:#fff;box-shadow:0 0 0 2px var(--ink)"></i>maintenant</span></p>
     </section>
 
-    <button type="button" class="rappel-jeu" id="jeuRappel" hidden><span class="rj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 9v6.2" stroke="var(--sun)" stroke-width="2.6"/><circle cx="12" cy="17" r="1.6" fill="var(--sun)" stroke="var(--sun)"/></svg>Votre pronostic pour demain&nbsp;?</span><b>Jouer</b></button>
+    <button type="button" class="rappel-jeu" id="jeuRappel" hidden><span class="rj"><span class="tuile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 9v6.2" stroke-width="2.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg></span>Votre pronostic pour demain&nbsp;?</span><b>Jouer</b></button>
 
     <section>
       <div class="sec-h"><h2 id="tipsTitre">Les conseils du jour</h2></div>
@@ -2187,7 +2188,7 @@ function resultatJeu(date,g){const r=JEU&&JEU.tx&&JEU.tx[date]&&JEU.tx[date][g.s
 const escJ=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/-/g,"\u2011");   // les noms de ville ne se coupent pas au trait d'union
 /* Icônes du jeu, dessinées dans le style de l'appli (un emoji change d'aspect d'un téléphone à l'autre) */
 const ICO_JEU=(d,cls)=>'<svg class="'+(cls||"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
-const THERMO_JEU='<path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 9v6.2" stroke="var(--sun)" stroke-width="2.6"/><circle cx="12" cy="17" r="1.6" fill="var(--sun)" stroke="var(--sun)"/>';
+const THERMO_JEU='<path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><path d="M12 9v6.2" stroke-width="2.6"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/>';
 const ICO_BADGE={premier:'<path d="M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z"/><circle cx="12" cy="17" r="1.4" fill="currentColor"/>',
   chaud:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>',
   pile:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
@@ -2259,7 +2260,7 @@ function renderJeu(){
   const id=stationProche(c);if(!id){sec.hidden=true;return}
   const d=jeuLire(), dem=jourISO(1), nomSt=JEU.stations[id].n, serie=serieJeu(d.p);
   const nouveaux=comptesJeu(d);jeuEcrire(d);
-  let h='<div class="jh"><span class="jt">'+ICO_JEU(THERMO_JEU,"ti")+'Chaud ou froid&nbsp;?</span>'+(serie>=2?'<span class="serie">'+serie+'&nbsp;jours de suite</span>':'')+'</div>';
+  let h='<div class="jh"><span class="jt"><span class="tuile">'+ICO_JEU(THERMO_JEU)+'</span>Chaud ou froid&nbsp;?</span>'+(serie>=2?'<span class="serie">'+serie+'&nbsp;jours de suite</span>':'')+'</div>';
   // Le dernier résultat arrivé
   const faits=Object.keys(d.p).filter(x=>x<=jourISO(0)).sort().reverse();
   let res=null,dres=null;for(const x of faits){const r=resultatJeu(x,d.p[x]);if(r){res=r;dres=x;break}}
