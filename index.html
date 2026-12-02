@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-1Fmg5FHri9igbURF0CDuu9Xg527ANgnOgK3Gsgg52XQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-lMTKLTZYC5jsjaXKIDfLutOiFLedFy+uX5p7/WSAv0I=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -258,6 +258,7 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .jeu .verdict{font-weight:900;font-size:1.15rem;text-align:center;margin:4px auto 2px;padding:6px 16px;border-radius:999px;width:fit-content}
 .jeu .verdict.vb{background:#FFB020;color:#3A2200}.jeu .verdict.vc{background:#FFD84D;color:#3A2E00}.jeu .verdict.vt{background:#B9C3DA;color:#1E2640}.jeu .verdict.vg{background:#9FD8FF;color:#08304D}
 .jeu .detail{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:2px}
+#sortieActs svg.ia{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:5px}
 .rappel-jeu{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 22px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
 .rappel-jeu .rj{display:inline-flex;align-items:center;gap:8px}.rappel-jeu .rj svg{width:22px;height:22px;flex:none}
 .rappel-jeu b{flex:0 0 auto;background:var(--brand);color:var(--surface);border-radius:999px;padding:6px 14px;font-weight:900}
@@ -2085,6 +2086,14 @@ if("serviceWorker" in navigator){let t0=Date.now(),touche=false,cache=0,enAttent
 
 /* ---------- Quand sortir ? Le meilleur créneau des 3 prochains jours selon l'activité ----------
    D'après les prévisions de 7 h à 21 h (toutes les 2 heures), de jour seulement, au sec, avec le vent et la température qui conviennent. */
+/* Icônes des activités, dessinées dans le style de l'appli */
+const ICO_ACT={velo:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l3 7H6M13 5h3"/>',
+  rando:'<path d="M3 20l6-10 4 6 2.5-3.5L21 20z"/><path d="M8.5 13.5l1.5 1.5 1.2-1.2"/>',
+  course:'<circle cx="14.5" cy="4.5" r="1.8"/><path d="M7 21l3.5-6 3 2.5V21M5 11.5l4-3.5 4.5 1 2.5 3h3.5M10.5 15l1.5-6.5"/>',
+  jardin:'<path d="M12 21v-9M12 12c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5zM12 10c0-3.2 2.5-5.5 6.5-5.5 0 3.2-2.5 5.5-6.5 5.5z"/>',
+  linge:'<path d="M8.5 4L4 6.8l2 4 2-1V20h8v-10.2l2 1 2-4L15.5 4a3.5 3.5 0 0 1-7 0z"/>',
+  terrasse:'<path d="M4 10h12v3.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 4.5v3M12 4.5v3"/>'};
+const icoAct=k=>'<svg class="ia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO_ACT[k]||"")+'</svg>';
 const ACTIVITES={velo:{lib:"Vélo",e:"🚲",tMin:10,tMax:26,raf:35},rando:{lib:"Randonnée",e:"🥾",tMin:6,tMax:24,raf:50},course:{lib:"Course à pied",e:"🏃",tMin:5,tMax:20,raf:45},
   jardin:{lib:"Jardin",e:"🌱",tMin:7,tMax:28,raf:45},linge:{lib:"Linge dehors",e:"👕"},terrasse:{lib:"Terrasse",e:"☕",tMin:15,tMax:30,raf:30}};
 let actSortie=(()=>{try{const a=localStorage.getItem(CLE+"-sortie");return ACTIVITES[a]?a:"velo"}catch(e){return "velo"}})();
@@ -2115,7 +2124,7 @@ function renderSortie(){
   const R=enReel()&&st.jour===0?creneauxSortie(c,actSortie):null;
   if(!enReel()||st.jour!==0){sec.hidden=true;return}
   sec.hidden=false;
-  $("sortieActs").innerHTML=Object.entries(ACTIVITES).map(([k,a])=>'<button type="button" data-a="'+k+'" aria-pressed="'+(k===actSortie)+'">'+a.e+" "+a.lib+'</button>').join("");
+  $("sortieActs").innerHTML=Object.entries(ACTIVITES).map(([k,a])=>'<button type="button" data-a="'+k+'" aria-pressed="'+(k===actSortie)+'">'+icoAct(k)+a.lib+'</button>').join("");
   const r=$("sortieRes");
   if(!R||!R.length){r.innerHTML="<p>Pas de bon créneau d'ici 3 jours"+(actSortie==="linge"?" pour étendre dehors : séchez plutôt à l'intérieur.":" : la pluie ou le vent seront de la partie.")+"</p>";return}
   r.innerHTML=R.map((o,i)=>'<div class="cr'+(i===0?" mieux":"")+'">'+ICONS[o.ico]+'<div>'+(i===0&&R[0].sc>=60?'<small class="rg">Le meilleur moment</small>':'')+'<b>'+insec(o.titre)+'</b><span>'+insec(o.detail)+'</span></div>'+'</div>').join("")+
