@@ -26,7 +26,7 @@ on:
       mode:
         description: "test = tout préparer sans publier ; reel ou story = publier maintenant"
         type: choice
-        options: [test, reel, story, test-alerte]
+        options: [test, reel, story, test-alerte, test-lieu]
         default: test
       type_test:
         description: "En mode test : préparer le Reel ou la story"
