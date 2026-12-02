@@ -113,7 +113,7 @@ async function ouvrirAppli(nav, simulee) {
   const page = await ctx.newPage();
   await page.route("**/cloud.umami.is/**", r => r.abort());
   await page.route("**/api-gateway.umami.dev/**", r => r.abort());
-  await page.goto(SITE + "?robot=" + Date.now(), { waitUntil: "load", timeout: 60000 });
+  await page.goto(SITE + "?robot=" + Date.now() + (process.env.REEL_FORMAT === "podium" ? "&podium=1" : ""), { waitUntil: "load", timeout: 60000 });
   await page.waitForFunction(() => !document.body.classList.contains("boot") && typeof alerteRobot === "function", null, { timeout: 30000 });
   if (simulee) await page.evaluate(([niv, nom, J]) => {   // essai : une vigilance inventée, jamais publiée
     const h = 36e5, iso = t => new Date(t).toISOString(), d0 = new Date(); d0.setHours(6, 0, 0, 0);
@@ -263,7 +263,7 @@ async function fabriquer(type) {
     const erreurs = []; page.on("pageerror", e => erreurs.push(e.message));
     await page.route("**/cloud.umami.is/**", r => r.abort());          // le robot ne compte pas comme un visiteur
     await page.route("**/api-gateway.umami.dev/**", r => r.abort());
-    await page.goto(SITE + "?robot=" + Date.now(), { waitUntil: "load", timeout: 60000 });
+    await page.goto(SITE + "?robot=" + Date.now() + (process.env.REEL_FORMAT === "podium" ? "&podium=1" : ""), { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(() => !document.body.classList.contains("boot"), null, { timeout: 30000 });
     const etat = await page.evaluate(() => ({ reel: enReel(), maj: DATA && DATA.maj ? DATA.maj.toISOString() : null }));
     if (!etat.reel || !etat.maj) throw new Error("Les prévisions réelles ne sont pas chargées : publication annulée (jamais de chiffres de démonstration).");
