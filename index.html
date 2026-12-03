@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-ZT/2DRGAk2RZVtiUJ/fit3fbh3zuQi9P0Wnx80NpxZs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-LkPtUb8+gG+zw4PRVw6vf6QOtlku/MH7wDv0oAwhHsA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1728,7 +1728,7 @@ const CONTEXTE=[
  {si:(m,d)=>m.type==="pluie"&&m.pl>=5&&m.pl<15&&d.getDay()>=1&&d.getDay()<=5, p:[
   "{pl} mm attendus à {v}. Les essuie-glaces font des heures supplémentaires, non payées.",
   "{pl} mm attendus sur {v}. Le trajet du matin prend un petit air d'aventure."]},
- {si:(m,d)=>m.min<=3&&["nuageux","couvert"].includes(m.ico||m.type), p:[
+ {si:(m,d)=>m.min<=3&&(m.ico||m.type)==="couvert", p:[
   "{min}° au réveil et un ciel gris à {v}. La couette a déposé une demande de prolongation.",
   "À {v}, {min}° au lever et pas de soleil pour réchauffer. Le café du matin passe en mode chauffage."]},
  {si:(m,d)=>m.type==="mistral"&&m.raf>=70, p:[
@@ -1809,6 +1809,9 @@ function motBrut(c,m,jour,demain){
     if(!ete&&/cigale|plage|baignade|bronz|tong|maillot|crème solaire|parasol|glacier|barbecue/i.test(x))return false;
     if(!hiver&&/doudoune|bonnet|écharpe|chauffage|raclette|grattoir|chocolat chaud/i.test(x))return false;
     if(/givr/i.test(x)&&m.min>0)return false;
+    if(m.type==="nuageux"){const cv=(m.ico||m.type)==="couvert";
+      if(cv&&/éclaircie|intermittent|apparitions|rayon|partagé|colocation|nuages de passage|ne font que visiter|demi-journée|soleil et nuages|nuages et soleil/i.test(x))return false;
+      if(!cv&&/\bgris|grisaille|couvert|pas de soleil|sans soleil|nuages bas|ciel chargé|ciel blanc|économie d'énergie|demi-teinte|timide/i.test(x))return false}
     if(!pasDemain(x))return false;
     return true};
   const net=t=>t.replace(/^(\[[a-z]+\])+/i,"");
@@ -2453,7 +2456,7 @@ function renderSecteurs(){
   renderCarte();
   $("sgrid").innerHTML=ORDRE.map(k=>{
     const s=SECTEURS[k];
-    const rows=s.v.map(n=>{const c=COMMUNES[idx(n)],m=meteo(c,st.scen,0);return '<button type="button" class="crow" data-n="'+n+'">'+ICONS[m.ico||m.type]+'<span class="n">'+(n.length>22&&SHORT[n]?SHORT[n]:n)+'</span><span class="lo">'+m.min+'°</span><span class="hi">'+m.max+'°</span></button>'}).join("");
+    const rows=s.v.map(n=>{const c=COMMUNES[idx(n)],m=meteo(c,st.scen,0);return '<button type="button" class="crow" data-n="'+n+'">'+ICONS[m.ico||m.type]+'<span class="n">'+(NOM_LISTE[n]||n)+'</span><span class="lo">'+m.min+'°</span><span class="hi">'+m.max+'°</span></button>'}).join("");
     return '<div class="card scard"><h3>'+s.n+'<small>'+s.c.length+' communes</small></h3><div class="mm-tete" aria-hidden="true"><span>min</span><span>max</span></div>'+rows+'</div>';
   }).join("");
 }
@@ -2468,6 +2471,7 @@ const RHONE=[[4.79,44.0],[4.81,43.95],[4.76,43.88],[4.66,43.81],[4.63,43.73],[4.
 const PETIT_RHONE=[[4.63,43.68],[4.55,43.62],[4.45,43.55],[4.42,43.47]];
 const DURANCE=[[5.95,43.72],[5.8,43.69],[5.65,43.68],[5.5,43.68],[5.38,43.71],[5.25,43.73],[5.12,43.74],[5.02,43.77],[4.94,43.84],[4.86,43.92],[4.81,43.95]];
 const MAPPTS=[["Avignon","d"],["Saint-Rémy-de-Provence","d"],["Arles","d"],["Saintes-Maries-de-la-Mer","d"],["Salon-de-Provence","d"],["Istres","g"],["Martigues","d"],["Pertuis","d"],["Aix-en-Provence","g"],["Marseille","g"],["La Ciotat","d"],["Saint-Maximin-la-Sainte-Baume","g"],["Aubagne","d"]];
+const NOM_LISTE={"Saint-Rémy-de-Provence":"Saint-Rémy","Saintes-Maries-de-la-Mer":"Saintes-Maries","Saint-Maximin-la-Sainte-Baume":"Saint-Maximin"};
 const SHORT={"Saint-Rémy-de-Provence":"St-Rémy","Saintes-Maries-de-la-Mer":"Stes-Maries","Salon-de-Provence":"Salon","Aix-en-Provence":"Aix","Saint-Maximin-la-Sainte-Baume":"St\u2011Maximin"};
 let mapJour=0;
 /* Carte « Maintenant » : la température de chaque commune à la dernière mise à jour (toutes les 2 heures) */
@@ -2574,7 +2578,7 @@ function dessinerZones(){
   g.addTo(LMAP);LZONES=g;
   // Légende : la plage de couleurs utile pour la journée affichée
   const e=ECHELLES[mapMode], leg=$("mapLeg");
-  $("mapTitre").textContent=mapMode==="now"?"Température "+heureNow():e.titre;
+  $("mapTitre").textContent=mapMode==="now"?"Température actuelle":e.titre;
   $("mapNote").textContent="Touchez une commune pour voir sa météo.";
   const res=$("mapResume");
   if(!vals.length){leg.hidden=true;res.hidden=true;return}
