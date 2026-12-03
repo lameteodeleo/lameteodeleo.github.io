@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-HHlFJ2m5Tp1eUMrq11rs3CWGEDi12/IDAHwY1sRbgSs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-ZT/2DRGAk2RZVtiUJ/fit3fbh3zuQi9P0Wnx80NpxZs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -455,6 +455,8 @@ details.plus[open] .tiles{margin-top:10px}
 .suivez-b svg{width:20px;height:20px}.sb-ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)}.sb-fb{background:#1877F2}
 .share-card{padding:4px 2px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
 .share-card > div{min-width:0;flex:1 1 200px}
+.soutenir{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--sun) 55%,transparent);background:color-mix(in srgb,var(--sun) 10%,transparent);color:var(--ink)!important;font-weight:800;text-decoration:none!important}.soutenir svg,.soutien svg{width:18px;height:18px;color:var(--sun);flex:none}
+.soutien{display:flex;flex-basis:100%;justify-content:center;align-items:center;gap:6px;margin-top:6px;color:var(--muted);font-weight:700;font-size:.88rem;text-decoration:none}.soutien svg{width:15px;height:15px}
 .btn-brand{border:0;border-radius:999px;padding:10px 18px;background:var(--brand);color:var(--surface);font-weight:800;cursor:pointer;white-space:nowrap}
 .stale{font-size:.85rem;font-weight:700;color:var(--alert);background:var(--alert-soft);border-radius:10px;padding:8px 10px}
 .mapcard{padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px}
@@ -642,6 +644,7 @@ details.plus[open] .tiles{margin-top:10px}
     <div class="share-card">
       <span class="sub">Vous aimez La météo de Léo ?</span>
       <button class="btn-brand" type="button" id="shareApp">Partager l'appli</button>
+      <a class="soutien" id="soutenirB" href="https://ko-fi.com/lameteodeleo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.3s-7.6-4.6-9.2-9.4C1.7 7.6 3.9 4.6 7.1 4.6c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.2 0 5.4 3 4.3 6.3-1.6 4.8-9.2 9.4-9.2 9.4z"/></svg>Soutenir l'appli</a>
     </div>
   </main>
 
@@ -676,6 +679,7 @@ details.plus[open] .tiles{margin-top:10px}
       <p>Je suis Léo, j'habite les Bouches-du-Rhône.</p>
       <p>J'ai&nbsp;créé cette appli pour avoir une météo fiable, claire et locale, avec un sourire chaque matin.</p>
       <p>Gratuite, sans pub, sans inscription.</p>
+      <p><a class="soutenir" id="soutenirA" href="https://ko-fi.com/lameteodeleo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.3s-7.6-4.6-9.2-9.4C1.7 7.6 3.9 4.6 7.1 4.6c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.2 0 5.4 3 4.3 6.3-1.6 4.8-9.2 9.4-9.2 9.4z"/></svg>Soutenir La météo de Léo</a></p>
       <h3>Les prévisions</h3>
       <p>Les modèles de Météo-France, mis à jour toutes les 2&nbsp;heures. La température du moment et la pluie des 2&nbsp;prochaines heures sont actualisées à chaque ouverture.</p>
       <h3>Les vigilances</h3>
@@ -2218,6 +2222,7 @@ function comptesJeu(d){
 /* Image de score à partager (1080 × 1350, aux couleurs de l'appli) */
 /* Comptage anonyme (sans cookie) : combien de parties jouées et partagées, pour savoir si le jeu plaît */
 function suivi(n,k=0){try{if(window.umami&&umami.track)umami.track(n);else if(k<20)setTimeout(()=>suivi(n,k+1),500)}catch(e){}}
+["soutenirA","soutenirB"].forEach(i=>{const e=document.getElementById(i);if(e)e.addEventListener("click",()=>suivi("soutenir"))});
 function imageJeu(g,res,serie,d){
   // Format story (9:16) ; tout l'essentiel est dans la bande centrale 4:5, que garde une publication : l'image marche partout
   const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
