@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-ua2bD3/imcfk9d9eru18RO9/maXpQXytPU0El/pfPOw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-8bRATNwlnx0NhNLKv5jD85joBV60JQiIuzZAs2nsNpE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3197,14 +3197,13 @@ function controleReel(legende){
   }
   if(P.picLab&&P.pic<0)A.push("« "+P.picLab+" » sans créneau marqué");
   if(P.podium){if(P.podium.L.length!==3)G.push("podium incomplet");for(const o of P.podium.L)if(!isFinite(o.v))G.push("podium : valeur impossible pour "+o.nom);
-    if(P.hook.n!==P.podium.L[0].v)G.push("l'accroche ("+P.hook.n+") ne correspond pas à la 1re marche du podium ("+P.podium.L[0].v+")");
     if(legende&&!P.podium.L.every(o=>legende.includes(o.nom)))A.push("la légende ne cite pas les 3 communes du podium")}
   if(P.communes.length<4)G.push("seulement "+P.communes.length+" communes dans le Reel");
   for(const c of P.communes)if(!isFinite(c.max)||c.max<-20||c.max>48)G.push(c.n+" : température impossible ("+c.max+")");
   if(!legende||legende.length<40)G.push("légende vide ou trop courte");
   else{if(legende.length>2200)G.push("légende trop longue pour Instagram ("+legende.length+" caractères)");
     if((legende.match(/#\w/g)||[]).length>30)G.push("trop de hashtags");
-    if(!P.niveau&&P.hook.u===" km/h"&&!legende.includes(String(P.hook.n)))A.push("l'accroche dit "+P.hook.n+" km/h, la légende ne reprend pas ce chiffre")}
+    if(!P.niveau&&!P.podium&&P.hook.u===" km/h"&&!legende.includes(String(P.hook.n)))A.push("l'accroche dit "+P.hook.n+" km/h, la légende ne reprend pas ce chiffre")}
   if(P.sourire&&P.sourire.length>170)A.push("sourire long ("+P.sourire.length+" caractères)");
   for(const d of [...new Set(DEBORDE)].slice(0,8))A.push("Reel : "+d);
   // Cohérence : le sourire parle du même temps que le Reel
@@ -3384,25 +3383,30 @@ function assemblerMP4(W,H,fps,images,avcC){
 /* L'accroche du Reel : le chiffre le plus marquant du jour, mais jamais le même type deux jours de suite
    (sauf vigilance ou chiffre exceptionnel), pour que la grille Instagram reste variée */
 function choixAccroche(J,R,al){
-  const hookCand=R=>{const L=[];
-    if(R.pl.jour>=10) L.push({t:"pluie",fort:R.pl.jour>=30,n:Math.round(R.pl.jour),u:" mm",lab:"de pluie attendus dans le 13",ico:"pluieForte"});
-    if(R.vent.m.raf>=60||(R.dom==="mistral"&&R.vent.m.raf>=40)) L.push({t:"vent",fort:R.vent.m.raf>=90,n:R.vent.m.raf,u:" km/h",lab:R.dom==="mistral"?"de rafales de mistral dans le 13":"de rafales dans le 13",ico:R.dom==="mistral"?"mistral":"vent"});
-    if(R.chaud.m.max>=32) L.push({t:"chaud",fort:R.chaud.m.max>=38,n:R.chaud.m.max,u:"°",lab:"au plus chaud dans le 13",ico:"chaleur"});
-    if(R.min<=0) L.push({t:"froid",fort:R.min<=-5,n:R.min,u:"°",lab:"au petit matin dans le 13",ico:"flocon"});
-    if(R.pl.jour>=2&&R.pl.jour<10) L.push({t:"pluie",n:Math.round(R.pl.jour),u:" mm",lab:"de pluie attendus dans le 13",ico:R.ico||"pluie"});
-    if(R.min>0&&R.min<=3) L.push({t:"froid",n:R.min,u:"°",lab:"au petit matin dans le 13",ico:R.ico||R.dom});
+  // Le Reel résume tout le 13 (communes des Bouches-du-Rhône seulement), jamais une ou deux communes :
+  // valeur du milieu des communes pour la température et le vent ; pour la pluie, au moins un tiers des communes concernées
+  const resume=R=>{const D=new Set(COMMUNES.filter(c=>c.dep==="13").map(c=>c.n)), M=R.L.filter(o=>D.has(o.nom)).map(o=>o.m);
+    const mou=M.filter(m=>!m.plNuit&&m.pl>=1);
+    return {min:Math.round(mediane(M.map(m=>m.min))),max:Math.round(mediane(M.map(m=>m.max))),raf:Math.round(mediane(M.map(m=>m.raf))),
+      partPl:M.length?mou.length/M.length:0,pl:mou.length?Math.round(mediane(mou.map(m=>m.pl))):0}};
+  const hookCand=R=>{const L=[],S=resume(R),plOk=S.partPl>=.3;
+    if(plOk&&S.pl>=10) L.push({t:"pluie",fort:S.pl>=30,n:S.pl,u:" mm",lab:"de pluie là où il pleut dans le 13",ico:"pluieForte"});
+    if(S.raf>=60||(R.dom==="mistral"&&S.raf>=40)) L.push({t:"vent",fort:S.raf>=90,n:S.raf,u:" km/h",lab:R.dom==="mistral"?"de rafales de mistral dans le 13":"de rafales dans le 13",ico:R.dom==="mistral"?"mistral":"vent"});
+    if(S.max>=32) L.push({t:"chaud",fort:S.max>=38,n:S.max,u:"°",lab:"l'après-midi dans le 13",ico:"chaleur"});
+    if(S.min<=0) L.push({t:"froid",fort:S.min<=-5,n:S.min,u:"°",lab:"au petit matin dans le 13",ico:"flocon"});
+    if(plOk&&S.pl>=2&&S.pl<10) L.push({t:"pluie",n:S.pl,u:" mm",lab:"de pluie là où il pleut dans le 13",ico:R.ico||"pluie"});
+    if(S.min>0&&S.min<=3) L.push({t:"froid",n:S.min,u:"°",lab:"au petit matin dans le 13",ico:R.ico||R.dom});
     const venteux=R.dom==="mistral"||R.dom==="vent";   // quand on évite le vent, l'accroche température ne reparle pas de vent
-    L.push({t:"temp",n:R.chaud.m.max,u:"°",lab:venteux?"au plus chaud dans le 13":(R.titreCourt||R.titre||"").toLowerCase()+" dans le 13",ico:venteux?"soleil":(R.ico||R.dom)});
+    L.push({t:"temp",n:S.max,u:"°",lab:venteux?"l'après-midi dans le 13":(R.titreCourt||R.titre||"").toLowerCase()+" dans le 13",ico:venteux?"soleil":(R.ico||R.dom)});
     // Matins frais (4 à 6°) : angle de secours pour ne pas répéter la même accroche que la veille
-    if(R.min>3&&R.min<=6) L.push({t:"froid",n:R.min,u:"°",lab:"au petit matin dans le 13",ico:R.ico||R.dom});
+    if(S.min>3&&S.min<=6) L.push({t:"froid",n:S.min,u:"°",lab:"au petit matin dans le 13",ico:R.ico||R.dom});
     return L};
   let hook;
   if(al) hook={k:al.titre.replace(/^(Vigilance \S+) /,"$1\n"),n:null,lab:"sur les Bouches-du-Rhône",ico:R.ico||R.dom,t:"alerte"};
   else{const L=hookCand(R);hook=L[0];
-    let hier=null;try{if(J>=1){const Rh=bilanDep(J-1);hier=Rh.al?"alerte":hookCand(Rh)[0].t}}catch(e){}
-    if(hier&&hook.t===hier&&!hook.fort){const autre=L.find(h=>h.t!==hier);if(autre)hook=autre}
-    // Le gros chiffre de l'accroche est la 1re marche du podium (communes du 13 seulement) : la vidéo tient sa promesse
-    const P=podiumDe(J,hook,R);if(P){hook={...hook,n:P.L[0].v};if(hook.t==="pluie")hook.lab="de pluie au maximum dans le 13"}}
+    // On compare avec l'accroche vraiment choisie la veille (même calcul, de proche en proche), pas avec un nouveau calcul brut
+    let hier=null;try{if(J>=1){const Rh=bilanDep(J-1);hier=choixAccroche(J-1,Rh,Rh.al).t}}catch(e){}
+    if(hier&&hook.t===hier&&!hook.fort){const autre=L.find(h=>h.t!==hier);if(autre)hook=autre}}
   return hook}
 /* Le podium du Reel : les 3 communes du 13 les plus marquantes pour le thème de l'accroche, avec des formulations soignées */
 // Format « podium » (?podium=0 pour revenir à l'ancien format)
@@ -3702,7 +3706,7 @@ function majLegende(){if(!LEG)return;const {R,al,c,m,J,dj}=LEG, fb=RESEAU==="fac
   let H=null;try{H=choixAccroche(J,R,al)}catch(e){}
   const chP=R.pl.jour>=2&&R.pluie?"jusqu'à "+mm(R.pl.jour)+" de pluie à "+R.pluie.nom:null, chV=R.vent.m.raf>=40?"rafales jusqu'à "+R.vent.m.raf+" km/h à "+R.vent.nom:null, chC=R.chaud.m.max+"° au plus chaud à "+R.chaud.nom;
   // Le chiffre de la légende suit l'accroche de la vidéo
-  const chiffre=H&&H.t==="froid"?(H.n<=0?"gelée au réveil ("+H.n+"°)":H.n+"° au petit matin")+(chV?", "+chV:""):H&&H.t==="vent"?chV||chC:H&&H.t==="pluie"?chP||chC:H&&(H.t==="chaud"||H.t==="temp")?chC:(chP||chV||chC);
+  const chiffre=H&&H.t==="froid"?(H.n<=0?"gelée au réveil ("+H.n+"°)":H.n+"° au petit matin"):H&&H.t==="vent"?"rafales autour de "+H.n+" km/h":H&&H.t==="pluie"?H.n+" mm de pluie là où il pleut":H&&(H.t==="chaud"||H.t==="temp")?H.n+"° l'après-midi":(chP||chV||chC);
   const lien=fb?"Le détail de votre commune, heure par heure : https://lameteodeleo.fr":"Le détail de votre commune, heure par heure : lien en bio.";
   let POD=null;try{POD=al?null:podiumDe(J,H,R)}catch(e){}
   // Facebook : 3 hashtags, plus celui du temps seulement les jours marquants (vigilance, mistral, pluie, orage…)
