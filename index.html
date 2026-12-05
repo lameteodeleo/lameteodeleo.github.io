@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-S9jbJ2bi1BrRlZ8kMZqu3N9Uyi/V0euen+ep26x1Lo8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-DFGnqB/QWITi7qRR1lxhWSZZP0n5U8qWiuWw/Y41qfE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2664,6 +2664,8 @@ function dessinerMarqueurs(){
   LCOUCHE.clearLayers();
   const taille=LMAP.getSize(), places=[];
   // Les boutons + et − du zoom : zone réservée, aucune étiquette ne passe dessous
+  // Les noms de la mer et des départements voisins restent lisibles : on ne pose pas d'étiquette dessus
+  {const a=LMAP.getContainer().getBoundingClientRect();for(const e of LMAP.getContainer().querySelectorAll(".geolab span")){const z=e.getBoundingClientRect();if(z.width)places.push([z.left-a.left-2,z.top-a.top-2,z.right-a.left+2,z.bottom-a.top+2])}}
   {const cz=LMAP.getContainer().querySelector(".leaflet-control-zoom");if(cz){const a=LMAP.getContainer().getBoundingClientRect(),z=cz.getBoundingClientRect();if(z.width)places.push([z.left-a.left-4,z.top-a.top-4,z.right-a.left+4,z.bottom-a.top+4])}}
   const POS=positions();
   // Carte de la pluie un jour sec : les étiquettes « 0 mm » n'apportent rien, la phrase au-dessus suffit
@@ -2712,7 +2714,7 @@ function majFond(){
   L.polygon(LL(BERRE),Object.assign({},base,{pane:"eaux",stroke:true,color:C.cote,weight:1,fill:true,fillColor:C.eau,fillOpacity:1})).addTo(g);
   L.polygon(LL(VACCARES),Object.assign({},base,{pane:"eaux",stroke:true,color:C.cote,weight:1,fill:true,fillColor:C.eau,fillOpacity:1})).addTo(g);
   // Le Rhône et la Durance forment les limites ouest et nord du département : la bordure suffit à les dessiner
-  for(const [t,la,lo,cl] of [["Méditerranée",43.13,5.05,"mer"],["Gard",43.86,4.3,"vois"],["Vaucluse",44.0,5.25,"vois"],["Var",43.42,6.0,"vois"]])
+  for(const [t,la,lo,cl] of [["Méditerranée",43.16,4.78,"mer"],["Gard",43.86,4.3,"vois"],["Vaucluse",44.0,5.25,"vois"],["Var",43.42,6.0,"vois"]])
     L.marker([la,lo],{interactive:false,keyboard:false,pane:"geo",icon:L.divIcon({className:"geolab "+cl,html:"<span>"+t+"</span>",iconSize:[0,0]})}).addTo(g);
   g.addTo(LMAP);LFOND=g;LFOND._style=style;LFOND._C=C;
   dessinerZones();
