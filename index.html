@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-NilJ00gYkzv9+bvqlm91WOrlHh0W7gKGRnBXl1DZaWQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-cwb4sy189L4ArFy8l5ti7KxcCn+YMFRESXvQfEFyCTA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -256,7 +256,7 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .jeu .regl .lg{display:inline-flex;align-items:center;gap:5px}.jeu .regl .lg i{position:static;transform:none;display:inline-block;width:9px;height:9px;border-width:2px}.jeu .regl .lg i.rv{margin-left:6px}
 .jeu .stats{margin-top:8px;font-size:.8rem;color:var(--muted);text-align:center}.jeu .stats b{color:var(--ink)}
 .jeu .bn{display:inline-flex;align-items:center;gap:6px}.jeu .bn svg{width:18px;height:18px;flex:none}
-.jeu .verdict{font-weight:900;font-size:1.15rem;text-align:center;margin:4px auto 2px;padding:6px 16px;border-radius:999px;width:fit-content}
+.jeu .verdict{font-weight:900;font-size:1.15rem;text-align:center;margin:4px auto 2px;padding:6px 16px;border-radius:999px;width:fit-content}.jeu .verdict{display:flex;align-items:center;justify-content:center}
 .jeu .verdict.vb{background:#FFB020;color:#3A2200}.jeu .verdict.vc{background:#FFD84D;color:#3A2E00}.jeu .verdict.vt{background:#B9C3DA;color:#1E2640}.jeu .verdict.vg{background:#9FD8FF;color:#08304D}
 .jeu .detail{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:2px}
 #sortieActs svg.ia{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:5px}
@@ -465,16 +465,18 @@ details.plus[open] .tiles{margin-top:10px}
 #leaf .leaflet-div-icon{background:none;border:0}
 #leaf .leaflet-interactive{cursor:pointer;outline:none}
 .seg.modes{display:flex;margin:10px 0 8px}.seg.modes button{flex:1 1 auto;padding:6px 8px;min-width:0;white-space:nowrap}
+.uico{width:1.05em;height:1.05em;display:inline-block;vertical-align:-.16em;margin-right:.35em;flex:none}.cadenas summary .uico{margin:0;width:18px;height:18px}
+.vpast{display:inline-flex;align-items:center;justify-content:center;width:1.75em;height:1.75em;border-radius:50%;background:#211C4A;margin:0 .45em 0 -.25em;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),0 1px 3px rgba(0,0,0,.2)}.vpast svg{width:1.2em;height:1.2em}
 .mapleg{margin:8px 2px 2px}.mapleg .barre{height:8px;border-radius:999px;border:1px solid var(--line)}
 #mapResume b{color:var(--ink);font-weight:800}
 .mapleg .mots{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);opacity:.85}
-.mapleg .classes{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.74rem;font-weight:700;color:var(--muted)}
+.mapleg .classes{display:grid;grid-template-columns:repeat(3,max-content);gap:4px 14px;font-size:.74rem;font-weight:700;color:var(--muted)}
 .mapleg .classes span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .mapleg .classes i{width:14px;height:14px;border-radius:4px;border:1px solid var(--line);display:inline-block}
 .mapleg .graduations{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;color:var(--muted);margin-top:3px}
 .lpill{display:inline-flex;align-items:center;gap:4px;padding:3px 7px 3px 4px;border-radius:9px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.18);font:800 13px/1.1 var(--f-body);white-space:nowrap;cursor:pointer;transform:translate(-50%,-50%)}
 .lpill svg{width:18px;height:18px;flex:0 0 auto}
-.lpill small{display:block;font-weight:700;font-size:10px;color:var(--muted)}
+.lpill small{display:block;font-weight:700;font-size:10px;color:var(--muted);white-space:nowrap}.lpill>span{white-space:nowrap;flex:none}
 .lpill.petit{padding:2px 6px 2px 3px;font-size:11px}.lpill.petit svg{width:14px;height:14px}.lpill.petit small{font-size:9px}
 .lpill .froid{color:var(--cool)}.lpill .chaud{color:var(--warm)}
 #leaf .leaflet-control-attribution{font-size:8.5px;line-height:1.3;padding:1px 5px;background:rgba(255,255,255,.75)}
@@ -577,7 +579,7 @@ details.plus[open] .tiles{margin-top:10px}
       <span class="k" id="motK">Le sourire du jour</span>
       <p id="mot"></p>
       <div class="acts">
-        <small class="suivre">📲 Le sourire chaque matin sur <a href="https://www.instagram.com/lameteodeleo/" target="_blank" rel="noopener">Instagram</a> et <a href="https://www.facebook.com/share/1HXwwwERuf/" target="_blank" rel="noopener">Facebook</a></small>
+        <small class="suivre"><svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Le sourire chaque matin sur <a href="https://www.instagram.com/lameteodeleo/" target="_blank" rel="noopener">Instagram</a> et <a href="https://www.facebook.com/share/1HXwwwERuf/" target="_blank" rel="noopener">Facebook</a></small>
         <button class="btn-ink" type="button" id="share">Partager</button>
       </div>
     </div>
@@ -700,7 +702,7 @@ details.plus[open] .tiles{margin-top:10px}
       </ul>
       <p class="sub" style="margin-top:6px">© La météo de Léo</p>
     </details>
-    <details class="cadenas"><summary aria-label="Accès éditeur">🔒</summary>
+    <details class="cadenas"><summary aria-label="Accès éditeur"><svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></summary>
     <form class="code-acces" id="codeForm" autocomplete="off">
       <label for="codeAcces">Accès éditeur</label>
       <input id="codeAcces" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-describedby="codeMsg">
@@ -2150,11 +2152,32 @@ function feteDuJour(d){const e=(FETES[d.getMonth()]||[])[d.getDate()-1];if(!e)re
   if(b)return a;                                        // un jour de fête (Noël, Fête nationale…) : on écrit la fête
   if(/^(Présentation|Notre-Dame|Nativité|Conversion|Annonciation|Assomption|Toussaint|Jour)/.test(a))return a;
   return "Bonne fête "+a.replace(/\s+(de|d'|du|des)\s*.*$/i,"").replace(/\s+d'.*$/,"")}
+/* Petites icônes de l'interface (même trait que le reste de l'appli, à la place des émojis qui changent selon le téléphone) */
+const UI_ICO={
+ fete:'<svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg>',
+ tel:'<svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+ sablier:'<svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3c0 4.5 4.5 5.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 5.5-4.5 9s4.5 4.5 4.5 9"/></svg>',
+ cadenas:'<svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ brule:'<svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2.5-5 .5 2 1.5 2.5 2.5 2.5 0-3-1-5.5 0-7.5z"/></svg>',
+ chauffe:'<svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+ tiede:'<svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v1M3.8 8H5M4.9 4.9l.9.9M11.1 4.9l-.9.9"/><path d="M5.6 11.2A3.5 3.5 0 1 1 11.6 8"/><path d="M7.5 20h10a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.3A3 3 0 0 0 7.5 20z"/></svg>',
+ gele:'<svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5"/></svg>'};
+// Résultat du jeu à l'écran : une icône pleine en couleur dans une pastille bleu nuit (validé par Léo le 5/12) ; l'émoji reste dans le texte partagé
+const ICO_VERDICT={
+ brule:'<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(0 1.3)"><path d="M12 1.6c.9 3.9 6.2 6 6.2 12a6.2 6.2 0 0 1-12.4 0c0-3.1 1.8-4.7 2.9-6.5.6 2.4 1.7 3.2 2.9 3.2 0-3.4-1-6.2.4-8.7z" fill="#F5962E"/><path d="M12 11.2c.5 2 2.9 2.9 2.9 5.6a2.9 2.9 0 0 1-5.8 0c0-1.6.9-2.4 1.5-3.3.3 1.1.9 1.5 1.4 1.5 0-1.5-.4-2.7 0-3.8z" fill="#FFD84A"/></g></svg>',
+ chauffe:'<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#F2A800" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.3v2.4M12 19.3v2.4M2.3 12h2.4M19.3 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M5.1 18.9l1.7-1.7M17.2 6.8l1.7-1.7"/></g><circle cx="12" cy="12" r="4.6" fill="#FFC21A"/></svg>',
+ tiede:'<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-.1 .6)"><circle cx="8.5" cy="8.5" r="3.6" fill="#FFC21A"/><g stroke="#F2A800" stroke-width="1.8" stroke-linecap="round"><path d="M8.5 2.3v1.4M2.3 8.5h1.4M4.1 4.1l1 1M12.9 4.1l-1 1"/></g><path d="M8 20.5h10a3.7 3.7 0 0 0 .4-7.4 5.3 5.3 0 0 0-10.1 1.6A3 3 0 0 0 8 20.5z" fill="#D5DDEE" stroke="#8C99B5" stroke-width="1.3"/></g></svg>',
+ gele:'<svg viewBox="0 0 24 24" fill="none" stroke="#5AA8F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+[0,60,120,180,240,300].map(a=>'<g transform="rotate('+a+' 12 12)"><path d="M12 12V2.8M9.6 4.6L12 7l2.4-2.4"/></g>').join("")+'<circle cx="12" cy="12" r="1.3" fill="#5AA8F0" stroke="none"/></svg>'};
+const verdictHTML=t=>{const k={"🔥":"brule","☀️":"chauffe","🌥️":"tiede","🧊":"gele"}[t.split(" ")[0]];return k?'<span class="vpast">'+ICO_VERDICT[k]+'</span>'+t.replace(/^\S+ /,""):t};
+/* La lune dessinée (partie éclairée en jaune), au lieu de l'émoji */
+function luneSVG(a,P){const r=7,k=(1-Math.cos(2*Math.PI*a/P))/2,cr=a<P/2,rx=(r*Math.abs(1-2*k)).toFixed(2),creux=k<.5;
+  const d=cr?"M12 5A7 7 0 0 1 12 19A"+rx+" 7 0 0 "+(creux?0:1)+" 12 5Z":"M12 5A7 7 0 0 0 12 19A"+rx+" 7 0 0 "+(creux?1:0)+" 12 5Z";
+  return '<svg class="uico lune" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" opacity=".18"/><path d="'+d+'" fill="var(--sun)"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/></svg>'}
 /* La lune : âge depuis une nouvelle lune connue (6 janvier 2000, 18 h 14 UTC), mois lunaire de 29,53 jours */
 function lune(d){const P=29.530588853,a=(((d.getTime()-Date.UTC(2000,0,6,18,14))/864e5)%P+P)%P;
   const L=[[1.85,"🌑","Nouvelle lune"],[5.54,"🌒","Premier croissant"],[9.23,"🌓","Premier quartier"],[12.92,"🌔","Lune gibbeuse croissante"],[16.61,"🌕","Pleine lune"],[20.30,"🌖","Lune gibbeuse décroissante"],[23.99,"🌗","Dernier quartier"],[27.68,"🌘","Dernier croissant"],[P+1,"🌑","Nouvelle lune"]];
   const f=L.find(x=>a<x[0]);const pl=Math.round(((14.77-a)%P+P)%P);
-  return f[1]+" "+f[2]+(f[2]!=="Pleine lune"&&pl<=5&&pl>0?" · pleine lune dans "+pl+" jour"+(pl>1?"s":""):"")}
+  return luneSVG(a,P)+f[2]+(f[2]!=="Pleine lune"&&pl<=5&&pl>0?" · pleine lune dans "+pl+" jour"+(pl>1?"s":""):"")}
 /* La durée du jour, comparée à la veille : « 2 min de plus qu'hier » */
 function dureeJourDelta(d){const m=x=>{const s=soleil(x);return enMin(s.coucher)-enMin(s.lever)};const v=new Date(d.getTime()-864e5),dt=m(d)-m(v);
   return dt>=1?"les jours rallongent de "+dt+" min":dt<=-1?"les jours raccourcissent de "+(-dt)+" min":"durée du jour stable"}
@@ -2275,19 +2298,19 @@ function renderJeu(){
   // Le résultat en entier pendant 2 heures après qu'on l'a vu, puis une seule ligne (qu'on peut rouvrir) : la météo garde la vedette
   let compact=false;if(res&&dres>=jourISO(-2)){d.vr=d.vr||{};if(!d.vr[dres]){d.vr[dres]=Date.now();for(const k of Object.keys(d.vr))if(k<jourISO(-7))delete d.vr[k];jeuEcrire(d)}compact=Date.now()-d.vr[dres]>2*36e5&&!JEU_OUVERT;}
   if(res&&dres>=jourISO(-2)&&compact){const g=d.p[dres],jc=new Date(dres+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"}).replace(/ 1$/," 1er");
-    h+='<button type="button" class="rescompact" id="jeuRes"><span><small>'+cap(jc)+' · '+escJ(g.n)+'</small>Vous <b>'+g.v+'°</b> · mesure <b>'+fr(res.mes)+'°</b></span><span class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+res.titre+'</span></button><div class="sep"></div>'}
+    h+='<button type="button" class="rescompact" id="jeuRes"><span><small>'+cap(jc)+' · '+escJ(g.n)+'</small>Vous <b>'+g.v+'°</b> · mesure <b>'+fr(res.mes)+'°</b></span><span class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+verdictHTML(res.titre)+'</span></button><div class="sep"></div>'}
   else if(res&&dres>=jourISO(-2)){const g=d.p[dres], jl=new Date(dres+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}).replace(/ 1 /," 1er ");
     h+='<div class="js">Résultat du '+jl+'<br>'+escJ(g.n)+'</div><div class="duel"><div><small>Vous</small><b>'+g.v+'°</b></div><div class="ref"><small>Mesure officielle</small><b>'+fr(res.mes)+'°</b></div></div>'+reglette(g.v,res.mes)+
-      '<div class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+res.titre+'</div><div class="detail">'+(res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"°&nbsp;près":fr(res.ecart)+"°&nbsp;d'écart")+' · +'+res.pts+'&nbsp;points</div>'+
+      '<div class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+verdictHTML(res.titre)+'</div><div class="detail">'+(res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"°&nbsp;près":fr(res.ecart)+"°&nbsp;d'écart")+' · +'+res.pts+'&nbsp;points</div>'+
       '<div style="text-align:center"><button type="button" class="partage" id="jeuPartage"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Partager mon résultat</button></div><div class="sep"></div>'}
   // Un badge vient d'être gagné : on le fête juste après le résultat
   for(const n of nouveaux){const b=BADGES.find(x=>x[0]===n);h+='<div class="nbadge">Nouveau badge : <b class="bn">'+icoBadge(b[0])+escJ(b[2])+'</b><br><span>'+escJ(b[3])+'</span></div>'}
   if(nouveaux.length)h+='<div class="sep"></div>';
   // La partie en cours pour aujourd'hui (jouée hier) : on la rappelle, résultat ce soir
   const auj=d.p[jourISO(0)];
-  if(auj&&!resultatJeu(jourISO(0),auj))h+='<div class="attente">⏳ Aujourd\'hui à <b>'+escJ(auj.n)+'</b>&nbsp;: <b>'+auj.v+'°</b><br><span class="r">Résultat ce soir vers 21&nbsp;h</span></div>';
+  if(auj&&!resultatJeu(jourISO(0),auj))h+='<div class="attente">'+UI_ICO.sablier+'Aujourd\'hui à <b>'+escJ(auj.n)+'</b>&nbsp;: <b>'+auj.v+'°</b><br><span class="r">Résultat ce soir vers 21&nbsp;h</span></div>';
   const dj=d.p[dem];
-  if(dj){h+='<div class="attente">⏳ Demain à <b>'+escJ(dj.n)+'</b>&nbsp;: <b>'+dj.v+'°</b><br><span class="r">Résultat demain soir vers 21&nbsp;h</span></div>'}
+  if(dj){h+='<div class="attente">'+UI_ICO.sablier+'Demain à <b>'+escJ(dj.n)+'</b>&nbsp;: <b>'+dj.v+'°</b><br><span class="r">Résultat demain soir vers 21&nbsp;h</span></div>'}
   else{
     const prop=Math.round(m0?m0.max:15);
     h+='<div class="js">Devinez la température max de demain à <b>'+escJ(nomSt)+'</b>'+(nomSt!==c.n?' (la station officielle la plus proche)':'')+'.</div>'+
@@ -2336,7 +2359,7 @@ function render(){
   { const fb=$("favbar"), FL=st.favs.filter(n=>idx(n)>=0);
     fb.hidden=!FL.length;
     fb.innerHTML=FL.map(n=>{const i=idx(n),mm=(enReel()?reel(COMMUNES[i],0):null);return '<button type="button" data-i="'+i+'"'+(i===st.c?' aria-current="true"':'')+'>'+(mm?'<span class="fi">'+ICONS[mm.ico||mm.type]+'</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>')+n+(mm?' <b>'+mm.max+'°</b>':'')+'</button>'}).join(""); }$("fav").setAttribute("aria-label",fav?"Retirer des favoris":"Ajouter aux favoris");
-  {const fe=feteDuJour(dayDate(st.jour));$("when").textContent=(st.jour===0?"Aujourd'hui":st.jour===1?"Demain":"Prévision")+" · "+fmt(dayDate(st.jour));$("fete").hidden=!fe;$("fete").textContent=fe?"🎉 "+fe:"";}
+  {const fe=feteDuJour(dayDate(st.jour));$("when").textContent=(st.jour===0?"Aujourd'hui":st.jour===1?"Demain":"Prévision")+" · "+fmt(dayDate(st.jour));$("fete").hidden=!fe;$("fete").innerHTML=fe?UI_ICO.fete+escJ(fe):"";}
   $("hero").dataset.t=m.type;
   $("heroIco").innerHTML=ICONS[m.ico||m.type];
   $("cond").textContent=LIB[m.ico||m.type]+(m.plNuit&&m.pl>=0.3?" · pluie la nuit":"");
@@ -2472,7 +2495,7 @@ const PETIT_RHONE=[[4.63,43.68],[4.55,43.62],[4.45,43.55],[4.42,43.47]];
 const DURANCE=[[5.95,43.72],[5.8,43.69],[5.65,43.68],[5.5,43.68],[5.38,43.71],[5.25,43.73],[5.12,43.74],[5.02,43.77],[4.94,43.84],[4.86,43.92],[4.81,43.95]];
 const MAPPTS=[["Avignon","d"],["Saint-Rémy-de-Provence","d"],["Arles","d"],["Saintes-Maries-de-la-Mer","d"],["Salon-de-Provence","d"],["Istres","g"],["Martigues","d"],["Pertuis","d"],["Aix-en-Provence","g"],["Marseille","g"],["La Ciotat","d"],["Saint-Maximin-la-Sainte-Baume","g"],["Aubagne","d"]];
 const NOM_LISTE={"Saint-Rémy-de-Provence":"Saint-Rémy","Saintes-Maries-de-la-Mer":"Saintes-Maries","Saint-Maximin-la-Sainte-Baume":"Saint-Maximin"};
-const SHORT={"Saint-Rémy-de-Provence":"St-Rémy","Saintes-Maries-de-la-Mer":"Stes-Maries","Salon-de-Provence":"Salon","Aix-en-Provence":"Aix","Saint-Maximin-la-Sainte-Baume":"St\u2011Maximin"};
+const SHORT={"Saint-Rémy-de-Provence":"St\u2011Rémy","Saintes-Maries-de-la-Mer":"Stes\u2011Maries","Salon-de-Provence":"Salon","Aix-en-Provence":"Aix","Saint-Maximin-la-Sainte-Baume":"St\u2011Maximin"};
 let mapJour=0;
 /* Carte « Maintenant » : la température de chaque commune à la dernière mise à jour (toutes les 2 heures) */
 const nowDispo=()=>mapJour===0&&enReel()&&DATA&&DATA.par&&Date.now()-DATA.maj<3*36e5&&Object.values(DATA.par).some(r=>r&&r.cur);   // pas de « Maintenant » avec des chiffres de plus de 3 heures
@@ -2544,15 +2567,16 @@ const ECHELLES={
   pluie:{titre:"Pluie de la journée",unite:" mm",seuil:1,classes:[[1,"#BFE3FB","1 à 5"],[5,"#5AAEF0","5 à 15"],[15,"#1F63D6","15 à 30"],[30,"#F5A623","30 à 50"],[50,"#E0362C","50 et +"]],rien:"Moins de 1",val:m=>m.pl},
   vent:{titre:"Rafales de vent",unite:" km/h",seuil:30,classes:[[30,"#FFE86A","30 à 50"],[50,"#F9A533","50 à 70"],[70,"#E8502E","70 à 90"],[90,"#9E1B4F","90 et +"]],rien:"Moins de 30",val:m=>m.raf}
 };
-/* Températures : des classes calculées sur l'écart du jour, pour que 15° et 20° ne se ressemblent pas.
-   Du bleu (le plus frais du jour) au rouge (le plus chaud) ; la légende donne les degrés exacts. */
-const PAL_T=["#3D8BE0","#4FC3C8","#9BD46A","#F5D63D","#F5962E","#E0412A"];
+/* Températures : couleurs FIXES par tranches de 2°, les mêmes toute l'année (validé par Léo le 5/12).
+   Une couleur veut toujours dire la même chose : bleus = froid, verts et jaunes = frais à doux, orange = chaud, rouge = 30° et plus.
+   La légende n'affiche que les tranches présentes ce jour-là. */
+const PAL_T={"-10":"#66308F","-8":"#5E37A3","-6":"#5543B5","-4":"#4B4FC4","-2":"#4561CF","0":"#3A7BD5","2":"#3A97E0","4":"#35B3E2","6":"#2EC4C6","8":"#3CCB9A","10":"#6CD06B","12":"#A6D84E","14":"#D9DC3F","16":"#F6CB36","18":"#F8AE30","20":"#F59A2C","22":"#F2852A","24":"#EE6F29","26":"#E85A28","28":"#E04428","30":"#D3302D","32":"#C42733","34":"#AE1C3D","36":"#951548","38":"#7A1250"};
+const trancheT=v=>Math.max(-10,Math.min(38,Math.floor(v/2)*2));
 function preparerTemp(vals){
   const e=ECHELLES[mapMode==="now"?"now":"temp"];vals=vals.filter(v=>v!=null);
   if(!vals.length){e.classes=null;return}
-  const lo=Math.min(...vals), hi=Math.max(...vals), n=Math.min(6,hi-lo+1), w=Math.ceil((hi-lo+1)/n);
-  e.classes=[];for(let k=0;k*w+lo<=hi;k++){const a=lo+k*w,b=Math.min(hi,a+w-1);e.classes.push([a,null,a===b?a+"°":a+" à "+b+"°"])}
-  const nb=e.classes.length;e.classes.forEach((c,k)=>c[1]=PAL_T[nb<3?2+k:Math.round(k*5/(nb-1))]);
+  const lo=trancheT(Math.min(...vals)), hi=trancheT(Math.max(...vals));
+  e.classes=[];for(let a=lo;a<=hi;a+=2)e.classes.push([a,PAL_T[a],a===-10?"−9° et moins":a===38?"38° et plus":(a+" à "+(a+1)+"°").replace(/-/g,"−")]);
 }
 function couleurCarte(v,mode){
   const e=ECHELLES[mode], S=e.stops;
@@ -2589,11 +2613,12 @@ function dessinerZones(){
     mapMode==="temp"?(maxi.v===mini.v?quand+", <b>"+maxi.v+"°</b> au plus chaud partout.":quand+", le plus chaud\u00a0: <b>"+maxi.nom+" ("+maxi.v+"°)</b>. Le plus frais\u00a0: <b>"+mini.nom+" ("+mini.v+"°)</b>."):
     mapMode==="pluie"?(maxi.v<0.3?quand+", <b>pas de pluie</b> prévue dans\u00a0le département.":quand+", le plus arrosé\u00a0: <b>"+maxi.nom+" ("+fr(maxi.v>=10?Math.round(maxi.v):maxi.v)+" mm)</b>."+(()=>{const sec=vals.filter(x=>x.v<0.3).length/vals.length;return sec>=.6?" La plupart des communes restent au sec.":sec>0?" Certaines communes restent au sec.":""})()):
     (maxi.v<30?quand+", <b>vent faible</b> partout.":quand+", les plus fortes rafales : <b>"+maxi.nom+" ("+maxi.v+"\u00a0km/h)</b>."+(()=>{const n=vals.length, faible=vals.filter(x=>x.v<30).length/n, fort=vals.filter(x=>x.v>=50).length/n;
-      return fort>=.5?" Plus de la moitié des communes dépassent 50 km/h.":faible>=.6?" Ailleurs, le vent reste faible.":" Le plus calme : "+mini.nom+" ("+mini.v+" km/h)."})());
+      return fort>=.5?" Plus de la moitié des communes dépassent 50 km/h.":faible>=.9?" Ailleurs, le vent reste faible.":faible>=.6?" Ailleurs, vent faible à modéré.":" Le plus calme : "+mini.nom+" ("+mini.v+" km/h)."})());
   leg.hidden=false;
   if(e.classes){
-    const pas=(e.rien?[["",C.terre,e.rien]]:[]).concat(e.classes);
-    leg.innerHTML='<div class="classes">'+pas.map(([,col,lab])=>'<span><i style="background:'+col+(lab===e.rien?';box-shadow:inset 0 0 0 1.5px var(--muted)':'')+'"></i>'+lab+'</span>').join("")+'</div>'+(tempLike()?'<div class="mots"><span>'+(mapMode==="now"?"Couleurs du plus froid au plus doux":"Couleurs du plus frais au plus chaud du jour")+'</span></div>':'<div class="mots"><span>en '+e.unite.trim()+'</span></div>');
+    const pas=(e.rien?[["",C.terre,e.rien]]:[]).concat(e.classes), nb=pas.length;
+    // Lignes de 3 étiquettes, jamais une étiquette seule sur la dernière ligne (on finit par deux lignes de 2)
+    leg.innerHTML='<div class="classes">'+pas.map(([,col,lab],k)=>'<span'+(nb>3&&nb%3===1&&k===nb-2?' style="grid-column:1"':'')+'><i style="background:'+col+(lab===e.rien?';box-shadow:inset 0 0 0 1.5px var(--muted)':'')+'"></i>'+lab+'</span>').join("")+'</div><div class="mots"><span>en '+(tempLike()?"°C":e.unite.trim())+'</span></div>';
     return}
   let lo=mini.v, hi=maxi.v;
   if(tempLike()){lo=Math.floor(lo/5)*5;hi=Math.ceil(hi/5)*5;if(hi-lo<10){hi=lo+10}}
@@ -2615,7 +2640,8 @@ function majCarte(){
 let _POS=null;
 function positions(){if(_POS)return _POS;const P=Object.assign({},COORDS);for(const [nom,...an] of CARTE13.pol){if(P[nom])continue;const r=an.slice().sort((a,b)=>b.length-a.length)[0];let la=0,lo=0;for(const p of r){la+=p[0];lo+=p[1]}P[nom]=[la/r.length,lo/r.length]}return _POS=P}
 /* Étiquettes sans chevauchement : les villes principales d'abord, puis les autres communes s'il reste de la place */
-const PRIORITE=["Marseille","Aix-en-Provence","Arles","Avignon","Salon-de-Provence","Martigues","Aubagne","La Ciotat","Istres","Pertuis","Saint-Rémy-de-Provence","Saintes-Maries-de-la-Mer","Saint-Maximin-la-Sainte-Baume","Vitrolles","Marignane","Gardanne","Miramas","Tarascon","Châteaurenard","Cassis","Trets","Lambesc","Cadenet"];
+// Seulement des villes du 13 : la carte résume le département (les communes voisines restent visibles en zoomant)
+const PRIORITE=["Marseille","Aix-en-Provence","Arles","Salon-de-Provence","La Ciotat","Martigues","Aubagne","Istres","Saint-Rémy-de-Provence","Saintes-Maries-de-la-Mer","Vitrolles","Marignane","Gardanne","Miramas","Tarascon","Châteaurenard","Cassis","Trets","Lambesc"];
 function dessinerMarqueurs(){
   if(!LMAP) return;
   LCOUCHE.clearLayers();
@@ -2630,13 +2656,17 @@ function dessinerMarqueurs(){
     if(pt.x<0||pt.y<0||pt.x>taille.x||pt.y>taille.y) return;
     const prio=PRIORITE.includes(n);
     if(!prio&&LMAP.getZoom()<10) return;
+    if(LMAP.getZoom()<10&&PRIORITE.indexOf(n)>=6) return;   // vue d'ensemble : 6 villes du 13 au plus, pour rester lisible
     const petit=!prio;
     const nom=SHORT[n]||n, lv=tempLike()?0:mapMode==="pluie"?5:8, w=petit?28+Math.max(20,Math.max(nom.length,lv)*5):34+Math.max(24,Math.max(nom.length,lv)*6), h=petit?30:36;
     // Si l'étiquette dépasse du bord de la carte, on la décale vers l'intérieur
-    let x0=pt.x-w/2,y0=pt.y-h/2;const dx=Math.max(0,4-x0)-Math.max(0,x0+w-(taille.x-4)), dy=Math.max(0,4-y0)-Math.max(0,y0+h-(taille.y-18));
-    x0+=dx;y0+=dy;
-    const box=[x0-2,y0-2,x0+w+2,y0+h+2];
-    if(places.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3]))) return;
+    // Les villes principales peuvent glisser un peu (au-dessus, en dessous, à côté) pour trouver une place libre
+    const essais=prio?[[0,0],[0,-h*.6],[0,h*.6],[w*.5,0],[-w*.5,0],[w*.45,-h*.5],[-w*.45,h*.5]]:[[0,0]];
+    let dx=0,dy=0,box=null;
+    for(const [ox,oy] of essais){let x0=pt.x-w/2+ox,y0=pt.y-h/2+oy;const cx=Math.max(0,4-x0)-Math.max(0,x0+w-(taille.x-4)), cy=Math.max(0,4-y0)-Math.max(0,y0+h-(taille.y-18));
+      x0+=cx;y0+=cy;const bx=[x0-2,y0-2,x0+w+2,y0+h+2];
+      if(!places.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3]))){box=bx;dx=ox+cx;dy=oy+cy;break}}
+    if(!box) return;
     places.push(box);
     const m=mCarte(COMMUNES[idx(n)]);if(!m)return;
     const mk=L.marker(POS[n],{icon:L.divIcon({className:"",html:pillHTML(n,m,petit,Math.round(dx),Math.round(dy)),iconSize:[0,0]}),title:n+", "+LIB[m.type]+(mapMode==="now"?", "+m.max+" degrés "+heureNow():", maximale "+m.max+" degrés"),keyboard:true,riseOnHover:true,zIndexOffset:1000-rang});
