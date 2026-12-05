@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-cwb4sy189L4ArFy8l5ti7KxcCn+YMFRESXvQfEFyCTA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-t/JeEuA5y83IRe5oeqf61SXLP6ZHLWxNvA//pGVadNU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -160,7 +160,7 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 /* mot du jour */
 .mot{background:var(--sun);color:var(--sun-ink);border-radius:20px 20px 20px 6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .mot .k{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
-.nw{white-space:nowrap}p,li,small,.sub,.tip{text-wrap:pretty}h1,h2,h3,summary{text-wrap:balance}
+.nw{white-space:nowrap}.days-note,.tile .d{text-wrap:balance}p,li,small,.sub,.tip{text-wrap:pretty}h1,h2,h3,summary{text-wrap:balance}
 .mot p{margin:0;font-family:var(--f-display);font-weight:600;font-size:1.12rem;line-height:1.38;text-wrap:pretty;white-space:pre-line}
 .mot .acts{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mot .suivre a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
@@ -212,7 +212,7 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 /* tuiles détails */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tiles>.tile:last-child:nth-child(odd){grid-column:1/-1}
-.tile .v.soleil{font-size:1.18rem;white-space:nowrap}.tile .v.soleil i{font-style:normal;color:var(--muted);font-weight:600}
+.tile .v.soleil{font-size:min(1.18rem,4.1vw);white-space:nowrap}.tile .v.soleil i{font-style:normal;color:var(--muted);font-weight:600}
 .tile{padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .tile .k{font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
 .tile .k svg{width:15px;height:15px;flex:0 0 auto}
@@ -2152,6 +2152,9 @@ function feteDuJour(d){const e=(FETES[d.getMonth()]||[])[d.getDate()-1];if(!e)re
   if(b)return a;                                        // un jour de fête (Noël, Fête nationale…) : on écrit la fête
   if(/^(Présentation|Notre-Dame|Nativité|Conversion|Annonciation|Assomption|Toussaint|Jour)/.test(a))return a;
   return "Bonne fête "+a.replace(/\s+(de|d'|du|des)\s*.*$/i,"").replace(/\s+d'.*$/,"")}
+/* Centrage optique des icônes : chaque dessin est recentré dans son cadre (mesuré le 5/12), pour qu'il tombe pile au milieu des pastilles et des ronds */
+const CENTRAGE={"ICONS":{"lune":[-1.5,0.1],"nuitNuageux":[-1.8,1],"nuageux":[2.3,3],"mistral":[0,2],"vent":[1.5,-0.5],"pluie":[-1.9,-2.4],"brouillard":[0,-4],"neige":[-1.9,-3.4],"orage":[-1.9,-3.9],"couvert":[-2.9,-2.4],"averses":[2.6,1.5],"pluieForte":[-1.9,-2.4],"bruine":[-1.9,-3.3],"verglas":[-1.9,-3.4],"flocon":[-1.8,-1.4]},"CICO":{"pluie":[0,0.5],"soir":[-0.3,0.3],"feu":[0,1.5],"change":[1,0],"nuit":[-0.3,0.3],"linge":[0,2.5],"route":[0,-2.2],"sante":[0,-1.1],"alerte":[0,0.5],"air":[0.5,0],"mer":[0,-1]},"SMALL":{"drop":[0,0.5],"rise":[0,1]}};
+for(const [nom,T] of Object.entries(CENTRAGE)){const S={ICONS,CICO,SMALL}[nom];for(const [k,[dx,dy]] of Object.entries(T))if(S[k])S[k]=S[k].replace(/(<svg[^>]*>)/,'$1<g transform="translate('+dx+' '+dy+')">').replace(/<\/svg>\s*$/,'</g></svg>')}
 /* Petites icônes de l'interface (même trait que le reste de l'appli, à la place des émojis qui changent selon le téléphone) */
 const UI_ICO={
  fete:'<svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg>',
@@ -2173,6 +2176,20 @@ const verdictHTML=t=>{const k={"🔥":"brule","☀️":"chauffe","🌥️":"tied
 function luneSVG(a,P){const r=7,k=(1-Math.cos(2*Math.PI*a/P))/2,cr=a<P/2,rx=(r*Math.abs(1-2*k)).toFixed(2),creux=k<.5;
   const d=cr?"M12 5A7 7 0 0 1 12 19A"+rx+" 7 0 0 "+(creux?0:1)+" 12 5Z":"M12 5A7 7 0 0 0 12 19A"+rx+" 7 0 0 "+(creux?1:0)+" 12 5Z";
   return '<svg class="uico lune" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor" opacity=".18"/><path d="'+d+'" fill="var(--sun)"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/></svg>'}
+/* Jamais de mot seul en fin de paragraphe (règle de Léo) : le dernier mot reste accroché au précédent par une espace insécable */
+(()=>{const SEL="p,li,small,.sub,.tip,.d,.days-note,.detail,.r,#mapResume,.stats,.bd,.nbadge span";
+  // Idempotent : si le dernier espace est déjà insécable, on ne touche à rien (sinon chaque passage soudait un mot de plus)
+  const souder=el=>{if(el.closest("svg,button,.lpill,.mapleg,nav,.hour,input,textarea"))return;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const T=[];let n;while(n=tw.nextNode())if(n.textContent.trim())T.push(n);
+    for(let i=T.length-1;i>=0;i--){const t=T[i].textContent.replace(/\s+$/,""), j=Math.max(t.lastIndexOf(" "),t.lastIndexOf("\u00a0"),t.lastIndexOf("\u202f"));
+      // Le dernier mot ne se coupe pas non plus à son trait d'union (« Bouches-du-Rhône »)
+      if(j>0){const fin=T[i].textContent.slice(j+1), fin2=fin.replace(/-/g,"\u2011");if(t[j]===" "&&t.slice(0,j).trim())T[i].textContent=t.slice(0,j)+"\u00a0"+fin2;else if(fin2!==fin)T[i].textContent=t.slice(0,j+1)+fin2;return}
+      // Le dernier mot est seul dans son élément : on regarde l'espace juste avant lui
+      if(i>0){const u=T[i-1].textContent;if(/ $/.test(u))T[i-1].textContent=u.replace(/ $/,"\u00a0");}
+      return}};
+  const passe=racine=>{for(const el of racine.querySelectorAll(SEL))souder(el)};
+  let attente=0;const mo=new MutationObserver(()=>{if(attente)return;attente=requestAnimationFrame(()=>{attente=0;passe(document.body)})});
+  const go=()=>{passe(document.body);mo.observe(document.body,{childList:true,subtree:true})};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
 /* La lune : âge depuis une nouvelle lune connue (6 janvier 2000, 18 h 14 UTC), mois lunaire de 29,53 jours */
 function lune(d){const P=29.530588853,a=(((d.getTime()-Date.UTC(2000,0,6,18,14))/864e5)%P+P)%P;
   const L=[[1.85,"🌑","Nouvelle lune"],[5.54,"🌒","Premier croissant"],[9.23,"🌓","Premier quartier"],[12.92,"🌔","Lune gibbeuse croissante"],[16.61,"🌕","Pleine lune"],[20.30,"🌖","Lune gibbeuse décroissante"],[23.99,"🌗","Dernier quartier"],[27.68,"🌘","Dernier croissant"],[P+1,"🌑","Nouvelle lune"]];
@@ -2454,7 +2471,7 @@ function render(){
   // Du plus consulté au moins consulté : pluie, vent, air, mer, UV, soleil
   T.push('<div class="card tile"><span class="k">'+SMALL.drop+'Pluie</span><span class="v">'+plV+'</span><span class="d">'+plD+'</span></div>');
   T.push('<div class="card tile"><span class="k">'+SMALL.wind+'Rafales</span><span class="v">'+m.raf+' km/h</span><span class="d">'+windTxt+dirDe+'</span></div>');
-  if(tAir){const [lbl]=AQI(tAir.aqi), pf=pollenFort(tAir.pol);T.push('<div class="card tile"><span class="k">'+CICO.air+"Air</span><span class=\"v\">"+lbl+'</span><span class="d">Indice européen '+tAir.aqi+(pf?" · pollens "+POLNOM[pf.k]+" "+(pf.niv===2?"élevés":"modérés"):" · pollens faibles")+'</span></div>')}
+  if(tAir){const [lbl]=AQI(tAir.aqi), pf=pollenFort(tAir.pol);T.push('<div class="card tile"><span class="k">'+CICO.air+"Air</span><span class=\"v\">"+lbl+'</span><span class="d">Indice européen\u00a0'+tAir.aqi+'</span><span class="d">'+(pf?"Pollens "+POLNOM[pf.k]+" "+(pf.niv===2?"élevés":"modérés"):"Pollens faibles")+'</span></div>')}
   if(tMer) T.push('<div class="card tile"><span class="k">'+CICO.mer+'La mer</span><span class="v">'+(tMer.eau!=null?tMer.eau+"°":"–")+'</span><span class="d">Vagues jusqu\'à '+fr(tMer.vague)+' m · '+tMer.zone+'</span></div>');
   T.push('<div class="card tile"><span class="k">'+SMALL.sun+'Indice UV</span><span class="v">'+m.uv+' · '+uvLabel(m.uv)+'</span><div class="uvbar" aria-hidden="true"><i style="left:'+Math.min(100,m.uv/11*100)+'%"></i></div><span class="d">'+(m.uv>=3&&m.uvDe!=null&&m.uvA!=null?'Protection de '+m.uvDe+'&nbsp;h à '+m.uvA+'&nbsp;h':m.uv<3?'Pas de protection nécessaire':(st.jour===0&&estNuit(new Date(),new Date().getHours()*60+new Date().getMinutes())?'Maximum de la journée':'Protection conseillée'))+'</span></div>');
   T.push('<div class="card tile"><span class="k">'+SMALL.rise+'Soleil</span><span class="v soleil">'+sun.lever+' <i>→</i> '+sun.coucher+'</span><span class="d">'+sun.duree+' de jour : '+dureeJourDelta(dayDate(st.jour))+'</span><span class="d">'+lune(new Date(dayDate(st.jour).getTime()+12*36e5))+'</span></div>');
@@ -2494,7 +2511,7 @@ const RHONE=[[4.79,44.0],[4.81,43.95],[4.76,43.88],[4.66,43.81],[4.63,43.73],[4.
 const PETIT_RHONE=[[4.63,43.68],[4.55,43.62],[4.45,43.55],[4.42,43.47]];
 const DURANCE=[[5.95,43.72],[5.8,43.69],[5.65,43.68],[5.5,43.68],[5.38,43.71],[5.25,43.73],[5.12,43.74],[5.02,43.77],[4.94,43.84],[4.86,43.92],[4.81,43.95]];
 const MAPPTS=[["Avignon","d"],["Saint-Rémy-de-Provence","d"],["Arles","d"],["Saintes-Maries-de-la-Mer","d"],["Salon-de-Provence","d"],["Istres","g"],["Martigues","d"],["Pertuis","d"],["Aix-en-Provence","g"],["Marseille","g"],["La Ciotat","d"],["Saint-Maximin-la-Sainte-Baume","g"],["Aubagne","d"]];
-const NOM_LISTE={"Saint-Rémy-de-Provence":"Saint-Rémy","Saintes-Maries-de-la-Mer":"Saintes-Maries","Saint-Maximin-la-Sainte-Baume":"Saint-Maximin"};
+const NOM_LISTE={"Le Puy-Sainte-Réparade":"Le Puy-Ste-Réparade","Saint-Martin-de-Crau":"St-Martin-de-Crau","Saint-Rémy-de-Provence":"Saint-Rémy","Saintes-Maries-de-la-Mer":"Saintes-Maries","Saint-Maximin-la-Sainte-Baume":"Saint-Maximin"};
 const SHORT={"Saint-Rémy-de-Provence":"St\u2011Rémy","Saintes-Maries-de-la-Mer":"Stes\u2011Maries","Salon-de-Provence":"Salon","Aix-en-Provence":"Aix","Saint-Maximin-la-Sainte-Baume":"St\u2011Maximin"};
 let mapJour=0;
 /* Carte « Maintenant » : la température de chaque commune à la dernière mise à jour (toutes les 2 heures) */
