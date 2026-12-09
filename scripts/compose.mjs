@@ -3,6 +3,7 @@
 // Le style suit le temps de l'accroche ; la date rend chaque morceau unique ; l'intensité règle l'énergie.
 // Usage : node scripts/compose.mjs <ambiance> <durée s> <sortie.mid> [date AAAA-MM-JJ] [intensité 0-1]
 import { writeFileSync } from "node:fs";
+import { composerBiblio } from "./bibliotheque.mjs";
 
 let graine = 1, rng = null; const alea = () => rng ? rng() : (graine = (graine * 16807) % 2147483647) / 2147483647;
 // Générateur bien mélangé (mulberry32) pour le lounge varié : deux dates voisines ne se ressemblent pas
@@ -35,7 +36,8 @@ const PALETTES = {
 const COMPING = [[[0, 2.3, 46], [2.5, 1.2, 38]], [[0, 1.4, 44], [1.5, 0.9, 36], [3, 0.9, 38]], [[0.5, 0.9, 42], [2, 0.9, 40], [3.5, 0.45, 34]],
   "arpege", [[0, 1.8, 44], [2, 1.8, 40]], [[0, 0.9, 44], [0.75, 0.6, 34], [2.5, 1.4, 40]]];
 const BASSES = [[[0, 0, 1.8], [2.5, 7, 0.9], [3.5, "s", 0.45]], [[0, 0, 0.9], [1, 7, 0.9], [2, 12, 0.9], [3, "t", 0.9]], [[0, 0, 1.9], [2, 7, 1.9]], [[0, 0, 1.4], [1.5, 7, 0.9], [2.5, 12, 1.4]]];
-export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date = "", intensite = 0.5, sansSax = true, signature = true } = {}) {   // signature validée par Léo le 28/11   // le saxophone est retiré (choix de Léo) : la mélodie est jouée au piano électrique
+export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date = "", intensite = 0.5, sansSax = true, signature = true, numero = null } = {}) {
+  if (genre === "biblio") return composerBiblio({ ambiance, duree, date, intensite, numero, signature });   // signature validée par Léo le 28/11   // le saxophone est retiré (choix de Léo) : la mélodie est jouée au piano électrique
   const nom = STYLES[ambiance] ? ambiance : "soleil", S = STYLES[nom], I = Math.max(0, Math.min(1, intensite));
   if (genre === "lounge2") {   // graine bien mélangée (FNV-1a) : deux dates voisines donnent deux morceaux vraiment différents
     let hsh = 2166136261; for (const ch of nom + "|" + date) { hsh ^= ch.charCodeAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; }
@@ -192,13 +194,8 @@ export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date
   const head = Buffer.from([0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, tr.length, TPQ >> 8, TPQ & 255]);
   return { midi: Buffer.concat([head, ...tr]), resume: `${G} · ${nom}${PLx ? ` [instrument ${PLx.lead}, nappe ${PLx.nappe}, accords ${PLx.comping}, basse ${PLx.basse}, groove ${PLx.groove}]` : ""}, ${bpm} bpm, tonique ${ton}, suite ${suite.join("-")}, variante ${v + 1}` };
 }
-// Le style du jour, choisi par le robot selon les prévisions :
-// Un seul style, le lounge lo-fi (identité sonore de la page) ; la météo change la gamme, les accords et l'ambiance.
-// Pendant une vigilance : lo-fi très sobre, sans batterie.
-export function genreDe(a) {
-  if (a && a.niveau) return "lofi";      // vigilance : lo-fi très sobre, sans batterie
-  return "lounge";                       // choix de Léo (2/12) : lounge lo-fi pour tous les Reels et stories
-}
+// Le style du jour : la bibliothèque de morceaux (choix de Léo le 9/12) ; l'ambiance suit les prévisions (voir ambianceDe)
+export function genreDe(a) { return "biblio"; }
 // Le « studio » : aigus durs coupés, chaleur de cassette, compression douce, un peu d'espace et un souffle de vinyle très discret.
 // Renvoie un graphe pour -filter_complex : entrée [<entree>], sortie [a].
 export function mastering({ entree = "1:a", debut = 0.3, fin = 15, fondu = 1.2, I = -18, TP = -2, souffle = true } = {}) {
@@ -208,23 +205,29 @@ export function mastering({ entree = "1:a", debut = 0.3, fin = 15, fondu = 1.2, 
     ? `${m}[m];anoisesrc=c=pink:r=48000:a=0.0035,highpass=f=500,lowpass=f=4500[n];[m][n]amix=inputs=2:duration=first:normalize=0,${f}[a]`
     : `${m},${f}[a]`;
 }
-// L'ambiance et l'intensité selon l'accroche du Reel
+// L'ambiance musicale selon les prévisions : le sujet du Reel d'abord, puis le ciel du jour et les températures
 export function ambianceDe(a) {
-  const t = a && a.t, n = a && +a.n;
+  const t = a && a.t, n = a && +a.n, d = a && a.dom, ico = a && a.ico, max = a && a.max != null ? +a.max : null;
   if (a && a.niveau) return { ambiance: "alerte", intensite: 0.5 };
-  if (t === "vent") return { ambiance: "vent", intensite: Math.min(1, Math.max(0, (n - 40) / 60)) };
-  if (t === "pluie") return { ambiance: "pluie", intensite: Math.min(1, n / 30) };
-  if (t === "froid") return { ambiance: "froid", intensite: 0.5 };
-  // Accroche « température » : l'ambiance suit le ciel dominant du jour (un jour gris n'a pas la musique du grand soleil)
-  const d = a && a.dom;
+  const hiver = ico === "neige" || ico === "verglas" || d === "neige";
+  if (t === "vent" || t === "mistral") return { ambiance: "vent", intensite: Math.min(1, Math.max(0, (n - 40) / 60)) };
+  if (t === "pluie") return { ambiance: d === "orage" || ico === "orage" ? "orage" : "pluie", intensite: Math.min(1, (n || 0) / 30) };
+  if (t === "froid" || t === "gel" || t === "neige") return { ambiance: hiver || t === "neige" ? "hiver" : "froid", intensite: 0.5 };
+  if (t === "chaud" || t === "chaleur") return { ambiance: "chaleur", intensite: 0.5 };
+  if (hiver) return { ambiance: "hiver", intensite: 0.5 };
+  if (d === "orage") return { ambiance: "orage", intensite: 0.5 };
+  if (d === "pluie" || d === "averses" || ["averses", "bruine", "pluieForte"].includes(ico)) return { ambiance: "pluie", intensite: 0.4 };
   if (d === "mistral" || d === "vent") return { ambiance: "vent", intensite: 0.3 };
-  if (d === "pluie" || d === "orage" || d === "averses") return { ambiance: "pluie", intensite: 0.4 };
-  if (d === "gel" || d === "neige") return { ambiance: "froid", intensite: 0.5 };
-  if (d && d !== "soleil" && d !== "chaleur") return { ambiance: "pluie", intensite: 0.2 };   // nuageux, couvert, brouillard : doux et posé
-  return { ambiance: "soleil", intensite: 0.5 };
+  if (d === "gel") return { ambiance: "froid", intensite: 0.5 };
+  if (d === "brouillard" || ico === "couvert" || d === "couvert") return { ambiance: "gris", intensite: 0.3 };
+  if (d === "nuageux") return { ambiance: "nuageux", intensite: 0.4 };
+  if (d === "chaleur" || (max != null && max >= 28)) return { ambiance: "chaleur", intensite: 0.5 };
+  if (max != null && max <= 8) return { ambiance: "froid", intensite: 0.5 };
+  if (max != null && max >= 16) return { ambiance: "douceur", intensite: 0.5 };
+  return { ambiance: "lumineux", intensite: 0.5 };
 }
 if (process.argv[1] && process.argv[1].endsWith("compose.mjs") && process.argv[2]) {
   const [amb, gen, opt] = process.argv[2].split(":");
-  const r = composer({ ambiance: amb, genre: gen || "lofi", sansSax: opt !== "sax", signature: true, duree: +(process.argv[3] || 16), date: process.argv[5] || "", intensite: process.argv[6] != null ? +process.argv[6] : 0.5 });
+  const r = composer({ ambiance: amb, genre: gen || "lofi", sansSax: opt !== "sax", numero: /^\d+$/.test(opt || "") ? +opt : null, signature: true, duree: +(process.argv[3] || 16), date: process.argv[5] || "", intensite: process.argv[6] != null ? +process.argv[6] : 0.5 });
   writeFileSync(process.argv[4] || "musique.mid", r.midi); console.log(r.resume);
 }
