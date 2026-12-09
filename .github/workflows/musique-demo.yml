@@ -17,12 +17,18 @@ jobs:
         run: |
           mkdir -p demos/musique && rm -f demos/musique/*
           SF=$(find /usr/share -iname "MuseScore_General*.sf[23]" 2>/dev/null | head -1); SF=${SF:-/usr/share/sounds/sf2/FluidR3_GM.sf2}; echo "Banque : $SF"
-          for x in "soleil:lounge 2026-12-10 0.5" "soleil:lounge 2026-12-11 0.5" "soleil:lounge2 2026-12-10 0.5" "soleil:lounge2 2026-12-11 0.5" "soleil:lounge2 2026-12-12 0.5" "froid:lounge2 2026-12-10 0.5" "pluie:lounge2 2026-12-10 0.6" "vent:lounge2 2026-12-10 0.6"; do
-            set -- $x
-            node scripts/compose.mjs $1 16 /tmp/m.mid $2 $3
-            fluidsynth -ni -g 0.7 -r 48000 -F /tmp/m.wav "$SF" /tmp/m.mid >/dev/null
-            FC=$(node -e 'import("./scripts/compose.mjs").then(m=>console.log(m.mastering({entree:"0:a",debut:0.3,fin:14.5,fondu:1.5})))')
-            ffmpeg -loglevel error -y -i /tmp/m.wav -t 16 -filter_complex "$FC" -map "[a]" -ar 48000 -b:a 192k demos/musique/${1//:/-}-$2.mp3
+          FC=$(node -e 'import("./scripts/compose.mjs").then(m=>console.log(m.mastering({entree:"0:a",debut:0.3,fin:14.6,fondu:1.4})))')
+          n=0
+          for amb in lumineux douceur nuageux gris pluie orage vent froid hiver chaleur alerte; do
+            n=$((n+1)); nb=$(node -e "import('./scripts/bibliotheque.mjs').then(m=>console.log(m.MORCEAUX.filter(x=>x.amb==='$amb').length))")
+            rm -f /tmp/liste.txt
+            for i in $(seq 0 $((nb-1))); do
+              node scripts/compose.mjs $amb:biblio:$i 16 /tmp/m.mid 2026-12-10 0.5
+              fluidsynth -ni -g 0.7 -r 48000 -F /tmp/m.wav "$SF" /tmp/m.mid >/dev/null
+              ffmpeg -loglevel error -y -i /tmp/m.wav -t 16 -filter_complex "$FC" -map "[a]" -ar 48000 /tmp/p$i.wav
+              echo "file '/tmp/p$i.wav'" >> /tmp/liste.txt
+            done
+            ffmpeg -loglevel error -y -f concat -safe 0 -i /tmp/liste.txt -b:a 192k demos/musique/$(printf %02d $n)-$amb.mp3
           done
           ls -la demos/musique
       - name: Enregistrer
