@@ -533,7 +533,7 @@ async function urlHoraire(dep) {
 async function verifier(ok, qa) {
   let prec = null;
   try { prec = await lireSite("/data/verif.json", 3); } catch (e) { console.warn("Historique de vérification introuvable (" + e.message + ") : on repart de zéro."); }
-  const V = { prev: (prec && prec.prev) || {}, jours: (prec && prec.jours) || [], prevAir: (prec && prec.prevAir) || {}, coordsAir: (prec && prec.coordsAir) || null };
+  const V = { corrPrev: (prec && prec.corrPrev) || {}, prev: (prec && prec.prev) || {}, jours: (prec && prec.jours) || [], prevAir: (prec && prec.prevAir) || {}, coordsAir: (prec && prec.coordsAir) || null };
   if (process.env.TEST_MESURES) for (const j of V.jours) console.log(`HIST ${j.date} st=${j.stations} tx=${JSON.stringify(j.tx)} tn=${JSON.stringify(j.tn)} pluie=${JSON.stringify(j.pluie)} icone=${JSON.stringify(j.icone)} hIcone=${JSON.stringify(j.hIcone)} cal=${JSON.stringify(j.cal)} pires=${JSON.stringify((j.pires || []).filter(x => x.rrM != null && (x.rrM >= 0.2 || x.rrP >= 0.5)).map(x => [x.n, x.rrP, x.rrM]))}`);
   const auj = dateParis(0);
   // Garde la prévision de demain (écrasée à chaque mise à jour jusqu'à minuit) : le jour et ses heures
@@ -543,7 +543,7 @@ async function verifier(ok, qa) {
     const H = x.h && x.h[1] ? x.h[1].map(e => e && e.length > 1 ? [e[0], e[1], e[2], e[3], e[4], e[5] ?? null] : null) : null;
     dem[x.n] = [J[2], J[3], J[6], J[4], x.lat, x.lon, J[1], J[7], H, x.s, J[9]];
   }
-  if (dDem && dDem > auj) V.prev[dDem] = dem;
+  if (dDem && dDem > auj) { V.prev[dDem] = dem; (V.corrPrev = V.corrPrev || {})[dDem] = REGLAGE; }
   // Et la qualité de l'air prévue pour demain, secteur par secteur : [indice, ozone, particules fines]
   if (dDem && dDem > auj && qa) { const A = {}; for (const [sec, L] of Object.entries(qa)) { const e = L.find(x => x[0] === dDem); if (e) A[sec] = [e[1], e[2], e[3]]; } if (Object.keys(A).length) V.prevAir[dDem] = A; }
   // Juge les jours passés qui ont une prévision et pas encore de score
@@ -586,6 +586,7 @@ async function verifier(ok, qa) {
         if (air) { res.air = air; console.log(`Air du ${d} : niveau juste ${air.niveau[1]}/${air.niveau[0]} secteurs (à un niveau près ${air.niveau[2]}) ; ozone ${air.o3[1]}/${air.o3[0]} (biais ${air.o3[3]}) ; particules ${air.pm[1]}/${air.pm[0]} (biais ${air.pm[3]}) ; ${air.stations} stations`); }
       });
       if (res.stations < 5) { console.log(`Vérification du ${d} : trop peu de stations proches d'une commune (${res.stations}).`); continue; }
+      res.corr = (V.corrPrev && V.corrPrev[d]) || {};   // le réglage appliqué ce jour-là (écart brut = écart mesuré − réglage)
       V.jours.push(res);
       console.log(`Vérification du ${d} : ${res.stations} stations (${res.src.q} quotidiennes, ${res.src.h} horaires) ; max ${res.tx[1]}/${res.tx[0]} (écart ${res.tx[2]}°, biais ${res.tx[3]}°) ; min ${res.tn[1]}/${res.tn[0]} (biais ${res.tn[3]}°) ; ` +
         `heures ${res.hT[1]}/${res.hT[0]} (biais ${res.hT[3]}°) ; icône pluie jour ${res.icone[1]}/${res.icone[0]} heures ${res.hIcone[1]}/${res.hIcone[0]} (fausses alertes ${res.hIcone[2]}, oublis ${res.hIcone[3]}) ; ` +
@@ -594,6 +595,7 @@ async function verifier(ok, qa) {
   }
   // On garde 10 jours de prévisions en attente et 90 jours de scores
   for (const d of Object.keys(V.prev).sort().slice(0, -10)) delete V.prev[d];
+  if (V.corrPrev) for (const d of Object.keys(V.corrPrev)) if (!V.prev[d]) delete V.corrPrev[d];
   for (const d of Object.keys(V.prev)) if (d < dateParis(-9)) delete V.prev[d];
   for (const d of Object.keys(V.prevAir)) if (d < dateParis(-9) || !V.prev[d] && d <= auj) delete V.prevAir[d];
   V.jours = V.jours.sort((a, b) => a.date < b.date ? -1 : 1).slice(-90);
@@ -894,13 +896,45 @@ if (liste.some(x => !x.d)) {
     if (Date.now() - new Date(prec.maj).getTime() < 5 * 3600e3) {
       for (const x of liste) if (!x.d) {
         const a = prec.communes.find(c => c.n === x.n);
-        if (a && a.d) { x.cur = a.cur; x.d = a.d; x.h = a.h; x.n24 = a.n24; x.hier = a.hier; x.mf = 1; reprises++; }
+        if (a && a.d) { x.cur = a.cur; x.d = a.d; x.h = a.h; x.n24 = a.n24; x.hier = a.hier; x.mf = 1; x.dejaRegle = 1; reprises++; }
       }
     }
     console.log(`${reprises} commune(s) reprise(s) de la mise à jour précédente`);
   } catch (e) { console.warn("Reprise de la mise à jour précédente impossible : " + e.message); }
 }
 const recues = liste.filter(x => x.d);
+// 4 ter. Réglage automatique des températures, appris sur les mesures des stations Météo-France.
+// Pour chaque secteur, on mesure l'écart des prévisions brutes (avant réglage) sur les 30 derniers jours vérifiés.
+// On ne corrige que si l'écart est net (au moins 0,5°), assez mesuré (15 mesures, 10 jours) et régulier
+// (dans le même sens au moins 7 jours sur 10) : jamais à cause d'un seul épisode. Correction plafonnée à 2,5°.
+// Le réglage appliqué chaque jour est gardé : la vérification retrouve ainsi l'écart brut, sans s'auto-corriger.
+const REGLAGE = {};
+try {
+  const H = await lireSite("/data/verif.json", 2), JR = ((H && H.jours) || []).slice(-30);
+  const secteurs = [...new Set(recues.map(x => x.s))];
+  for (const sec of secteurs) for (const [k, i] of [["tx", 0], ["tn", 1]]) {
+    const v = JR.map(j => { const a = j.sect && j.sect[sec] && j.sect[sec][k]; if (!a || !a[0]) return null; const c = (j.corr && j.corr[sec] && j.corr[sec][i]) || 0; return [a[0], a[1] - c]; }).filter(Boolean);
+    const n = v.reduce((t, a) => t + a[0], 0); if (n < 15 || v.length < 10) continue;
+    const m = v.reduce((t, a) => t + a[0] * a[1], 0) / n, nz = v.filter(a => Math.abs(a[1]) >= 0.05);
+    if (Math.abs(m) < 0.5 || nz.filter(a => Math.sign(a[1]) === Math.sign(m)).length < 0.7 * nz.length) continue;
+    (REGLAGE[sec] = REGLAGE[sec] || [0, 0])[i] = Math.round(Math.max(-2.5, Math.min(2.5, -m)) * 10) / 10;
+  }
+} catch (e) { console.warn("Réglage automatique : historique illisible (" + e.message + "), prévisions brutes."); }
+try {
+  // Poids de la journée : 0 vers 7 h (moment de la minimale), 1 vers 15 h (moment de la maximale)
+  const poids = hh => { const t = ((hh - 7) % 24 + 24) % 24; return t <= 8 ? (1 - Math.cos(Math.PI * t / 8)) / 2 : (1 + Math.cos(Math.PI * (t - 8) / 16)) / 2; };
+  const dT = (sec, hh) => { const R = REGLAGE[sec]; return R ? R[1] + (R[0] - R[1]) * poids(hh) : 0; };
+  let n = 0;
+  for (const x of recues) {
+    const R = REGLAGE[x.s]; if (!R || x.dejaRegle) continue;
+    x.d.forEach(J => { if (nombre(J[2])) J[2] = r1(J[2] + R[0]); if (nombre(J[3])) J[3] = r1(J[3] + R[1]); });
+    (x.h || []).forEach(H => H && H.forEach((e, i) => { if (e && nombre(e[0])) e[0] = r1(e[0] + dT(x.s, HEURES[i])); }));
+    (x.n24 || []).forEach(e => { if (e && nombre(e[1])) e[1] = r1(e[1] + dT(x.s, +String(e[0]).slice(11, 13))); });
+    if (x.cur && nombre(x.cur[0])) { const hh = +new Date().toLocaleString("sv-SE", { timeZone: "Europe/Paris" }).slice(11, 13); x.cur[0] = r1(x.cur[0] + dT(x.s, hh)); if (nombre(x.cur[1])) x.cur[1] = r1(x.cur[1] + dT(x.s, hh)); }
+    n++;
+  }
+  console.log(`Réglage automatique des températures : ${Object.keys(REGLAGE).length ? Object.entries(REGLAGE).map(([k, [a, b]]) => `${k} max ${a >= 0 ? "+" : ""}${a}° min ${b >= 0 ? "+" : ""}${b}°`).join(" ; ") : "aucun (prévisions dans les clous ou pas assez de recul)"} · ${n} commune(s)`);
+} catch (e) { console.warn("Réglage automatique non appliqué : " + e.message); for (const k of Object.keys(REGLAGE)) delete REGLAGE[k]; }
 // Journal de contrôle : les trois plus fortes rafales d'aujourd'hui et de demain, pour repérer une valeur isolée
 for (const k of [0, 1]) {
   const top = recues.filter(x => x.d[k]).sort((a, b) => b.d[k][4] - a.d[k][4]).slice(0, 3);
@@ -987,6 +1021,7 @@ await writeFile("site/data/meteo.json", JSON.stringify({
   air: qualiteAir,
   mer: laMer,
   fiabilite,
+  reglage: REGLAGE,
   communes: ok.map(({ n, s, dep, cote, lat, lon, cur, d, h, n24, hier }) => ({ n, s, dep, cote, lat: r1x(lat), lon: r1x(lon), cur, d, h, n24, ...(hier ? { hier } : {}) }))
 }));
 function r1x(v) { return Math.round(v * 1000) / 1000; }
