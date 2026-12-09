@@ -4,7 +4,9 @@
 // Usage : node scripts/compose.mjs <ambiance> <durée s> <sortie.mid> [date AAAA-MM-JJ] [intensité 0-1]
 import { writeFileSync } from "node:fs";
 
-let graine = 1; const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+let graine = 1, rng = null; const alea = () => rng ? rng() : (graine = (graine * 16807) % 2147483647) / 2147483647;
+// Générateur bien mélangé (mulberry32) pour le lounge varié : deux dates voisines ne se ressemblent pas
+const mulberry = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const choix = L => L[Math.floor(alea() * L.length) % L.length];
 const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10];
 const accord = (g, deg, n = 4) => Array.from({ length: n }, (_, k) => { const d = deg + 2 * k; return g[d % 7] + 12 * Math.floor(d / 7); });
@@ -12,7 +14,7 @@ const accord = (g, deg, n = 4) => Array.from({ length: n }, (_, k) => { const d 
 // Instruments General MIDI : 0 piano, 4 piano électrique, 24 guitare nylon, 25 guitare folk, 32 basse acoustique, 33 basse au doigt,
 // 48 cordes, 89 nappe chaude, 73 flûte ; batterie sur le canal 10
 // Une seule famille de son, celle que Léo aime : lo-fi au piano électrique feutré. Le temps change la gamme, le tempo et l'énergie.
-const GENRES = { lofi: {}, lounge: { bpm: [78, 84] }, chillhop: { bpm: [86, 94] }, house: { bpm: [102, 108] }, jazzhouse: { bpm: [106, 110] } };
+const GENRES = { lofi: {}, lounge: { bpm: [78, 84] }, lounge2: { bpm: [76, 92] }, chillhop: { bpm: [86, 94] }, house: { bpm: [102, 108] }, jazzhouse: { bpm: [106, 110] } };
 const STYLES = {
   soleil: { g: MAJ, bpm: [88, 95], suites: [[0, 5, 3, 4], [0, 4, 5, 3], [3, 0, 4, 5], [0, 3, 5, 4]], toniques: [53, 55, 50, 52, 57], lead: 4, nappe: 89, basse: 32, batterie: "lofi", melodie: 2 },
   vent:   { g: MIN, bpm: [90, 96], suites: [[0, 5, 6, 4], [0, 3, 6, 5], [0, 6, 5, 6], [5, 6, 0, 0]], toniques: [50, 52, 53, 55, 48], lead: 4, nappe: 89, basse: 33, batterie: "lofiPlus", melodie: 1 },
@@ -21,11 +23,33 @@ const STYLES = {
   alerte: { g: MIN, bpm: [64, 70], suites: [[0, 0, 5, 4], [0, 5, 0, 6]], toniques: [50, 48], lead: 4, nappe: 89, basse: 32, batterie: "rien", melodie: 0 },
 };
 
+// Lounge lo-fi « varié » : même identité (douceur, accords jazz, batterie feutrée), mais chaque jour un autre habillage :
+// instrument principal, nappe, façon de jouer les accords, ligne de basse, groove et mélodie changent selon la date et le temps.
+const PALETTES = {
+  soleil: { lead: [24, 4, 11, 0, 46], nappe: [89, 48, 52], bpm: [84, 92] },
+  froid:  { lead: [11, 0, 4, 46],     nappe: [89, 48, 92], bpm: [76, 84] },
+  pluie:  { lead: [0, 4, 5, 24],      nappe: [89, 92, 48], bpm: [74, 82] },
+  vent:   { lead: [4, 24, 0, 5],      nappe: [48, 89, 52], bpm: [84, 92] },
+  alerte: { lead: [4],                nappe: [89],         bpm: [64, 70] },
+};
+const COMPING = [[[0, 2.3, 46], [2.5, 1.2, 38]], [[0, 1.4, 44], [1.5, 0.9, 36], [3, 0.9, 38]], [[0.5, 0.9, 42], [2, 0.9, 40], [3.5, 0.45, 34]],
+  "arpege", [[0, 1.8, 44], [2, 1.8, 40]], [[0, 0.9, 44], [0.75, 0.6, 34], [2.5, 1.4, 40]]];
+const BASSES = [[[0, 0, 1.8], [2.5, 7, 0.9], [3.5, "s", 0.45]], [[0, 0, 0.9], [1, 7, 0.9], [2, 12, 0.9], [3, "t", 0.9]], [[0, 0, 1.9], [2, 7, 1.9]], [[0, 0, 1.4], [1.5, 7, 0.9], [2.5, 12, 1.4]]];
 export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date = "", intensite = 0.5, sansSax = true, signature = true } = {}) {   // signature validée par Léo le 28/11   // le saxophone est retiré (choix de Léo) : la mélodie est jouée au piano électrique
   const nom = STYLES[ambiance] ? ambiance : "soleil", S = STYLES[nom], I = Math.max(0, Math.min(1, intensite));
-  graine = 7; for (const ch of nom + "|" + date) graine = (graine * 31 + ch.charCodeAt(0)) % 2147483647; if (graine <= 0) graine += 2147483646; for (let i = 0; i < 4; i++) alea();
+  if (genre === "lounge2") {   // graine bien mélangée (FNV-1a) : deux dates voisines donnent deux morceaux vraiment différents
+    let hsh = 2166136261; for (const ch of nom + "|" + date) { hsh ^= ch.charCodeAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; }
+    rng = mulberry(hsh); for (let i = 0; i < 4; i++) alea();
+  } else { rng = null; graine = 7; for (const ch of nom + "|" + date) graine = (graine * 31 + ch.charCodeAt(0)) % 2147483647; if (graine <= 0) graine += 2147483646; for (let i = 0; i < 4; i++) alea(); }
   const ton = choix(S.toniques), suite = choix(S.suites), v = Math.floor(alea() * 3);
-  const G = GENRES[genre] ? genre : "lofi", BP = G === "lofi" ? S.bpm : GENRES[G].bpm;
+  const G = GENRES[genre] ? genre : "lofi", PAL = PALETTES[nom] || PALETTES.soleil, BP = G === "lofi" ? S.bpm : G === "lounge2" ? PAL.bpm : GENRES[G].bpm;
+  if (G === "lounge2") {
+    const rythmes = [[[0.25, 1], [0.75, 0.5], [1.25, 1.2]], [[0, 0.75], [1, 0.75], [1.5, 0.5], [2, 1.4]], [[0.5, 0.5], [1, 0.5], [1.5, 1.5]], [[0, 1.5], [2, 0.5], [2.5, 1.2]]];
+    const deg = () => choix([0, 2, 4, 7, 9]), r1 = choix(rythmes), r2 = choix(rythmes);
+    composer.palette = { lead: choix(PAL.lead), nappe: choix(PAL.nappe), comping: Math.floor(alea() * COMPING.length), basse: Math.floor(alea() * BASSES.length),
+      groove: nom === "alerte" ? 1 : Math.floor(alea() * 4), forme: alea() < 0.6, respire: alea() < 0.5,
+      phrase: [r1.map(([x, du]) => [x, deg(), du]), r2.map(([x, du]) => [x, deg(), du])] };
+  }
   const bpm = Math.round(BP[0] + (BP[1] - BP[0]) * (nom === "vent" ? I : alea()));
   const motif = Array.from({ length: 8 }, () => choix([0, 2, 4, 7, 9, 7, 4, -1, -1]));
   const TPQ = 480, temps = 60 / bpm, mesures = Math.ceil(duree / (temps * 4)) + 1;
@@ -42,7 +66,24 @@ export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date
       const k = m % 4, ac0 = accord(S.g, suite[k], 4).map(n => n + ton), b0 = m * 4, fin = m === mesures - 1;
       const ac = G === "chillhop" ? [...ac0, ac0[0] + 14] : ac0;                       // accords jazz : on ajoute la neuvième
       const bn = ac0[0] - 12 - (ac0[0] - 12 > 45 ? 12 : 0), B = pistes.bat, sw = e => e % 2 ? swing : 0;
-      if (G === "lounge") {
+      if (G === "lounge2") {
+        const PL = composer.palette, acl = [...ac0.map(n => n - 12), ac0[0] + 2], bas = bn - (bn > 40 ? 12 : 0), cadence = PL.forme && m >= mesures / 2;
+        // accords : la façon de jouer du jour (et une variante dans la seconde moitié, pour que le morceau avance)
+        const cp = COMPING[(PL.comping + (cadence ? 1 : 0)) % COMPING.length];
+        if (cp === "arpege") acl.forEach((n, j) => [0, 2].forEach(x => note(pistes.lead, b0 + x + j * 0.5 + hum(), 0.9, n, 40 - j * 2)));
+        else cp.forEach(([x, du, vel]) => acl.forEach((n, j) => note(pistes.lead, b0 + x + j * 0.03 + hum(), du, n, vel)));
+        ac0.slice(0, 3).forEach(n => note(pistes.nappe, b0, 4, n, PL.nappe === 52 ? 26 : 30));
+        BASSES[PL.basse].forEach(([x, d, du]) => note(pistes.basse, b0 + x, du, bas + (d === "s" ? (S.g === MIN ? 10 : 11) : d === "t" ? (S.g === MIN ? 3 : 4) + 12 : d), 70));
+        // mélodie du jour : une phrase de 2 mesures (question), reprise avec une autre fin (réponse) ; jamais trop aiguë
+        if (!(signature && m === 0) && m % 4 >= 2) { const ph = PL.phrase[m % 2], deg = d => Math.min(ton + 19, ton + 12 + (S.g === MIN ? (d === 4 ? 3 : d === 9 ? 8 : d) : d));
+          ph.forEach(([x, d, du], i) => { const fin2 = m % 8 >= 4 && i === ph.length - 1; note(pistes.sax, b0 + x + hum(), du, deg(fin2 ? 0 : d), 44 + (i === 0 ? 6 : 0)); }); }
+        if (!fin && !(signature && m === 0) && !(PL.respire && m % 8 === 7)) { const B = pistes.bat;
+          if (PL.groove === 0) { note(B, b0, 0.2, 36, 54); note(B, b0 + 2.5, 0.2, 36, 44); [1, 3].forEach(x => note(B, b0 + x, 0.2, 37, 34)); for (let e = 0; e < 8; e++) note(B, b0 + e * 0.5 + (e % 2 ? 0.07 : 0), 0.1, 70, e % 2 ? 16 : 22); }
+          else if (PL.groove === 1) { for (let e = 0; e < 8; e++) note(B, b0 + e * 0.5 + (e % 2 ? 0.08 : 0), 0.1, 70, e % 2 ? 18 : 26); [0, 2].forEach(x => note(B, b0 + x, 0.2, 42, 20)); }
+          else if (PL.groove === 2) { note(B, b0, 0.2, 36, 56); note(B, b0 + 2, 0.2, 37, 40); for (let e = 0; e < 4; e++) note(B, b0 + e, 0.3, 51, 20); }
+          else { [0, 1.5, 2, 3.5].forEach(x => note(B, b0 + x, 0.2, 36, 42)); [0, 0.75, 1.5, 2.5, 3].forEach(x => note(B, b0 + x, 0.15, 37, 28)); for (let e = 0; e < 8; e++) note(B, b0 + e * 0.5, 0.1, 70, 16); }
+        }
+      } else if (G === "lounge") {
         // lounge lo-fi : accords jazz riches (septième + neuvième) au piano électrique, posés et tenus, nappe chaude,
         // basse ronde et lente, batterie très feutrée (baguette sur le bord, shaker, ride effleurée), mélodie rare avec écho
         const acl = [...ac0.map(n => n - 12), ac0[0] + 2];
@@ -141,14 +182,15 @@ export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date
     return Buffer.concat([Buffer.from("MTrk"), Buffer.from([o.length >>> 24, (o.length >> 16) & 255, (o.length >> 8) & 255, o.length & 255]), Buffer.from(o)]);
   };
   const us = Math.round(60e6 / bpm), tempo = Buffer.concat([Buffer.from("MTrk"), Buffer.from([0, 0, 0, 11, 0, 0xFF, 0x51, 3, us >> 16, (us >> 8) & 255, us & 255, 0, 0xFF, 0x2F, 0])]);
-  const basseG = G === "chillhop" || G === "jazzhouse" || G === "lounge" ? 32 : G === "house" ? 38 : S.basse;
-  const leadG = G === "house" ? 5 : S.lead, nappeG = G === "house" ? 89 : S.nappe;
+  const basseG = G === "chillhop" || G === "jazzhouse" || G === "lounge" || G === "lounge2" ? 32 : G === "house" ? 38 : S.basse;
+  const PLx = G === "lounge2" ? composer.palette : null;
+  const leadG = PLx ? PLx.lead : G === "house" ? 5 : S.lead, nappeG = PLx ? PLx.nappe : G === "house" ? 89 : S.nappe;
   const tr = [tempo, piste(0, leadG, 100, 54, pistes.lead), piste(1, nappeG, G === "house" ? 80 : 72, 74, pistes.nappe, 90), piste(2, basseG, G === "house" ? 88 : 100, 64, pistes.basse, 30)];
   if (pistes.sig.length) tr.push(piste(4, 0, 96, 60, pistes.sig, 100));
-  if (pistes.sax.length) tr.push(piste(3, 65, 82, 70, pistes.sax, 75, true));
+  if (pistes.sax.length) tr.push(PLx ? piste(3, [11, 46].includes(PLx.lead) ? 4 : PLx.lead === 24 ? 11 : 24, 74, 72, pistes.sax, 80) : piste(3, 65, 82, 70, pistes.sax, 75, true));
   if (pistes.bat.length) tr.push(piste(9, 0, 82, 64, pistes.bat, 40));
   const head = Buffer.from([0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, tr.length, TPQ >> 8, TPQ & 255]);
-  return { midi: Buffer.concat([head, ...tr]), resume: `${G} · ${nom}, ${bpm} bpm, tonique ${ton}, suite ${suite.join("-")}, variante ${v + 1}` };
+  return { midi: Buffer.concat([head, ...tr]), resume: `${G} · ${nom}${PLx ? ` [instrument ${PLx.lead}, nappe ${PLx.nappe}, accords ${PLx.comping}, basse ${PLx.basse}, groove ${PLx.groove}]` : ""}, ${bpm} bpm, tonique ${ton}, suite ${suite.join("-")}, variante ${v + 1}` };
 }
 // Le style du jour, choisi par le robot selon les prévisions :
 // Un seul style, le lounge lo-fi (identité sonore de la page) ; la météo change la gamme, les accords et l'ambiance.

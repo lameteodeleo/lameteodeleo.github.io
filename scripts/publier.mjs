@@ -82,6 +82,20 @@ async function dejaPublie(type, reseau, IG) {
   } catch (e) { log(`  (vérification « déjà publié » impossible sur ${reseau} : ${e.message})`); return null; }
 }
 
+// ---------- Sujet du Reel publié hier soir (pour ne jamais répéter le même) ----------
+// On lit la légende du dernier Reel vraiment publié : c'est la seule source sûre (un recalcul pourrait donner un autre sujet).
+let HIER_PUB = null;
+async function sujetVeille(IG) {
+  try {
+    const r = await api(`/${IG}/media`, { params: { fields: "media_product_type,timestamp,caption", limit: "10" } });
+    const hier = jourParis(Date.now() - 864e5);
+    const m = (r.data || []).find(x => x.media_product_type === "REELS" && jourParis(x.timestamp) === hier);
+    if (!m) return null;
+    const c = (m.caption || "").toLowerCase();
+    return /vigilance/.test(c) ? "alerte" : /podium du froid/.test(c) ? "froid" : /podium du (mistral|vent)/.test(c) ? "vent" : /podium de la pluie/.test(c) ? "pluie" : /podium de la chaleur/.test(c) ? "chaud" : /podium de la douceur/.test(c) ? "temp" : null;
+  } catch (e) { log(`  (sujet du Reel d'hier illisible : ${e.message})`); return null; }
+}
+
 // ---------- Alerte vigilance orange ou rouge ----------
 const ALERTE_H = [7 * 60, 22 * 60];
 // Le bulletin brut de Météo-France, tel que publié sur le site (première vérification, indépendante de l'appli)
@@ -263,7 +277,7 @@ async function fabriquer(type) {
     const erreurs = []; page.on("pageerror", e => erreurs.push(e.message));
     await page.route("**/cloud.umami.is/**", r => r.abort());          // le robot ne compte pas comme un visiteur
     await page.route("**/api-gateway.umami.dev/**", r => r.abort());
-    await page.goto(SITE + "?robot=" + Date.now() + (process.env.REEL_FORMAT === "podium" ? "&podium=1" : ""), { waitUntil: "load", timeout: 60000 });
+    await page.goto(SITE + "?robot=" + Date.now() + (process.env.REEL_FORMAT === "podium" ? "&podium=1" : "") + (type === "reel" && HIER_PUB && process.env.REEL_JOUR !== "aujourdhui" ? "&hier=" + HIER_PUB : ""), { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(() => !document.body.classList.contains("boot"), null, { timeout: 30000 });
     const etat = await page.evaluate(() => ({ reel: enReel(), maj: DATA && DATA.maj ? DATA.maj.toISOString() : null }));
     if (!etat.reel || !etat.maj) throw new Error("Les prévisions réelles ne sont pas chargées : publication annulée (jamais de chiffres de démonstration).");
@@ -474,6 +488,7 @@ async function principal() {
   }
   if (!aFaire.length && MODE !== "test") { log("Rien à publier."); if (erreurAlerte) throw erreurAlerte; return; }
 
+  if (type === "reel") { HIER_PUB = await sujetVeille(IG); log(`Sujet du Reel d'hier soir : ${HIER_PUB || "inconnu"}`); }
   const media = await fabriquer(type);
   const prets = {};
   for (const r of (MODE === "test" ? RESEAUX : aFaire)) {
