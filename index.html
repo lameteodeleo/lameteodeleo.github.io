@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-9fcFjF7L50ADJS+AS+nq1BIxdWd2wKDfhahp/uMaYb4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-Gei2Flu6TbOoslM8WLqDf9UFKduyM/eJUrznaRBd638=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -289,6 +289,17 @@ footer{line-height:1.35;text-wrap:pretty}footer span{text-wrap:pretty}
 /* le 13 */
 .sgrid{display:flex;flex-direction:column;gap:12px}
 .scard{padding:14px 14px 8px}
+.sec13{padding:16px 16px 4px}.sec13 h3{margin-bottom:4px;align-items:baseline}
+.secl{border-top:1px solid var(--line)}
+.sech{display:grid;grid-template-columns:34px 1fr auto auto 14px;align-items:center;gap:10px;width:100%;border:0;background:none;padding:12px 0;cursor:pointer;text-align:left;color:inherit;font:inherit;font-variant-numeric:tabular-nums}
+.sech svg{width:32px;height:32px}
+.sech .sn{min-width:0;display:flex;flex-direction:column;gap:2px}
+.sech .sn b{font-weight:800;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sech .sn small{color:var(--muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sech .lo{color:var(--muted);min-width:2.4em;text-align:right}.sech .hi{font-weight:800;font-size:1.08rem;min-width:34px;text-align:right}
+.sech .chev{color:var(--muted);text-align:center;transition:transform .2s}.secl.ouvert .chev{transform:rotate(90deg)}
+.secdet{padding:0 0 8px 44px}.secdet .crow{grid-template-columns:24px 1fr auto auto}.secdet .crow svg{width:24px;height:24px}.secdet .crow:first-child{border-top:1px solid var(--line)}
+.sectout{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;text-align:left;color:var(--brand);font:inherit;font-weight:700;cursor:pointer}
 .scard h3{margin:0 0 6px;font-family:var(--f-display);font-size:1.05rem;font-weight:700;display:flex;justify-content:space-between;gap:10px}
 .scard h3 small{font-family:var(--f-body);font-weight:700;color:var(--muted);font-size:.8rem}
 .crow{display:grid;grid-template-columns:28px 1fr auto auto;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 0;cursor:pointer;text-align:left;font-variant-numeric:tabular-nums}
@@ -2525,11 +2536,44 @@ function render(){
 function renderSecteurs(){
   $("secDate").textContent=fmt(today)+" · touchez une commune pour le détail";
   renderCarte();
-  $("sgrid").innerHTML=ORDRE.map(k=>{
-    const s=SECTEURS[k];
-    const rows=s.v.map(n=>{const c=COMMUNES[idx(n)],m=meteo(c,st.scen,0);return '<button type="button" class="crow" data-n="'+n+'">'+ICONS[m.ico||m.type]+'<span class="n">'+(NOM_LISTE[n]||n)+'</span><span class="lo">'+m.min+'°</span><span class="hi">'+m.max+'°</span></button>'}).join("");
-    return '<div class="card scard"><h3>'+s.n+'<small>'+s.c.length+' communes</small></h3><div class="mm-tete" aria-hidden="true"><span>min</span><span>max</span></div>'+rows+'</div>';
-  }).join("");
+  renderSecListe();
+}
+/* « Le 13 secteur par secteur » (validé par Léo le 10/12) : une ligne par secteur, calculée sur toutes ses communes,
+   qui suit le bouton Aujourd'hui / Demain de la carte. On touche un secteur pour voir ses communes.
+   En 2027, chaque ligne affichera aussi les signalements en cours du secteur. */
+let SEC_OUVERT=null, SEC_TOUT=false;
+const SEC_MOT={soleil:"Soleil",nuageux:"Éclaircies",couvert:"Ciel couvert",pluie:"Pluie",averses:"Averses",orage:"Orage",mistral:"Mistral",vent:"Vent",brouillard:"Brouillard",neige:"Neige",chaleur:"Grand soleil",gel:"Soleil"};
+function resumeSecteur(k,j){
+  const s=SECTEURS[k], L=s.c.map(n=>{const i=idx(n);return i<0?null:meteo(COMMUNES[i],st.scen,j)}).filter(Boolean);
+  if(!L.length) return null;
+  const compte=(f)=>{const o={};for(const m of L){const v=f(m);o[v]=(o[v]||0)+1}return Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0]};
+  const type=compte(m=>m.type), ico=compte(m=>m.ico||m.type);
+  const mn=Math.min(...L.map(m=>m.min)), mx=Math.max(...L.map(m=>m.max));
+  const raf=L.map(m=>m.raf||0).sort((a,b)=>a-b)[Math.floor(L.length*.9)]||0;   // 9 communes sur 10 sont sous cette rafale : pas un seul point isolé
+  const pl=Math.max(...L.map(m=>m.pl||0)), venteux=type==="mistral"||type==="vent";
+  let mot=SEC_MOT[type]||LIB[ico]||"";
+  if(venteux&&raf>=70) mot+=" fort";
+  let suite="";
+  if(raf>=50) suite=raf+"\u00a0km/h";
+  else if((type==="pluie"||type==="averses"||type==="orage")&&pl>=1) suite="jusqu'à "+Math.round(pl)+"\u00a0mm";
+  else if(mn<=0) suite="gelée le matin";
+  else if(raf<30) suite="vent faible";
+  return {ico,mot,suite,mn,mx,n:L.length};
+}
+function renderSecListe(){
+  const j=mapJour||0;
+  $("sgrid").innerHTML='<div class="card scard sec13"><h3>Le 13 secteur par secteur<small>min · max</small></h3>'+ORDRE.map(k=>{
+    const s=SECTEURS[k], r=resumeSecteur(k,j); if(!r) return "";
+    const ouvert=SEC_OUVERT===k;
+    let det="";
+    if(ouvert){
+      const noms=SEC_TOUT?s.c:s.v;
+      det='<div class="secdet">'+noms.map(n=>{const i=idx(n);if(i<0)return "";const m=meteo(COMMUNES[i],st.scen,j);return '<button type="button" class="crow" data-n="'+n+'">'+ICONS[m.ico||m.type]+'<span class="n">'+(NOM_LISTE[n]||n)+'</span><span class="lo">'+m.min+'°</span><span class="hi">'+m.max+'°</span></button>'}).join("")+
+        (SEC_TOUT||s.c.length<=s.v.length?'':'<button type="button" class="sectout" data-k="'+k+'">Voir les '+s.c.length+'&nbsp;communes ›</button>')+'</div>';
+    }
+    return '<div class="secl'+(ouvert?' ouvert':'')+'"><button type="button" class="sech" data-k="'+k+'" aria-expanded="'+ouvert+'">'+ICONS[r.ico]+
+      '<span class="sn"><b>'+s.n+'</b><small>'+r.mot+(r.suite?' · '+r.suite:'')+'</small></span><span class="lo">'+r.mn+'°</span><span class="hi">'+r.mx+'°</span><span class="chev" aria-hidden="true">›</span></button>'+det+'</div>';
+  }).join("")+'</div>';
 }
 /* Carte simplifiée : projection simple, longitude corrigée par le cosinus de la latitude */
 const CARTE={lon0:4.2,lat0:44.0,k:283.5};
@@ -2683,6 +2727,7 @@ function majCarte(){
   $("mapJ0").setAttribute("aria-pressed",mapJour===0);$("mapJ1").setAttribute("aria-pressed",mapJour===1);
   for(const b of document.querySelectorAll("#mapMode button")) b.setAttribute("aria-pressed",b.dataset.m===mapMode);
   if(LMAP){dessinerZones();dessinerMarqueurs()}else renderMap();
+  try{renderSecListe()}catch(e){}
 }
 // Position des étiquettes : les coordonnées connues, sinon le centre du contour de la commune
 let _POS=null;
@@ -2819,7 +2864,10 @@ $("shareApp").addEventListener("click",async e=>{
 });
 $("staleToggle").addEventListener("click",e=>{st.stale=!st.stale;e.currentTarget.setAttribute("aria-pressed",st.stale);flash(e.currentTarget,st.stale?"Activé : regarde l'onglet Ma météo":"Désactivé")});
 
-$("sgrid").addEventListener("click",e=>{const b=e.target.closest(".crow");if(!b)return;st.c=idx(b.dataset.n);st.jour=0;location.hash="#meteo"});
+$("sgrid").addEventListener("click",e=>{
+  const h=e.target.closest(".sech");if(h){const k=h.dataset.k;SEC_TOUT=false;SEC_OUVERT=SEC_OUVERT===k?null:k;renderSecListe();return}
+  const t=e.target.closest(".sectout");if(t){SEC_TOUT=true;renderSecListe();return}
+  const b=e.target.closest(".crow");if(!b)return;st.c=idx(b.dataset.n);st.jour=0;location.hash="#meteo"});
 
 /* ---------- Recherche ---------- */
 const sheet=$("sheet"), q=$("q"), slist=$("slist");let opts=[],hi=-1,lastFocus=null;
