@@ -195,7 +195,7 @@ export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date
   return { midi: Buffer.concat([head, ...tr]), resume: `${G} · ${nom}${PLx ? ` [instrument ${PLx.lead}, nappe ${PLx.nappe}, accords ${PLx.comping}, basse ${PLx.basse}, groove ${PLx.groove}]` : ""}, ${bpm} bpm, tonique ${ton}, suite ${suite.join("-")}, variante ${v + 1}` };
 }
 // Le style du jour : la bibliothèque de morceaux (choix de Léo le 9/12) ; l'ambiance suit les prévisions (voir ambianceDe)
-export const BIBLIO_ACTIVE = false;   // passe à true quand Léo valide la bibliothèque
+export const BIBLIO_ACTIVE = true;    // validée par Léo le 9/12
 export function genreDe(a) { if (BIBLIO_ACTIVE) return "biblio"; return a && a.niveau ? "lofi" : "lounge"; }
 // Correspondance avec les anciennes ambiances, pour l'ancienne musique
 const ANCIENNE = { lumineux: "soleil", douceur: "soleil", chaleur: "soleil", nuageux: "pluie", gris: "pluie", pluie: "pluie", orage: "pluie", vent: "vent", froid: "froid", hiver: "froid", alerte: "alerte" };
