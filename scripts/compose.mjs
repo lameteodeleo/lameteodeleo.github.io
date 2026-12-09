@@ -38,7 +38,7 @@ const COMPING = [[[0, 2.3, 46], [2.5, 1.2, 38]], [[0, 1.4, 44], [1.5, 0.9, 36], 
 const BASSES = [[[0, 0, 1.8], [2.5, 7, 0.9], [3.5, "s", 0.45]], [[0, 0, 0.9], [1, 7, 0.9], [2, 12, 0.9], [3, "t", 0.9]], [[0, 0, 1.9], [2, 7, 1.9]], [[0, 0, 1.4], [1.5, 7, 0.9], [2.5, 12, 1.4]]];
 export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date = "", intensite = 0.5, sansSax = true, signature = true, numero = null } = {}) {
   if (genre === "biblio") return composerBiblio({ ambiance, duree, date, intensite, numero, signature });   // signature validée par Léo le 28/11   // le saxophone est retiré (choix de Léo) : la mélodie est jouée au piano électrique
-  const nom = STYLES[ambiance] ? ambiance : "soleil", S = STYLES[nom], I = Math.max(0, Math.min(1, intensite));
+  const amb0 = ANCIENNE[ambiance] || ambiance, nom = STYLES[amb0] ? amb0 : "soleil", S = STYLES[nom], I = Math.max(0, Math.min(1, intensite));
   if (genre === "lounge2") {   // graine bien mélangée (FNV-1a) : deux dates voisines donnent deux morceaux vraiment différents
     let hsh = 2166136261; for (const ch of nom + "|" + date) { hsh ^= ch.charCodeAt(0); hsh = Math.imul(hsh, 16777619) >>> 0; }
     rng = mulberry(hsh); for (let i = 0; i < 4; i++) alea();
@@ -195,7 +195,10 @@ export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date
   return { midi: Buffer.concat([head, ...tr]), resume: `${G} · ${nom}${PLx ? ` [instrument ${PLx.lead}, nappe ${PLx.nappe}, accords ${PLx.comping}, basse ${PLx.basse}, groove ${PLx.groove}]` : ""}, ${bpm} bpm, tonique ${ton}, suite ${suite.join("-")}, variante ${v + 1}` };
 }
 // Le style du jour : la bibliothèque de morceaux (choix de Léo le 9/12) ; l'ambiance suit les prévisions (voir ambianceDe)
-export function genreDe(a) { return "biblio"; }
+export const BIBLIO_ACTIVE = false;   // passe à true quand Léo valide la bibliothèque
+export function genreDe(a) { if (BIBLIO_ACTIVE) return "biblio"; return a && a.niveau ? "lofi" : "lounge"; }
+// Correspondance avec les anciennes ambiances, pour l'ancienne musique
+const ANCIENNE = { lumineux: "soleil", douceur: "soleil", chaleur: "soleil", nuageux: "pluie", gris: "pluie", pluie: "pluie", orage: "pluie", vent: "vent", froid: "froid", hiver: "froid", alerte: "alerte" };
 // Le « studio » : aigus durs coupés, chaleur de cassette, compression douce, un peu d'espace et un souffle de vinyle très discret.
 // Renvoie un graphe pour -filter_complex : entrée [<entree>], sortie [a].
 export function mastering({ entree = "1:a", debut = 0.3, fin = 15, fondu = 1.2, I = -18, TP = -2, souffle = true } = {}) {
