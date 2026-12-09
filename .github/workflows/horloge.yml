@@ -1,0 +1,62 @@
+# La météo de Léo : l'horloge du robot.
+# Les déclenchements programmés de GitHub (« schedule ») sont parfois retardés de plusieurs heures, voire sautés.
+# Cette horloge tourne en continu (environ 5 h 50 par passage, puis elle se relance toute seule) et :
+#  - lance une mise à jour météo dès que la dernière date de plus de 1 h 55 ;
+#  - s'assure que les prévisions sont fraîches juste avant la story (vers 6 h 50) et le Reel (vers 17 h) ;
+#  - filet de sécurité : demande la story vers 7 h 15 et le Reel vers 18 h 35 (heure de Paris).
+#    Rien n'est jamais publié deux fois : le robot vérifie d'abord ce qui est déjà paru.
+# Les déclenchements programmés de GitHub restent en place, en plus, comme roue de secours.
+name: Horloge du robot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 * * * *" # relance de secours si l'horloge s'était arrêtée (une seule tourne à la fois)
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: horloge
+  cancel-in-progress: false
+
+jobs:
+  horloge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Tic-tac
+        run: |
+          debut=$(date +%s)
+          story_fait=""; reel_fait=""
+          age_meteo() {   # minutes depuis le dernier lancement de la mise à jour météo (quelle qu'en soit l'origine)
+            t=$(gh run list -R "$REPO" -w meteo.yml -L 1 --json createdAt --jq '.[0].createdAt' 2>/dev/null || true)
+            [ -z "$t" ] && { echo 9999; return; }
+            echo $(( ( $(date +%s) - $(date -d "$t" +%s) ) / 60 ))
+          }
+          lancer_meteo() { echo "$(TZ=Europe/Paris date '+%d/%m %H h %M') : mise à jour météo lancée ($1)"; gh workflow run meteo.yml -R "$REPO" --ref main || echo "  (lancement refusé, nouvel essai au prochain tour)"; }
+          while [ $(( $(date +%s) - debut )) -lt $(( 350 * 60 )) ]; do
+            hm=$((10#$(TZ=Europe/Paris date +%H%M))); jour=$(TZ=Europe/Paris date +%F)
+            a=$(age_meteo)
+            if [ "$a" -ge 115 ]; then lancer_meteo "dernière il y a $a min"
+            elif { [ $hm -ge 650 ] && [ $hm -lt 705 ]; } || { [ $hm -ge 1700 ] && [ $hm -lt 1715 ]; }; then
+              [ "$a" -ge 50 ] && lancer_meteo "prévisions fraîches avant la publication"
+            fi
+            if [ $hm -ge 715 ] && [ $hm -lt 1000 ] && [ "$story_fait" != "$jour" ]; then
+              echo "$(TZ=Europe/Paris date '+%H h %M') : filet de sécurité, story demandée (rien ne part si elle est déjà publiée)"
+              gh workflow run publier.yml -R "$REPO" --ref main -f mode=story && story_fait=$jour
+            fi
+            if [ $hm -ge 1835 ] && [ $hm -lt 2045 ] && [ "$reel_fait" != "$jour" ]; then
+              echo "$(TZ=Europe/Paris date '+%H h %M') : filet de sécurité, Reel demandé (rien ne part s'il est déjà publié)"
+              gh workflow run publier.yml -R "$REPO" --ref main -f mode=reel && reel_fait=$jour
+            fi
+            sleep 300
+          done
+      - name: Relance de l'horloge
+        if: always()
+        run: |
+          gh workflow run horloge.yml -R "$REPO" --ref main || echo "Relance impossible : le déclenchement de secours prendra le relais."
