@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-7BGxbaIS3f8nJfgMxLkrMR/2v3hWllK1z+VQfgrKvxY=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-MdYU+4dNuSiRHIDuIae+RPO4U13saDQrGjhCsc3p15w=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4031,7 +4031,7 @@ function renderFiab(){
     h+='</tbody></table></div><span class="sub">+ = prévu trop chaud, − = prévu trop froid.</span>'}
   // Réglage automatique en cours (appris sur les mesures, voir le robot de mise à jour)
   const RG=DATA&&DATA.reglage||{}, rgK=Object.keys(RG).filter(k=>NS[k]&&(RG[k][0]||RG[k][1]));
-  h+='<h4 class="fiab-h">Réglage automatique en cours</h4><span class="sub">'+(rgK.length?rgK.map(k=>NS[k]+'&nbsp;: '+[RG[k][0]?'max '+sg(RG[k][0])+'°':'',RG[k][1]?'min '+sg(RG[k][1])+'°':''].filter(Boolean).join(', ')).join(' · ')+'. Le robot corrige ces écarts réguliers à chaque mise à jour ; les chiffres ci-dessus mesurent déjà l\'appli corrigée.':'Aucun pour l\'instant : les températures sont dans les clous, ou les écarts ne sont pas assez réguliers.')+'</span>';
+  h+='<h4 class="fiab-h">Réglage automatique en cours</h4><span class="sub">'+(rgK.length?rgK.map(k=>NS[k]+'&nbsp;: '+[RG[k][0]?'max '+sg(RG[k][0])+'°':'',RG[k][1]?'min '+sg(RG[k][1])+'°':''].filter(Boolean).join(', ')).join(' · ')+'. Le robot recalcule ce réglage à chaque mise à jour, sur les 30 derniers jours de mesures : il s\'ajuste tout seul si le temps change. Les chiffres de fiabilité ci-dessus intègrent la correction au fil des jours.':'Aucun pour l\'instant : les températures sont dans les clous, ou les écarts ne sont pas assez réguliers.')+'</span>';
   // Pistes de réglage : seulement avec assez de recul (3 semaines) et un écart qui se répète sur plusieurs jours,
   // pour ne jamais corriger à cause d'un seul épisode (une journée d'averses, un coup de mistral…)
   const P=[], jours=F.length, MIN=21, D=F.slice(-30);
@@ -4042,12 +4042,13 @@ function renderFiab(){
   if(jours<MIN)P.push("Les pistes de réglage apparaissent après "+MIN+" jours de mesures (encore "+(MIN-jours)+" jour"+(MIN-jours>1?"s":"")+"), pour ne pas corriger à cause d'un seul épisode.");
   else{
     const tx=cumul("tx",30),tn=cumul("tn",30),hT=cumul("hT",30),rs=cumul("ress",30),rv=cumul("vent",30),hi=cumul("hIcone",30);
-    [[tx,"tx","Les max"],[tn,"tn","Les min"],[hT,"hT","Les températures heure par heure"],[rs,"ress","Les ressentis max"]].forEach(([a,k,l])=>{if(a&&a[0]>=50&&Math.abs(a[3])>=1&&regulier(x=>x[k]&&x[k][0]?x[k][3]:null,Math.sign(a[3])))P.push(l+" sont prévues "+f1(Math.abs(a[3]))+"° trop "+(a[3]>0?"chaudes":"froides")+" en moyenne, de façon régulière : une correction est possible.")});
+    // Les températures (max, min, heure par heure, ressenti, par secteur) sont corrigées automatiquement par le robot : pas de piste à afficher
+    [].forEach(([a,k,l])=>{if(a&&a[0]>=50&&Math.abs(a[3])>=1&&regulier(x=>x[k]&&x[k][0]?x[k][3]:null,Math.sign(a[3])))P.push(l+" sont prévues "+f1(Math.abs(a[3]))+"° trop "+(a[3]>0?"chaudes":"froides")+" en moyenne, de façon régulière : une correction est possible.")});
     if(rv&&rv[0]>=50&&Math.abs(rv[3])>=8&&regulier(x=>x.vent&&x.vent[0]?x.vent[3]:null,Math.sign(rv[3])))P.push("Les rafales sont prévues "+Math.round(Math.abs(rv[3]))+" km/h trop "+(rv[3]>0?"fortes":"faibles")+" en moyenne, de façon régulière : une correction est possible.");
     if(hi&&hi[0]>=100){if(hi[2]>=10&&hi[2]>2*hi[3]&&reparti(x=>x.hIcone&&x.hIcone[2]))P.push("Trop d'icônes de pluie pour rien ("+hi[2]+" fausses alertes contre "+hi[3]+" oublis, sur plusieurs jours) : on peut relever les seuils de pluie.");
       else if(hi[3]>=10&&hi[3]>2*hi[2]&&reparti(x=>x.hIcone&&x.hIcone[3]))P.push("Des pluies ratées ("+hi[3]+" oublis contre "+hi[2]+" fausses alertes, sur plusieurs jours) : on peut baisser les seuils de pluie.")}
     C.forEach((c,i)=>{if(c[0]<60||!reparti(x=>x.cal&&x.cal[i]&&x.cal[i][0]))return;const v=Math.round(c[1]/c[0]*100);if(v<T[i]-15||v>T[i+1]+15)P.push("Quand l'app annonce "+T[i]+" à "+T[i+1]+" %, il a plu "+v+" % du temps : les pourcentages de cette tranche sont à revoir.")});
-    Sk.forEach(s=>{const o=S[s];for(const k of ["tx","tn"]){if(o[k][0]<15)continue;const b=o[k][1]/o[k][0];if(Math.abs(b)>=1.5&&regulier(x=>x.sect&&x.sect[s]&&x.sect[s][k][0]?x.sect[s][k][1]:null,Math.sign(b)))P.push(NS[s]+" : les "+(k==="tx"?"max":"min")+" sont prévues "+f1(Math.round(Math.abs(b)*10)/10)+"° trop "+(b>0?"chaudes":"froides")+", de façon régulière : une correction locale est possible.")}});
+    [].forEach(s=>{const o=S[s];for(const k of ["tx","tn"]){if(o[k][0]<15)continue;const b=o[k][1]/o[k][0];if(Math.abs(b)>=1.5&&regulier(x=>x.sect&&x.sect[s]&&x.sect[s][k][0]?x.sect[s][k][1]:null,Math.sign(b)))P.push(NS[s]+" : les "+(k==="tx"?"max":"min")+" sont prévues "+f1(Math.round(Math.abs(b)*10)/10)+"° trop "+(b>0?"chaudes":"froides")+", de façon régulière : une correction locale est possible.")}});
     if(!P.length)P.push("Rien à régler pour l'instant : les prévisions sont dans les clous, ou les écarts ne se répètent pas assez pour justifier une correction.");
   }
   h+='<h4 class="fiab-h">Pistes de réglage</h4><ul class="fiab-p">'+P.map(t=>"<li>"+t+"</li>").join("")+'</ul>'+
