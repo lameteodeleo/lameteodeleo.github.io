@@ -21,3 +21,16 @@ for (const [nom, d, ouvrir] of etats) {
   await p.close();
 }
 await b.close();
+
+// Aperçu de « Le 13 secteur par secteur » avec les vraies prévisions (aujourd'hui, puis demain avec un secteur ouvert)
+{
+  const b2 = await chromium.launch();
+  const p = await b2.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
+  await p.goto(SITE + "/?robot=apercu#secteurs", { waitUntil: "networkidle" }); await p.waitForTimeout(2500);
+  let s = await p.$("#sgrid"); if (s) { await s.scrollIntoViewIfNeeded(); await s.screenshot({ path: `${OUT}/4-secteurs-aujourdhui.png` }); }
+  await p.click("#mapJ1").catch(() => {}); await p.waitForTimeout(600);
+  await p.click('.sech[data-k="salon"]').catch(() => {}); await p.waitForTimeout(400);
+  s = await p.$("#sgrid"); if (s) await s.screenshot({ path: `${OUT}/5-secteurs-demain.png` });
+  console.log("secteurs :", await p.evaluate(() => [...document.querySelectorAll(".sech")].map(x => x.innerText.replace(/\s+/g, " ")).join(" | ")));
+  await b2.close();
+}
