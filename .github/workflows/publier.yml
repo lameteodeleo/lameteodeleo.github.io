@@ -101,6 +101,12 @@ jobs:
             echo "Vigilance du 13 (orange = 3, rouge = 4) : $niv"
             if [ "${niv:-0}" -ge 3 ]; then go=true; fi
           fi
+          # Un contrôle très en retard (GitHub retarde parfois les déclenchements de plusieurs heures) ne veut plus rien dire :
+          # il vérifierait le mauvais jour et enverrait une fausse alerte. On l'ignore.
+          if [ "${{ github.event.schedule }}" = "10 20 * * *" ] && ! { [ $hm -ge 2000 ] && [ $hm -le 2359 ]; }; then go=false; echo "::notice::Contrôle du Reel arrivé trop tard ($(TZ=Europe/Paris date '+%H h %M')) : ignoré."; fi
+          if [ "${{ github.event.schedule }}" = "40 9 * * *" ] && ! { [ $hm -ge 900 ] && [ $hm -lt 1300 ]; }; then go=false; echo "::notice::Contrôle de la story arrivé trop tard ($(TZ=Europe/Paris date '+%H h %M')) : ignoré."; fi
+          # Relancer un ancien passage (« Re-run ») hors des créneaux ne publie rien : on le dit clairement
+          if [ "$go" = false ] && [ "${{ github.run_attempt }}" != "1" ]; then echo "::warning::Relance d'un ancien passage hors des créneaux : RIEN n'a été publié. Pour publier maintenant : Actions > Publication Instagram et Facebook > Run workflow > mode story ou reel."; fi
           echo "Heure de Paris : $(TZ=Europe/Paris date '+%H h %M') ; publier : $go"
           echo "go=$go" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
