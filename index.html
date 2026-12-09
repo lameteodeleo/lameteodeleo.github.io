@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-MdYU+4dNuSiRHIDuIae+RPO4U13saDQrGjhCsc3p15w=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-9fcFjF7L50ADJS+AS+nq1BIxdWd2wKDfhahp/uMaYb4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -873,6 +873,9 @@ function iconParts(t){
     case "vent": return [["M7 20h26a5 5 0 1 0-5-5M7 29h20a5 5 0 1 1-5 5M7 38h12","cloud"]];
     case "nuageux": return [...sunParts(14,14,5,3,"sun",1),[cloudD(3),"cloud"]];
     case "mistral": return [["M7 18h22a5 5 0 1 0-5-5M7 26h29a5 5 0 1 1-5 5M7 34h14","wind"]];
+    // Mistral (ou vent) sous un ciel dégagé : petit soleil en haut à gauche, comme l'icône « éclaircies » (choix de Léo, 9/12)
+    case "mistralSoleil": return [...sunParts(14,13,5,3,"sun",1),["M21 25h15a5 5 0 1 0-5-5M8 33h27a5 5 0 1 1-5 5M8 41h13","wind"]];
+    case "ventSoleil": return [...sunParts(14,13,5,3,"sun",1),["M21 25h15a5 5 0 1 0-5-5M8 33h27a5 5 0 1 1-5 5M8 41h13","cloud"]];
     case "pluie": return [[cloudD(-6),"cloud"],["M17 37l-2 5M25 37l-2 5M33 37l-2 5","rain"]];
     case "couvert": return [["M21 15a9 9 0 0 1 16.5 3a6.5 6.5 0 0 1 4 11","cloud"],[cloudD(5),"cloud"]];
     case "averses": return [...sunParts(12,12,4,2.5,"sun",1),[cloudD(-3),"cloud"],["M20 39l-2 4.5M28 39l-2 4.5","rain"]];
@@ -885,13 +888,14 @@ function iconParts(t){
     default: return [["M9 16h30M7 24h34M10 32h28M14 40h20","cloud"]];
   }
 }
-const TYPES=["lune","nuitNuageux","soleil","nuageux","mistral","vent","pluie","gel","brouillard","neige","chaleur","orage","couvert","averses","pluieForte","bruine","verglas","flocon"];
+const TYPES=["lune","nuitNuageux","soleil","nuageux","mistral","vent","pluie","gel","brouillard","neige","chaleur","orage","couvert","averses","pluieForte","bruine","verglas","flocon","mistralSoleil","ventSoleil"];
 const ICONS={};TYPES.forEach(t=>ICONS[t]='<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'+iconParts(t).map(([d,k])=>'<path d="'+d+'" stroke="'+PAL[k]+'"'+(/z$/.test(d)?' fill="'+PAL[k]+'" fill-opacity=".22"':'')+'/>').join("")+'</g></svg>');
-const LIB={lune:"Nuit claire",nuitNuageux:"Nuit nuageuse",soleil:"Ensoleillé",nuageux:"Éclaircies",mistral:"Mistral",vent:"Vent fort",pluie:"Pluie",gel:"Gelée matinale",flocon:"Froid",brouillard:"Brouillard",neige:"Neige",chaleur:"Très chaud",orage:"Orages",couvert:"Couvert",averses:"Averses",pluieForte:"Forte pluie",bruine:"Pluie faible",verglas:"Pluie verglaçante"};
+const LIB={mistralSoleil:"Mistral et soleil",ventSoleil:"Vent et soleil",lune:"Nuit claire",nuitNuageux:"Nuit nuageuse",soleil:"Ensoleillé",nuageux:"Éclaircies",mistral:"Mistral",vent:"Vent fort",pluie:"Pluie",gel:"Gelée matinale",flocon:"Froid",brouillard:"Brouillard",neige:"Neige",chaleur:"Très chaud",orage:"Orages",couvert:"Couvert",averses:"Averses",pluieForte:"Forte pluie",bruine:"Pluie faible",verglas:"Pluie verglaçante"};
 /* Icône plus précise, comme une météo pro (le type général reste utilisé pour les conseils et les textes).
    Couvert = ciel entièrement nuageux ; averses = pluie passagère avec éclaircies ; bruine = pluie faible ; forte pluie ; pluie verglaçante. */
 function variante(code,type,nuit){
   if((type==="nuageux"||type==="nuitNuageux")&&code===3) return "couvert";
+  if((type==="mistral"||type==="vent")&&code!=null&&code<=1&&!nuit) return type+"Soleil";
   if(type!=="pluie") return type;
   if([56,57,66,67].includes(code)) return "verglas";
   if([63,65,82].includes(code)) return "pluieForte";
@@ -1541,6 +1545,7 @@ function reel(c,jour){
   if(ico==="nuageux"){const jj=hj?hj.slice(0,7).filter(e=>e&&e[1]!=null):[];
     // Journée « couverte » seulement si le ciel est couvert la plupart du temps entre 7 h et 19 h
     if(jj.length>=5&&jj.filter(e=>e[1]===3).length>=Math.ceil(jj.length*.7)) ico="couvert"}
+  else if((type==="mistral"||type==="vent")&&codeOK<=1) ico=type+"Soleil";   // ciel dégagé ce jour-là : le soleil s'ajoute au vent
   else if(type==="pluie") ico=pl>=15?"pluieForte":variante(codeOK===63||codeOK===65?61:codeOK,type,false);
   return {date,uvDe,uvA,plNuit,type,ico,min:Math.round(min),max:Math.round(max),raf:Math.round(raf),pl:Math.round(pl*10)/10,prob:prob==null?0:Math.round(prob),uv:Math.round(uv||0),feel:Math.round(feel==null?max:feel),dir:dirTxt(dir),deg:dir,alert:alerteVig(c,jour)};
 }
@@ -2178,7 +2183,7 @@ function feteDuJour(d){const e=(FETES[d.getMonth()]||[])[d.getDate()-1];if(!e)re
   if(/^(Présentation|Notre-Dame|Nativité|Conversion|Annonciation|Assomption|Toussaint|Jour)/.test(a))return a;
   return "Bonne fête "+a.replace(/\s+(de|d'|du|des)\s*.*$/i,"").replace(/\s+d'.*$/,"")}
 /* Centrage optique des icônes : chaque dessin est recentré dans son cadre (mesuré le 5/12), pour qu'il tombe pile au milieu des pastilles et des ronds */
-const CENTRAGE={"ICONS":{"lune":[-1.5,0.1],"nuitNuageux":[-1.8,1],"nuageux":[2.3,3],"mistral":[0,2],"vent":[1.5,-0.5],"pluie":[-1.9,-2.4],"brouillard":[0,-4],"neige":[-1.9,-3.4],"orage":[-1.9,-3.9],"couvert":[-2.9,-2.4],"averses":[2.6,1.5],"pluieForte":[-1.9,-2.4],"bruine":[-1.9,-3.3],"verglas":[-1.9,-3.4],"flocon":[-1.8,-1.4]},"CICO":{"pluie":[0,0.5],"soir":[-0.3,0.3],"feu":[0,1.5],"change":[1,0],"nuit":[-0.3,0.3],"linge":[0,2.5],"route":[0,-2.2],"sante":[0,-1.1],"alerte":[0,0.5],"air":[0.5,0],"mer":[0,-1]},"SMALL":{"drop":[0,0.5],"rise":[0,1]}};
+const CENTRAGE={"ICONS":{"lune":[-1.5,0.1],"nuitNuageux":[-1.8,1],"nuageux":[2.3,3],"mistral":[0,2],"vent":[1.5,-0.5],"pluie":[-1.9,-2.4],"brouillard":[0,-4],"neige":[-1.9,-3.4],"orage":[-1.9,-3.9],"couvert":[-2.9,-2.4],"averses":[2.6,1.5],"pluieForte":[-1.9,-2.4],"bruine":[-1.9,-3.3],"verglas":[-1.9,-3.4],"flocon":[-1.8,-1.4],"mistralSoleil":[2.5,2],"ventSoleil":[2.5,2]},"CICO":{"pluie":[0,0.5],"soir":[-0.3,0.3],"feu":[0,1.5],"change":[1,0],"nuit":[-0.3,0.3],"linge":[0,2.5],"route":[0,-2.2],"sante":[0,-1.1],"alerte":[0,0.5],"air":[0.5,0],"mer":[0,-1]},"SMALL":{"drop":[0,0.5],"rise":[0,1]}};
 for(const [nom,T] of Object.entries(CENTRAGE)){const S={ICONS,CICO,SMALL}[nom];for(const [k,[dx,dy]] of Object.entries(T))if(S[k])S[k]=S[k].replace(/(<svg[^>]*>)/,'$1<g transform="translate('+dx+' '+dy+')">').replace(/<\/svg>\s*$/,'</g></svg>')}
 /* Petites icônes de l'interface (même trait que le reste de l'appli, à la place des émojis qui changent selon le téléphone) */
 const UI_ICO={
@@ -3263,7 +3268,7 @@ function slideStory(){
    graves : on ne publie pas ; avertissements : on publie, mais on le signale. */
 var REEL_PLAN=null, DEBORDE=[];
 const TEXTE_CASSE=/undefined|NaN|Infinity|\bnull\b|\[object|\{[a-z]+\}/;
-const ICO_VENT=["mistral","vent"], ICO_EAU=["pluie","pluieForte","bruine","averses","orage","neige","pluieNeige"];
+const ICO_VENT=["mistral","vent","mistralSoleil","ventSoleil"], ICO_EAU=["pluie","pluieForte","bruine","averses","orage","neige","pluieNeige"];
 function controleReel(legende){
   const P=REEL_PLAN, G=[], A=[];
   if(!P)return {graves:["le Reel n'a pas été préparé"],avert:[]};
