@@ -25,10 +25,10 @@ for (const [id, s] of Object.entries(J.stations)) {
   }
 }
 const f = x => (Math.round(x * 10) / 10).toFixed(1);
-console.log("\nÉcart moyen sur la maximale (en °C, plus petit = plus fiable) ; entre parenthèses : tendance (+ trop chaud, − trop froid) ; n = nombre de comparaisons");
+console.log("\nÉcart moyen sur la maximale (en °C, plus petit = plus fiable) ; entre parenthèses : tendance (+ trop chaud, − trop froid) ; → écart restant une fois la tendance moyenne corrigée (ce que fait le réglage automatique)");
 console.log("Modèle".padEnd(38) + LEADS.map(l => ("J+" + l).padStart(16)).join(""));
 for (const nom of Object.keys(MOD)) {
   if (!err[nom]) { console.log(nom.padEnd(38) + "  pas disponible"); continue; }
-  console.log(nom.padEnd(38) + LEADS.map(l => { const e = err[nom][l]; if (!e || !e.length) return "–".padStart(16); const mae = e.reduce((a, b) => a + Math.abs(b), 0) / e.length, b = e.reduce((a, b) => a + b, 0) / e.length; return `${f(mae)} (${b >= 0 ? "+" : ""}${f(b)}) n${e.length}`.padStart(16); }).join(""));
+  console.log(nom.padEnd(38) + LEADS.map(l => { const e = err[nom][l]; if (!e || !e.length) return "–".padStart(16); const mae = e.reduce((a, b) => a + Math.abs(b), 0) / e.length, b = e.reduce((a, b) => a + b, 0) / e.length; const c = e.reduce((a, x) => a + Math.abs(x - b), 0) / e.length; return `${f(mae)} (${b >= 0 ? "+" : ""}${f(b)}) →${f(c)}`.padStart(16); }).join(""));
 }
 console.log("\nSéries reçues :", [...vus].join(", "));
