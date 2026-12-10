@@ -91,10 +91,10 @@ function lireNom(fichier, communes) {
 }
 
 // ---------- Fabrication du mini-Reel ----------
-// Plein écran, jamais de bandes ni de fond flou. La photo remplit la hauteur de l'écran :
-//  - plus large que l'écran (presque toujours) : elle glisse doucement de gauche à droite, on en voit toute la largeur ;
+// La photo est toujours vue en entier :
+//  - photo en hauteur (le cas courant au téléphone) : plein écran, elle glisse doucement pour être vue en entier ;
 //  - plus haute que l'écran (rare) : elle remplit la largeur et glisse doucement de haut en bas ;
-//  - panorama très large (plus de 2,2 fois plus large que haut) : elle serait trop agrandie, on la montre en entier sur fond flou.
+//  - photo en largeur : on la montre en entier au milieu, sur un fond flou de la même photo (choix de Léo le 10/12).
 // Un léger voile sombre en haut et en bas garde le logo et le prénom bien lisibles sur un ciel clair.
 async function fabriquer(photo, prenom, commune, nom = "photo") {
   await mkdir(OUT, { recursive: true });
@@ -125,10 +125,10 @@ async function fabriquer(photo, prenom, commune, nom = "photo") {
   const [w0, h0] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", propre]).toString().trim().split(",").map(Number);
   const T = SECONDES, ease = `(0.5-0.5*cos(PI*t/${T}))`, ratio = w0 / h0, pair = v => 2 * Math.ceil(v / 2);
   let image;
-  if (ratio > 2.2) {          // panorama : en entier sur fond flou
-    const fw = 1080, fh = pair(1080 / ratio);
-    image = `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:3,eq=brightness=-0.12,setsar=1[fond];[0:v]scale=${fw}:${fh},setsar=1[img];[fond][img]overlay=(W-w)/2:(H-h)/2[v0]`;
-  } else if (ratio >= 1080 / 1920) {   // plus large que l'écran : glisse de gauche à droite (au moins 6 % de marge pour bouger)
+  if (ratio > 1) {            // photo en largeur : en entier au milieu (léger zoom lent), sur un fond flou de la même photo
+    const fw = 1080, fh = pair(1080 / ratio), n = T * 30;
+    image = `[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:3,eq=brightness=-0.15,setsar=1[fond];[b]scale=${fw * 2}:${fh * 2},zoompan=z='1+0.04*on/${n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${fw}x${fh}:fps=30,setsar=1[img];[fond][img]overlay=(W-w)/2:(H-h)/2[v0]`;
+  } else if (ratio >= 1080 / 1920) {   // photo en hauteur : plein écran, glisse doucement de gauche à droite (au moins 6 % de marge pour bouger)
     const H2 = pair(1920 * 1.06), W2 = pair(Math.max(1080 * 1.06, H2 * ratio));
     image = `[0:v]scale=${W2}:${H2},setsar=1,crop=1080:1920:x='(iw-ow)*${ease}':y='(ih-oh)/2'[v0]`;
   } else {                    // plus haute que l'écran : glisse de haut en bas
@@ -136,7 +136,7 @@ async function fabriquer(photo, prenom, commune, nom = "photo") {
     image = `[0:v]scale=${W2}:${H2},setsar=1,crop=1080:1920:x='(iw-ow)/2':y='(ih-oh)*${ease}'[v0]`;
   }
   const video = `${image};[v0][1:v]overlay=0:0,fade=t=in:st=0:d=0.5,fade=t=out:st=${T - 0.6}:d=0.6,format=yuv420p[v]`;
-  log(`Photo ${w0}×${h0} (${ratio > 2.2 ? "panorama, en entier" : ratio >= 1080 / 1920 ? "glisse de gauche à droite" : "glisse de haut en bas"})`);
+  log(`Photo ${w0}×${h0} (${ratio > 1 ? "en largeur : en entier au milieu" : ratio >= 1080 / 1920 ? "glisse de gauche à droite" : "glisse de haut en bas"})`);
 
   // Musique douce, différente chaque jour : on alterne trois ambiances calmes de la bibliothèque
   const mid = `${OUT}/${nom}.mid`, wav = `${OUT}/${nom}.wav`, sortie = `${OUT}/${nom}.mp4`;
