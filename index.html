@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-ZXCyplHFuh5FKm2KwRw75MzHco71OwpUzXWKyvpiP0k=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-iyZrlGEbKRyQ83tu7qmaNVclIhyJwKFG/2tyYKHYclE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3280,7 +3280,7 @@ function slideFin(j){
   x.fillStyle=B.white;x.globalAlpha=.8;x.font="700 28px "+FB;x.fillText("À enregistrer, et à partager à un voisin.",110,1226);x.globalAlpha=1;
   return cv;
 }
-/* Instagram accepte 5 hashtags au plus : 4 fixes (le sujet et le lieu) et 1 selon le temps du jour */
+/* Instagram accepte 5 hashtags au plus : le sujet, le lieu, le temps du jour, la commune du podium, puis les grandes villes s'il reste de la place */
 const TAG_TEMPS={mistral:"#mistral",vent:"#vent",pluie:"#pluie",orage:"#orage",neige:"#neige",gel:"#gel",brouillard:"#brouillard",chaleur:"#canicule",soleil:"#soleil"};
 let STORY_AUTO=null;   // "instagram" ou "facebook" quand le robot publie la story
 function slideStory(){
@@ -3530,7 +3530,7 @@ function choixAccroche(J,R,al){
       partPl:M.length?mou.length/M.length:0,pl:mou.length?Math.round(mediane(mou.map(m=>m.pl))):0}};
   const hookCand=R=>{const L=[],S=resume(R),plOk=S.partPl>=.3;
     if(plOk&&S.pl>=10) L.push({t:"pluie",fort:S.pl>=30,n:S.pl,u:" mm",lab:"de pluie là où il pleut dans le 13",ico:"pluieForte"});
-    if(S.raf>=60||(R.dom==="mistral"&&S.raf>=40)) L.push({t:"vent",fort:S.raf>=90,n:S.raf,u:" km/h",lab:R.dom==="mistral"?"de rafales de mistral dans le 13":"de rafales dans le 13",ico:R.dom==="mistral"?"mistral":"vent"});
+    if(S.raf>=60||(R.dom==="mistral"&&S.raf>=40)) L.push({t:"vent",fort:S.raf>=90,n:S.raf,u:" km/h",lab:"de rafales en moyenne dans le 13",ico:R.dom==="mistral"?"mistral":"vent"});
     if(S.max>=32) L.push({t:"chaud",fort:S.max>=38,n:S.max,u:"°",lab:"l'après-midi dans le 13",ico:"chaleur"});
     if(S.min<=0) L.push({t:"froid",fort:S.min<=-5,n:S.min,u:"°",lab:"au petit matin dans le 13",ico:"flocon"});
     if(plOk&&S.pl>=2&&S.pl<10) L.push({t:"pluie",n:S.pl,u:" mm",lab:"de pluie là où il pleut dans le 13",ico:R.ico||"pluie"});
@@ -3852,8 +3852,10 @@ function majLegende(){if(!LEG)return;const {R,al,c,m,J,dj}=LEG, fb=RESEAU==="fac
   // Le hashtag de la commune en tête du podium : les habitants qui suivent leur ville tombent sur le Reel
   const tagC=n=>"#"+n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const tagPod=POD?tagC(POD.L[0].nom):"";
-  const base=fb?"#meteo #provence #bouchesdurhone"+(al?" #vigilance":R.dom&&R.dom!=="soleil"&&TAG_TEMPS[R.dom]?" "+TAG_TEMPS[R.dom]:""):"#meteo #provence #bouchesdurhone #marseille #aixenprovence"+(al?" #vigilance":TAG_TEMPS[R.dom]?" "+TAG_TEMPS[R.dom]:"");
-  const tags=tagPod&&!base.split(" ").includes(tagPod)?base+" "+tagPod:base;
+  const base=fb?"#meteo #provence #bouchesdurhone"+(al?" #vigilance":R.dom&&R.dom!=="soleil"&&TAG_TEMPS[R.dom]?" "+TAG_TEMPS[R.dom]:""):null;
+  // Instagram : 5 hashtags au plus, par ordre d'utilité (sujet, lieu, temps du jour, commune du podium, puis les grandes villes s'il reste de la place)
+  const tags=fb?(tagPod&&!base.split(" ").includes(tagPod)?base+" "+tagPod:base)
+    :[...new Set(["#meteo","#bouchesdurhone",al?"#vigilance":TAG_TEMPS[R.dom]||"",tagPod,"#provence","#marseille","#aixenprovence"].filter(Boolean))].slice(0,5).join(" ");
   $("caption").value=al
     ?"⚠️ "+al.titre+" sur les Bouches-du-Rhône, "+fmt(dj)+".\n\n"+al.cons.slice(0,2).join("\n")+"\n\nConsignes officielles : vigilance.meteofrance.fr\n"+lien+"\n\n"+tags
     :(R.vj?"⚠️ "+R.vj+" sur les Bouches-du-Rhône : soyez attentifs.\n\n":"")+quand+" dans le 13 : "+(R.moment?R.moment.leg:R.titre.toLowerCase())+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+(POD?"Votre commune est-elle sur le podium "+POD.mot+" ? Identifiez en commentaire un ami qui habite l'une de ces communes 👇":"Et chez vous, quel temps fait-il ? Dites-le en commentaire 👇")+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous vos photos du ciel en message.":"")+"\n\n"+tags;
