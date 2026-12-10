@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-0RczsNCpFmkhk+krhHssmonqSORN1Uhh1BMfHd6vsxA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-3FyIh23D6gtZ+44AGJaUcXuiOHhVExC8uiKzNPzaI7U=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -532,7 +532,8 @@ html[data-fete] .hero{border:1.5px solid #E9C46A;box-shadow:0 0 26px rgba(233,19
 .hero .deco .zone{position:absolute;overflow:hidden}
 .hero .deco .fl{position:absolute;top:-14px;animation:tombe linear infinite}
 @keyframes tombe{to{transform:translateY(var(--h,200px)) rotate(40deg)}}
-.hero .deco .cf{position:absolute;border-radius:1px;opacity:.9;animation:tombe linear infinite}
+.hero .deco .cf{position:absolute;opacity:.95;animation:virevolte linear infinite}
+@keyframes virevolte{to{transform:translateY(var(--h,200px)) rotate(300deg)}}
 .hero .deco .et{position:absolute}
 html[data-fete] nav.tabs a[aria-current="page"] svg{background:#E9C46A;color:#2a2258}
 .bandeau-fete{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid #E9C46A;text-decoration:none;color:inherit}
@@ -4275,10 +4276,10 @@ function decoHero(f){
   const hb=hero.getBoundingClientRect(),mb=main.getBoundingClientRect(),t=$("temp"),ic=$("heroIco");
   const g=t?Math.max(t.getBoundingClientRect().right,$("cond").getBoundingClientRect().right)-hb.left+8:hb.width*.45,dr=ic?ic.getBoundingClientRect().left-hb.left-8:hb.width*.65;
   const top=mb.top-hb.top,ht=mb.height,lw=Math.max(0,dr-g);let o='<div class="zone" style="left:'+g+'px;top:'+top+'px;width:'+lw+'px;height:'+ht+'px;--h:'+(ht+28)+'px">';
-  const n=lw<30?0:f==="noel"?9:7;
+  const n=lw<30?0:f==="noel"?9:10;
   for(let i=0;i<n;i++){const x=Math.round(r()*Math.max(1,lw-12)),dur=(6+r()*5).toFixed(1),del=(-r()*10).toFixed(1);
     if(f==="noel"){const cr=i===2||i===6,s=cr?13+Math.round(r()*3):4+Math.round(r()*4);o+='<span class="fl" style="left:'+x+'px;animation-duration:'+dur+'s;animation-delay:'+del+'s">'+(cr?'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" style="opacity:.8"><g stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"><g id="fb'+i+'"><path d="M12 2v20M12 5.5l-2.6-2.6M12 5.5l2.6-2.6M12 18.5l-2.6 2.6M12 18.5l2.6 2.6"/></g><use href="#fb'+i+'" transform="rotate(60 12 12)"/><use href="#fb'+i+'" transform="rotate(-60 12 12)"/></g></svg>':'<i style="display:block;width:'+s+'px;height:'+s+'px;border-radius:50%;background:#fff;opacity:.75;filter:blur(.5px)"></i>')+'</span>'}
-    else{const c=[OR,"#F6D98B","#DCD6FF","#fff"][i%4];o+='<span class="cf" style="left:'+x+'px;top:-8px;width:8px;height:4px;background:'+c+';transform:rotate('+Math.round(r()*170)+'deg);animation-duration:'+dur+'s;animation-delay:'+del+'s"></span>'}}
+    else{const c=[OR,"#fff","#DCD6FF",OR,"#F6D98B"][i%5],et=i%3===0,s=et?12:5+Math.round(r()*2);o+='<span class="cf" style="left:'+x+'px;top:-12px;animation-duration:'+dur+'s;animation-delay:'+del+'s">'+(et?'<svg width="12" height="12" viewBox="0 0 20 20"><path d="M10 0Q10 10 20 10Q10 10 10 20Q10 10 0 10Q10 10 10 0Z" fill="'+c+'"/></svg>':'<i style="display:block;width:'+s+'px;height:'+s+'px;border-radius:50%;background:'+c+'"></i>')+'</span>'}}
   o+='</div>';
   const st='<svg viewBox="0 0 24 24" width="SZ" height="SZ"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z" fill="#f5c542"/></svg>';
   o+='<span class="et" style="right:12px;bottom:6px;opacity:.9">'+st.replace(/SZ/g,12)+'</span><span class="et" style="right:28px;bottom:14px;opacity:.55">'+st.replace(/SZ/g,8)+'</span>';
