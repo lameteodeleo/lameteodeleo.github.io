@@ -27,13 +27,29 @@ export const AMBIANCES = {
   vent:     { titre: "Mistral, vent", style: "aérien, ciel lavé", mel: "air", comp: "doigts", basse: "aerien", bat: "air", ib: 32, pad: 88, fen: 52, centre: 74 },
   froid:    { titre: "Froid, gelée", style: "cristallin et lumineux", mel: "calme", comp: "arpegeLent", basse: "lent", bat: "doux", ib: 35, pad: 92, fen: 55, centre: 78, echo: 1, tex: "scintille" },
   hiver:    { titre: "Neige, verglas", style: "valse boîte à musique", mel: "valse", comp: "valse", basse: "valse", bat: "valse", ib: 32, pad: 48, fen: 55, centre: 78, mes: 3, echo: 1 },
+  // Fêtes de fin d'année (validé par Léo le 10/12) : chants traditionnels du domaine public, arrangés en lounge feutré
+  noel:     { titre: "Noël", style: "lounge de Noël feutré", mel: "vif", comp: "lounge", basse: "lounge", bat: "noel", ib: 33, pad: 89, fen: 55, centre: 76 },
+  nouvelan: { titre: "Nouvel An", style: "lounge festif et chaleureux", mel: "calme", comp: "lounge", basse: "lounge", bat: "nujazz", ib: 32, pad: 89, fen: 55, centre: 74 },
   alerte:   { titre: "Vigilance", style: "calme et neutre, sans batterie", mel: "calme", comp: "tenu", basse: "lent", bat: null, ib: 32, pad: 89, fen: 52, centre: 68 },
 };
 
 // Instruments (General MIDI) : 0 piano, 4 piano électrique, 8 célesta, 9 glockenspiel, 10 boîte à musique, 11 vibraphone, 12 marimba,
 // 24 guitare nylon, 25 guitare folk, 26 guitare jazz, 42 violoncelle, 46 harpe, 48/49 cordes, 73 flûte, 98 cristal, 114 steel drum
 const M = (amb, titre, k, mode, bpm, prog, iMel, iComp, x = {}) => ({ amb, titre, k, mode, bpm, prog, iMel, iComp, ...x });
+// Mélodies connues (air) : « temps:durée:degré » en temps depuis le début, degré en demi-tons depuis la tonique ; la suite d'accords a une mesure par case
+const VIVE_LE_VENT = "0:1:4 1:1:4 2:2:4 4:1:4 5:1:4 6:2:4 8:1:4 9:1:7 10:1.5:0 11.5:0.5:2 12:4:4 16:1:5 17:1:5 18:1.5:5 19.5:0.5:5 20:1:5 21:1:4 22:1:4 23:0.5:4 23.5:0.5:4 24:1:4 25:1:2 26:1:2 27:1:4 28:2:2 30:2:7 "
+  + "32:1:4 33:1:4 34:2:4 36:1:4 37:1:4 38:2:4 40:1:4 41:1:7 42:1.5:0 43.5:0.5:2 44:4:4 48:1:5 49:1:5 50:1.5:5 51.5:0.5:5 52:1:5 53:1:4 54:1:4 55:0.5:4 55.5:0.5:4 56:1:7 57:1:7 58:1:5 59:1:2 60:4:0";
+const DOUCE_NUIT = "0:1.5:7 1.5:0.5:9 2:1:7 3:3:4 6:1.5:7 7.5:0.5:9 8:1:7 9:3:4 12:2:14 14:1:14 15:3:11 18:2:12 20:1:12 21:3:7 24:2:9 26:1:9 27:1.5:12 28.5:0.5:11 29:1:9 30:1.5:7 31.5:0.5:9 32:1:7 33:3:4 "
+  + "36:2:9 38:1:9 39:1.5:12 40.5:0.5:11 41:1:9 42:1.5:7 43.5:0.5:9 44:1:7 45:3:4 48:2:14 50:1:14 51:1.5:17 52.5:0.5:14 53:1:11 54:3:12 57:3:16 60:1.5:12 61.5:0.5:7 62:1:4 63:1.5:7 64.5:0.5:5 65:1:2 66:6:0";
+const AU_REVOIR = "0:1.5:0 1.5:0.5:0 2:1:0 3:1:4 4:1.5:2 5.5:0.5:0 6:1:2 7:1:4 8:1.5:0 9.5:0.5:0 10:1:4 11:1:7 12:3:9 15:1:9 16:1.5:7 17.5:0.5:4 18:1:4 19:1:0 20:1.5:2 21.5:0.5:0 22:1:2 23:1:4 24:1.5:0 25.5:0.5:-3 26:1:-3 27:1:-5 28:3:0 31:1:-5";
 export const MORCEAUX = [
+  // Noël : chants traditionnels (domaine public), lounge feutré, grelots discrets
+  M("noel", "Vive le vent", 0, "ion", 112, "0:6 | 0:6 | 0:6 | 0:6 | 5:6 | 0:6 | 2:9 | 7:13 | 0:6 | 0:6 | 0:6 | 0:6 | 5:6 | 0:6 | 7:9 | 0:maj7", 8, 4, { air: VIVE_LE_VENT, longueur: 64 }),
+  M("noel", "Douce nuit", 5, "ion", 84, "0:maj7 | 0:maj7 | 0:maj7 | 0:maj7 | 7:7 | 7:7 | 0:maj7 | 0:maj7 | 5:maj7 | 5:maj7 | 0:maj7 | 0:maj7 | 5:maj7 | 5:maj7 | 0:maj7 | 0:maj7 | 7:7 | 7:7 | 0:maj7 | 0:maj7 | 0:maj7 | 7:7 | 0:maj7 | 0:maj7", 11, 4, { air: DOUCE_NUIT, longueur: 72, mes: 3, comp: "valse", basse: "valse", bat: "valse" }),
+  M("noel", "Vive le vent, au coin du feu", 7, "ion", 96, "0:maj7 | 0:6 | 0:maj7 | 0:6 | 5:maj7 | 0:6 | 2:m9 | 7:13 | 0:maj7 | 0:6 | 0:maj7 | 0:6 | 5:maj7 | 0:6 | 7:13 | 0:maj9", 11, 24, { air: VIVE_LE_VENT, longueur: 64, comp: "bossa", basse: "bossa", bat: "noel" }),
+  // Nouvel An : « Ce n'est qu'un au revoir » (air écossais traditionnel), chaleureux
+  M("nouvelan", "Ce n'est qu'un au revoir", 5, "ion", 92, "0:maj7 | 7:9 | 0:maj7 | 5:6 | 0:maj7 | 7:9 | 5:maj7 7:9 | 0:6", 4, 26, { air: AU_REVOIR, longueur: 32 }),
+  M("nouvelan", "Minuit sur le Vieux-Port", 2, "ion", 104, "0:maj7 | 7:9 | 0:maj7 | 5:6 | 0:maj7 | 7:9 | 5:maj7 7:9 | 0:6", 73, 24, { air: AU_REVOIR, longueur: 32, comp: "bossa", basse: "bossa", bat: "bossa" }),
   // Soleil, ciel lumineux : bossa nova ensoleillée
   M("lumineux", "Matin clair", 5, "ion", 124, "0:maj9 | 0:maj9 | 2:m9 7:13 | 4:m7 9:7b9 | 2:m9 | 7:13 | 0:maj9 9:7 | 2:m9 7:7sus", 73, 24),
   M("lumineux", "Terrasse", 2, "ion", 118, "0:maj7 | 5:maj7 | 4:m7 | 9:m7 | 2:m9 | 7:13 | 0:maj9 | 7:7sus", 4, 24),
@@ -152,6 +168,11 @@ export function composerBiblio({ ambiance = "lumineux", duree = 16, date = "", i
       out.push([t, d, p]); prev = p; });
     return out; };
   let premier = null, dernier = A.centre;
+  if (P.air) {   // mélodie connue, jouée telle quelle (en boucle si le morceau est plus long)
+    const notes = P.air.split(/\s+/).filter(Boolean).map(s => s.split(":").map(Number)), base = k + 12 * Math.round((A.centre - 7 - k) / 12), fac = VOL[P.iMel] || 1;
+    for (let t0 = 0; t0 < mesures * mes; t0 += P.longueur) notes.forEach(([t, d, o], i) => { const tt = t0 + t; if (tt >= mesures * mes - 0.01) return;
+      note(pistes.mel, tt + hum(), Math.min(d, mesures * mes - tt) * 0.95, base + o, vh((d >= 2 ? 64 : 60) * fac)); if (A.echo) note(pistes.mel, tt + 0.75, d * 0.6, base + o, vh(22 * fac)); });
+  } else
   for (let b = 0; b < mesures; b += 2) {
     const part = Math.floor(b / 2) % 4, t0 = b * mes;
     const ph = part === 2 ? phrase(t0, R[iB], sB, dernier + 3, false) : phrase(t0, R[iA], sA, premier ?? A.centre, part === 3);
@@ -187,6 +208,7 @@ export function composerBiblio({ ambiance = "lumineux", duree = 16, date = "", i
       case "air": d(0, 36, 30); for (let e = 0; e < 8; e++) d(e * 0.5, 70, e % 2 ? 10 : 15); if (b % 2) d(3.5, 81, 14); break;   // shaker léger, triangle de temps en temps
       case "doux": d(0, 36, 30); for (let e = 0; e < 4; e++) d(e, 70, 12); break;
       case "latin": d(0, 36, 40); d(2, 36, 34); [1, 2.5].forEach(t => d(t, 62, 30)); [3, 3.5].forEach(t => d(t, 63, 36)); d(1.5, 64, 32); for (let e = 0; e < 8; e++) d(e * 0.5, 69, e % 2 ? 12 : 18); break;
+      case "noel": d(0, 36, 34); d(2, 36, 28); [1, 3].forEach(t => d(t, 37, 24)); for (let e = 0; e < 8; e++) d(e * 0.5, 83, e % 2 ? 14 : 22); break;   // grelots discrets
       case "valse": d(0, 36, 30); [1, 2].forEach(t => d(t, 37, 16)); [0, 1, 2].forEach(t => d(t, 51, 12)); break;
     } };
   for (let b = 0; b < mesures; b++) {
