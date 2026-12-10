@@ -42,7 +42,7 @@ export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date
     // (soleil, pluie ou grisaille, froid) ; du 26 décembre au 1er janvier « Ode à la joie », habillée de la même façon. Jamais en vigilance orange ou rouge.
     const md = String(date).slice(5, 10);
     if (ambiance !== "alerte" && md >= "12-18" && md <= "12-25") return composerBiblio({ ambiance: "noel", duree, date, intensite, numero: ["pluie", "gris", "orage", "nuageux"].includes(ambiance) ? 1 : ["froid", "hiver"].includes(ambiance) ? 2 : 0, signature });
-    if (ambiance !== "alerte" && (md >= "12-26" || md === "01-01")) return composerBiblio({ ambiance: "nouvelan", duree, date, intensite, numero: ["pluie", "gris", "orage", "nuageux"].includes(ambiance) ? 1 : ["froid", "hiver"].includes(ambiance) ? 2 : 0, signature });
+    if (ambiance !== "alerte" && (md >= "12-26" || md === "01-01")) return composerBiblio({ ambiance: "nouvelan", duree, date, intensite, numero: md === "12-31" || md === "01-01" ? 0 : ["pluie", "gris", "orage", "nuageux"].includes(ambiance) ? 1 : ["froid", "hiver"].includes(ambiance) ? 2 : 0, signature });   // le 31 et le 1er : toujours la version pétillante
     return composerBiblio({ ambiance, duree, date, intensite, numero, signature });
   }   // signature validée par Léo le 28/11   // le saxophone est retiré (choix de Léo) : la mélodie est jouée au piano électrique
   const amb0 = ANCIENNE[ambiance] || ambiance, nom = STYLES[amb0] ? amb0 : "soleil", S = STYLES[nom], I = Math.max(0, Math.min(1, intensite));
