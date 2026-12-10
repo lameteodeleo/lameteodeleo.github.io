@@ -213,7 +213,10 @@ async function controleGeneral(IG, complet) {
     if (!d.vigilance) A.push("bulletin de vigilance absent de la dernière mise à jour");
   } catch (e) { G.push("prévisions en ligne illisibles : " + e.message); }
   for (const u of ["meteo/aix-en-provence/", "meteo/", "sitemap.xml", "manifest.webmanifest"]) {
-    try { const r = await fetch(SITE + u, { method: "GET" }); if (!r.ok) G.push(`${SITE}${u} répond ${r.status}`); } catch (e) { G.push(`${SITE}${u} injoignable`); }
+    // Une page peut être indisponible quelques secondes pendant une mise en ligne : on réessaie 3 fois (toutes les 30 s) avant d'alerter
+    let ok = false, der = "";
+    for (let k = 0; k < 4 && !ok; k++) { if (k) await dodo(30000); try { const r = await fetch(SITE + u + (k ? (u.includes("?") ? "&" : "?") + "r=" + Date.now() : ""), { method: "GET" }); ok = r.ok; der = `répond ${r.status}`; } catch (e) { der = "injoignable"; } }
+    if (!ok) G.push(`${SITE}${u} ${der}`);
   }
   // L'appli elle-même, commune par commune, sur 3 jours
   const nav = await chromium.launch({ ...(process.env.CHROME_CHANNEL === "aucun" ? {} : { channel: process.env.CHROME_CHANNEL || "chrome" }) });
