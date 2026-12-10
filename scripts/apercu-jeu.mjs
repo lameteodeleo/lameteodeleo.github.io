@@ -105,9 +105,9 @@ await b.close();
     await p.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
     for (const j of [0, 1]) {
       if (j) { await p.click('.day[data-i="1"]'); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true)); }
-      console.log("vent", sch, j, await p.evaluate(() => [document.querySelectorAll(".fv").length, document.getElementById("cond")?.innerText, document.getElementById("resume")?.innerText.replace(/\n/g, " / "), [...document.querySelectorAll(".tile")].map(t => t.innerText.replace(/\n/g, " / ")).find(t => /Rafales/.test(t))].join(" | ")));
+      console.log("vent", sch, j, await p.evaluate(() => [document.querySelectorAll(".fv").length, document.getElementById("cond")?.innerText, document.getElementById("resume")?.innerText.replace(/\n/g, " / "), [...document.querySelectorAll(".tile")].map(t => t.textContent).find(t => /Rafales/.test(t))].join(" | ")));
       await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: `${OUT}/9-vent-${sch}-${j}-haut.png` });
-      const t = await p.$(".tile"); if (t) { await t.scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, -250)); await p.screenshot({ path: `${OUT}/9-vent-${sch}-${j}-details.png` }); }
+      const t = await p.$(".tile"); if (t) { await t.scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, -150)); await p.screenshot({ path: `${OUT}/9-vent-${sch}-${j}-details.png` }); }
     }
     await p.close();
   }
