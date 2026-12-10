@@ -34,3 +34,17 @@ await b.close();
   console.log("secteurs :", await p.evaluate(() => [...document.querySelectorAll(".sech")].map(x => x.innerText.replace(/\s+/g, " ")).join(" | ")));
   await b2.close();
 }
+
+// Aperçu du résumé de « Ma météo » (encadré sous les températures) pour quelques communes
+{
+  const b3 = await chromium.launch();
+  for (const n of ["Le Puy-Sainte-Réparade", "Marseille", "Arles"]) {
+    const p = await b3.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
+    await p.goto(SITE + "/?robot=apercu&commune=" + encodeURIComponent(n), { waitUntil: "networkidle" }); await p.waitForTimeout(2500);
+    const s = await p.$(".hero"); const slug = n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, "-");
+    if (s) await s.screenshot({ path: `${OUT}/6-resume-${slug}.png` });
+    console.log("résumé", n, ":", await p.evaluate(() => document.getElementById("resume")?.innerText.replace(/\n/g, " | ")));
+    await p.close();
+  }
+  await b3.close();
+}
