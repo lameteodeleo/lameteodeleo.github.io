@@ -95,14 +95,20 @@ await b.close();
   await b5.close();
 }
 
-// Aperçu du sens du vent (?vent), sur le vrai site
+// Aperçu du sens du vent (?vent), sur le vrai site : aujourd'hui puis demain, détails ouverts
 {
   const b6 = await chromium.launch();
   for (const sch of ["dark", "light"]) {
-    const p = await b6.newPage({ viewport: { width: 390, height: 2400 }, deviceScaleFactor: 2, colorScheme: sch, timezoneId: "Europe/Paris", locale: "fr-FR" });
+    const p = await b6.newPage({ viewport: { width: 390, height: 1100 }, deviceScaleFactor: 2, colorScheme: sch, timezoneId: "Europe/Paris", locale: "fr-FR" });
+    p.on("pageerror", e => console.log("erreur page", e.message));
     await p.goto(SITE + "/?robot=apercu&fete=aucune&vent", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
-    console.log("vent", sch, await p.evaluate(() => [document.querySelectorAll(".fv").length, document.getElementById("cond")?.innerText, [...document.querySelectorAll(".tile")].map(t => t.innerText.replace(/\n/g, " / ")).find(t => /Rafales/.test(t))].join(" | ")));
-    await p.screenshot({ path: `${OUT}/9-vent-${sch}.png` });
+    await p.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
+    for (const j of [0, 1]) {
+      if (j) { await p.click('.day[data-i="1"]'); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true)); }
+      console.log("vent", sch, j, await p.evaluate(() => [document.querySelectorAll(".fv").length, document.getElementById("cond")?.innerText, document.getElementById("resume")?.innerText.replace(/\n/g, " / "), [...document.querySelectorAll(".tile")].map(t => t.innerText.replace(/\n/g, " / ")).find(t => /Rafales/.test(t))].join(" | ")));
+      await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: `${OUT}/9-vent-${sch}-${j}-haut.png` });
+      const t = await p.$(".tile"); if (t) { await t.scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, -250)); await p.screenshot({ path: `${OUT}/9-vent-${sch}-${j}-details.png` }); }
+    }
     await p.close();
   }
   await b6.close();
