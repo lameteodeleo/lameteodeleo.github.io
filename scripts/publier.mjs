@@ -69,14 +69,16 @@ async function api(chemin, { methode = "GET", params = {}, corps = null, entetes
 }
 
 // ---------- Déjà publié aujourd'hui ? ----------
+const PHOTO_ABONNE = /^📸 Le ciel du 13 vu par /;
 async function dejaPublie(type, reseau, IG) {
   const auj = maintenant.jour;
   try {
     if (reseau === "instagram") {
-      if (type === "reel") { const r = await api(`/${IG}/media`, { params: { fields: "media_product_type,timestamp", limit: "10" } }); return (r.data || []).some(m => m.media_product_type === "REELS" && jourParis(m.timestamp) === auj); }
+      // Les mini-Reels des photos d'abonnés (« 📸 Le ciel du 13 vu par … ») ne comptent pas comme le Reel météo
+      if (type === "reel") { const r = await api(`/${IG}/media`, { params: { fields: "media_product_type,timestamp,caption", limit: "10" } }); return (r.data || []).some(m => m.media_product_type === "REELS" && !PHOTO_ABONNE.test(m.caption || "") && jourParis(m.timestamp) === auj); }
       const r = await api(`/${IG}/stories`, { params: { fields: "timestamp", limit: "25" } }); return (r.data || []).some(m => jourParis(m.timestamp) === auj);
     }
-    if (type === "reel") { const r = await api(`/${PAGE_ID}/video_reels`, { params: { fields: "created_time", limit: "10" } }); return (r.data || []).some(m => m.created_time && jourParis(m.created_time) === auj); }
+    if (type === "reel") { const r = await api(`/${PAGE_ID}/video_reels`, { params: { fields: "created_time,description", limit: "10" } }); return (r.data || []).some(m => m.created_time && !PHOTO_ABONNE.test(m.description || "") && jourParis(m.created_time) === auj); }
     const r = await api(`/${PAGE_ID}/stories`, { params: { limit: "25" } });
     return (r.data || []).some(m => { const t = m.creation_time ? (/^\d+$/.test(String(m.creation_time)) ? +m.creation_time * 1000 : m.creation_time) : null; return t && jourParis(t) === auj; });
   } catch (e) { log(`  (vérification « déjà publié » impossible sur ${reseau} : ${e.message})`); return null; }
@@ -89,7 +91,7 @@ async function sujetVeille(IG) {
   try {
     const r = await api(`/${IG}/media`, { params: { fields: "media_product_type,timestamp,caption", limit: "10" } });
     const hier = jourParis(Date.now() - 864e5);
-    const m = (r.data || []).find(x => x.media_product_type === "REELS" && jourParis(x.timestamp) === hier);
+    const m = (r.data || []).find(x => x.media_product_type === "REELS" && !PHOTO_ABONNE.test(x.caption || "") && jourParis(x.timestamp) === hier);
     if (!m) return null;
     const c = (m.caption || "").toLowerCase();
     return /vigilance/.test(c) ? "alerte" : /podium du froid/.test(c) ? "froid" : /podium du (mistral|vent)/.test(c) ? "vent" : /podium de la pluie/.test(c) ? "pluie" : /podium de la chaleur/.test(c) ? "chaud" : /podium de la douceur/.test(c) ? "temp" : null;
