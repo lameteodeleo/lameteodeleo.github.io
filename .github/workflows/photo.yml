@@ -18,7 +18,7 @@ on:
       photo_test:
         description: "En mode test : photo d'essai (laisser vide pour prendre la prochaine du dossier)"
         type: string
-        default: "demos/photos/camille-aubagne.jpg"
+        default: "demos/photos/camille-aubagne.jpg,demos/photos/julie-la-ciotat.jpg"
 
 permissions:
   contents: write
