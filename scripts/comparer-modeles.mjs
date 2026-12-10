@@ -3,7 +3,7 @@ const SITE = "https://lameteodeleo.fr";
 const J = await (await fetch(SITE + "/data/jeu.json?t=" + Date.now())).json();
 const auj = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
 const jours = Object.keys(J.tx).sort().filter(d => d < auj);
-const MOD = { "AROME": "meteofrance_arome_france", "ARPEGE": "meteofrance_arpege_europe", "ECMWF 9 km": "ecmwf_ifs", "ECMWF 25 km": "ecmwf_ifs025", "Mélange actuel (AROME puis ARPEGE)": "meteofrance_seamless" };
+const MOD = { "AROME": "meteofrance_arome_france", "ARPEGE": "meteofrance_arpege_europe", "ECMWF 9 km": "ecmwf_ifs", "ECMWF 25 km": "ecmwf_ifs025", "Mélange actuel (AROME puis ARPEGE)": "meteofrance_seamless", "Jours 4 à 7 actuels (best match)": "best_match" };
 const LEADS = [1, 2, 3, 4, 5, 6];
 console.log(`Jours mesurés : ${jours.join(", ")} (${Object.keys(J.stations).length} stations)`);
 const err = {}; // err[mod][lead] = [écarts]
