@@ -1,6 +1,11 @@
 name: Démo musique
 on:
   workflow_dispatch:
+    inputs:
+      ambiances:
+        description: "Ambiances à écouter (séparées par des espaces)"
+        type: string
+        default: "lumineux douceur nuageux gris pluie orage vent froid hiver chaleur alerte noel nouvelan"
 permissions:
   contents: write
 jobs:
@@ -17,15 +22,15 @@ jobs:
         run: |
           mkdir -p demos/musique && rm -f demos/musique/*
           SF=$(find /usr/share -iname "MuseScore_General*.sf[23]" 2>/dev/null | head -1); SF=${SF:-/usr/share/sounds/sf2/FluidR3_GM.sf2}; echo "Banque : $SF"
-          FC=$(node -e 'import("./scripts/compose.mjs").then(m=>console.log(m.mastering({entree:"0:a",debut:0.3,fin:14.6,fondu:1.4})))')
+          FC=$(node -e 'import("./scripts/compose.mjs").then(m=>console.log(m.mastering({entree:"0:a",debut:0.3,fin:18.6,fondu:1.4})))')
           n=0
-          for amb in lumineux douceur nuageux gris pluie orage vent froid hiver chaleur alerte; do
+          for amb in ${{ inputs.ambiances }}; do
             n=$((n+1)); nb=$(node -e "import('./scripts/bibliotheque.mjs').then(m=>console.log(m.MORCEAUX.filter(x=>x.amb==='$amb').length))")
             rm -f /tmp/liste.txt
             for i in $(seq 0 $((nb-1))); do
-              node scripts/compose.mjs $amb:biblio:$i 16 /tmp/m.mid 2026-12-10 0.5
+              node scripts/compose.mjs $amb:biblio:$i 20 /tmp/m.mid 2026-12-10 0.5
               fluidsynth -ni -g 0.7 -r 48000 -F /tmp/m.wav "$SF" /tmp/m.mid >/dev/null
-              ffmpeg -loglevel error -y -i /tmp/m.wav -t 16 -filter_complex "$FC" -map "[a]" -ar 48000 /tmp/p$i.wav
+              ffmpeg -loglevel error -y -i /tmp/m.wav -t 20 -filter_complex "$FC" -map "[a]" -ar 48000 /tmp/p$i.wav
               echo "file '/tmp/p$i.wav'" >> /tmp/liste.txt
             done
             ffmpeg -loglevel error -y -f concat -safe 0 -i /tmp/liste.txt -b:a 192k demos/musique/$(printf %02d $n)-$amb.mp3
