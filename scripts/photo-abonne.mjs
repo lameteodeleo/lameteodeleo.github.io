@@ -250,6 +250,7 @@ async function principal() {
   const chemin = L[0].includes("/") ? L[0] : `${DOSSIER}/${L[0]}`, fichier = chemin.split("/").pop(), { prenom, commune, connue } = lireNom(fichier, communes);
   log(`Photo choisie : ${fichier} → ${prenom}, ${commune}${connue ? "" : " (commune non reconnue : nom repris tel quel)"}`);
   // Sécurité : sans prénom ni commune reconnue (message d'envoi oublié, mauvais fichier), on ne publie rien
+  if (!/^[A-Za-zÀ-ÿ' -]{2,25}$/.test(prenom) && MODE !== "test") { log(`⚠️ Prénom absent ou invalide pour ${fichier} (« ${prenom} ») : rien n'est publié. Renvoyez la photo en écrivant « Prénom, Commune » dans le message.`); return; }
   if (!connue && MODE !== "test") { log(`⚠️ Commune non reconnue pour ${fichier} : rien n'est publié. Renvoyez la photo en écrivant « Prénom, Commune » dans le message.`); return; }
   const tag = "#" + cle(commune);
   const legende = `${MARQUE}${prenom}, ${a(commune)}. Merci ${prenom} 😊\n\nVous aussi, envoyez-nous votre photo du ciel en message privé.\n\n#meteo #bouchesdurhone #provence #ciel ${tag}`;
