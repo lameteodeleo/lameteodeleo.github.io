@@ -199,7 +199,9 @@ async function principal() {
   log(`Mode ${MODE}, ${maintenant.jour} ${String(Math.floor(maintenant.min / 60)).padStart(2, "0")} h ${String(maintenant.min % 60).padStart(2, "0")} (Paris)`);
   if (MODE === "auto" && !(maintenant.min >= 12 * 60 && maintenant.min < 15 * 60)) { log("Hors du créneau des photos (12 h – 15 h) : rien à faire."); return; }
   // En mode test, on peut essayer sur une photo d'exemple (PHOTO_TEST), sans toucher au dossier des abonnés
-  const L = MODE === "test" && process.env.PHOTO_TEST ? [process.env.PHOTO_TEST.split(",")[0].trim()] : await enAttente();
+  const A = await enAttente();   // lit aussi les messages d'envoi (prénom, commune)
+  const pt = (process.env.PHOTO_TEST || "").split(",")[0].trim();
+  const L = MODE === "test" && pt && pt !== "dossier" ? [pt] : A;
   log(`Photos en attente : ${L.length ? L.join(", ") : "aucune"}`);
   if (!L.length) return;
   let niveau = 0, communes = [];
