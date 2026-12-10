@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-S5/DiwHm7Oz/9IOImp07AHfP7V4zBAiBJBxVfvJ08iA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-7gGDqtF/8M7A2EvQuVArZTc5R0t6DdGpmpsF/f2dfl4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2672,7 +2672,7 @@ const ECHELLES={
   pluie:{titre:"Pluie de la journée",unite:" mm",seuil:1,classes:[[1,"#BFE3FB","1 à 5"],[5,"#5AAEF0","5 à 15"],[15,"#1F63D6","15 à 30"],[30,"#F5A623","30 à 50"],[50,"#E0362C","50 et +"]],rien:"Moins de 1",val:m=>m.pl},
   vent:{titre:"Rafales de vent",unite:" km/h",seuil:30,classes:[[30,"#FFE86A","30 à 50"],[50,"#F9A533","50 à 70"],[70,"#E8502E","70 à 90"],[90,"#9E1B4F","90 et +"]],rien:"Moins de 30",val:m=>m.raf}
 };
-/* Températures : couleurs FIXES par tranches de 2°, les mêmes toute l'année (validé par Léo le 5/12).
+/* Températures : tranches de 2° (PAL_T ne sert plus que si plus de 11 tranches sont présentes le même jour ; voir preparerTemp).
    Une couleur veut toujours dire la même chose : bleus = froid, verts et jaunes = frais à doux, orange = chaud, rouge = 30° et plus.
    La légende n'affiche que les tranches présentes ce jour-là. */
 const PAL_T={"-10":"#66308F","-8":"#5E37A3","-6":"#5543B5","-4":"#4B4FC4","-2":"#4561CF","0":"#3A7BD5","2":"#3A97E0","4":"#35B3E2","6":"#2EC4C6","8":"#3CCB9A","10":"#6CD06B","12":"#A6D84E","14":"#D9DC3F","16":"#F6CB36","18":"#F8AE30","20":"#F59A2C","22":"#F2852A","24":"#EE6F29","26":"#E85A28","28":"#E04428","30":"#D3302D","32":"#C42733","34":"#AE1C3D","36":"#951548","38":"#7A1250"};
@@ -2681,7 +2681,13 @@ function preparerTemp(vals){
   const e=ECHELLES[mapMode==="now"?"now":"temp"];vals=vals.filter(v=>v!=null);
   if(!vals.length){e.classes=null;return}
   const lo=trancheT(Math.min(...vals)), hi=trancheT(Math.max(...vals));
-  e.classes=[];for(let a=lo;a<=hi;a+=2)e.classes.push([a,PAL_T[a],a===-10?"−9° et moins":a===38?"38° et plus":(a+" à "+(a+1)+"°").replace(/-/g,"−")]);
+  // Couleurs bien distinctes (choix de Léo le 10/12, pour la lisibilité) : chaque tranche présente aujourd'hui prend sa propre teinte
+  // de la gamme froid → chaud, centrée sur la température du jour (le froid reste bleu, la chaleur reste rouge) :
+  // jamais deux tranches voisines qui se ressemblent. La légende donne toujours les chiffres.
+  const GAMME=["#5B2BB5","#3D6FF0","#25B5F2","#14B89A","#6CCB3A","#F2E03A","#F7A21E","#EE6420","#D8302B","#A3123F","#6B0F45"];
+  const rang=t=>t<-2?0:t<2?1:t<6?2:t<10?3:t<14?4:t<18?5:t<22?6:t<26?7:t<30?8:t<34?9:10;
+  const n=(hi-lo)/2+1, mil=lo+Math.floor((n-1)/2)*2; let d0=rang(mil)-Math.floor((n-1)/2); d0=Math.max(0,Math.min(GAMME.length-n,d0));
+  e.classes=[];for(let a=lo,i=0;a<=hi;a+=2,i++)e.classes.push([a,n<=GAMME.length?GAMME[d0+i]:PAL_T[a],a===-10?"−9° et moins":a===38?"38° et plus":(a+" à "+(a+1)+"°").replace(/-/g,"−")]);
 }
 function couleurCarte(v,mode){
   const e=ECHELLES[mode], S=e.stops;
