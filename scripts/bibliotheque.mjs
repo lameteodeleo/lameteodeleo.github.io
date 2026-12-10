@@ -50,6 +50,8 @@ export const MORCEAUX = [
   M("noel", "Vive le vent, boîte à musique", 5, "ion", 100, "0:maj7 | 0:6 | 0:maj7 | 0:6 | 5:maj7 | 0:6 | 2:m9 | 7:13 | 0:maj7 | 0:6 | 0:maj7 | 0:6 | 5:maj7 | 0:6 | 7:13 | 0:maj9", 10, 46, { air: VIVE_LE_VENT, longueur: 64, comp: "arpegeLent", basse: "lent", bat: null, echo: 1, centre: 80, tex: "scintille" }),
   // Nouvel An : l'« Ode à la joie » (Beethoven, 1824, domaine public), en lounge pétillant avec claquements de mains
   M("nouvelan", "Ode à la joie", 2, "ion", 112, "0:6 | 7:9 | 0:6 | 7:9 | 0:6 | 7:9 | 0:6 | 7:9 0:6 | 7:9 | 7:9 0:6 | 7:9 0:6 | 2:m7 7:7 | 0:6 | 7:9 | 0:6 | 7:9 0:maj9", 0, 4, { air: ODE_JOIE, longueur: 64, comp: "lounge", basse: "lounge", bat: "fete", centre: 84 }),
+  M("nouvelan", "Ode à la joie, au coin du feu", 7, "ion", 92, "0:6 | 7:9 | 0:6 | 7:9 | 0:6 | 7:9 | 0:6 | 7:9 0:6 | 7:9 | 7:9 0:6 | 7:9 0:6 | 2:m7 7:7 | 0:6 | 7:9 | 0:6 | 7:9 0:maj9", 0, 24, { air: ODE_JOIE, longueur: 64, comp: "arpege", basse: "lent", bat: "doux", pad: 89, centre: 80 }),
+  M("nouvelan", "Ode à la joie, boîte à musique", 5, "ion", 100, "0:6 | 7:9 | 0:6 | 7:9 | 0:6 | 7:9 | 0:6 | 7:9 0:6 | 7:9 | 7:9 0:6 | 7:9 0:6 | 2:m7 7:7 | 0:6 | 7:9 | 0:6 | 7:9 0:maj9", 10, 46, { air: ODE_JOIE, longueur: 64, comp: "arpegeLent", basse: "lent", bat: null, echo: 1, centre: 84, tex: "scintille" }),
   // Soleil, ciel lumineux : bossa nova ensoleillée
   M("lumineux", "Matin clair", 5, "ion", 124, "0:maj9 | 0:maj9 | 2:m9 7:13 | 4:m7 9:7b9 | 2:m9 | 7:13 | 0:maj9 9:7 | 2:m9 7:7sus", 73, 24),
   M("lumineux", "Terrasse", 2, "ion", 118, "0:maj7 | 5:maj7 | 4:m7 | 9:m7 | 2:m9 | 7:13 | 0:maj9 | 7:7sus", 4, 24),

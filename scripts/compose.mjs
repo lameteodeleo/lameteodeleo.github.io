@@ -39,10 +39,10 @@ const BASSES = [[[0, 0, 1.8], [2.5, 7, 0.9], [3.5, "s", 0.45]], [[0, 0, 0.9], [1
 export function composer({ ambiance = "soleil", genre = "lofi", duree = 16, date = "", intensite = 0.5, sansSax = true, signature = true, numero = null } = {}) {
   if (genre === "biblio") {
     // Fêtes de fin d'année (validé par Léo le 10/12) : du 18 au 25 décembre « Vive le vent », habillé selon le temps
-    // (soleil, pluie ou grisaille, froid) ; du 26 décembre au 1er janvier « Ode à la joie ». Jamais en vigilance orange ou rouge.
+    // (soleil, pluie ou grisaille, froid) ; du 26 décembre au 1er janvier « Ode à la joie », habillée de la même façon. Jamais en vigilance orange ou rouge.
     const md = String(date).slice(5, 10);
     if (ambiance !== "alerte" && md >= "12-18" && md <= "12-25") return composerBiblio({ ambiance: "noel", duree, date, intensite, numero: ["pluie", "gris", "orage", "nuageux"].includes(ambiance) ? 1 : ["froid", "hiver"].includes(ambiance) ? 2 : 0, signature });
-    if (ambiance !== "alerte" && (md >= "12-26" || md === "01-01")) return composerBiblio({ ambiance: "nouvelan", duree, date, intensite, numero: 0, signature });
+    if (ambiance !== "alerte" && (md >= "12-26" || md === "01-01")) return composerBiblio({ ambiance: "nouvelan", duree, date, intensite, numero: ["pluie", "gris", "orage", "nuageux"].includes(ambiance) ? 1 : ["froid", "hiver"].includes(ambiance) ? 2 : 0, signature });
     return composerBiblio({ ambiance, duree, date, intensite, numero, signature });
   }   // signature validée par Léo le 28/11   // le saxophone est retiré (choix de Léo) : la mélodie est jouée au piano électrique
   const amb0 = ANCIENNE[ambiance] || ambiance, nom = STYLES[amb0] ? amb0 : "soleil", S = STYLES[nom], I = Math.max(0, Math.min(1, intensite));
