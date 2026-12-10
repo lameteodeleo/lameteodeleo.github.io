@@ -64,7 +64,7 @@ await b.close();
   const b4 = await chromium.launch();
   for (const f of ["noel", "nouvelan"]) for (const sch of ["dark", "light"]) {
     const p = await b4.newPage({ viewport: { width: 390, height: 1000 }, deviceScaleFactor: 2, colorScheme: sch, timezoneId: "Europe/Paris", locale: "fr-FR" });
-    await p.goto(SITE + "/?robot=apercu&fete=" + f + "&commune=" + encodeURIComponent("Marseille"), { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
+    await p.goto(SITE + "/?robot=apercu&fete=" + f, { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
     console.log("fête", f, sch, await p.evaluate(() => [typeof periodeFete, document.documentElement.dataset.fete || "-", location.search].join(" | ")));
     await p.screenshot({ path: `${OUT}/7-fete-${f}-${sch}.png` });
     await p.close();

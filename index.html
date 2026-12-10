@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-GbZQ4XHWQDUcwiKUFVaC7rEnjDc2UdnBBThZQpYmRVM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-FUrlqtidcWrZCtH23gFrV7KPKcnXIkEtGxR2juFokTE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -868,6 +868,8 @@ html[data-fete] nav.tabs a[aria-current="page"] svg{background:#E9C46A;color:#2a
 
 <script>
 const NOM="La météo de Léo", PSEUDO="@lameteodeleo", CLE="meteoenrire";
+// Aperçu du décor des fêtes (?fete=noel ou nouvelan) : lu tout de suite, avant que l'adresse soit nettoyée
+const FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("fete")}catch(e){return null}})();
 /* Logo : le degré complice (un « ° » qui devient un œil, un clin d'œil et un sourire) */
 const MARK='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#4B3BB8"/><g transform="translate(5.8,6.8) scale(.82)"><g transform="translate(-0.85,3.85)"><circle cx="23" cy="22" r="8" fill="none" stroke="#FFC21A" stroke-width="5"/><line x1="9.50" y1="22.00" x2="4.50" y2="22.00" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="13.45" y1="12.45" x2="9.92" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="23.00" y1="8.50" x2="23.00" y2="3.50" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="32.55" y1="12.45" x2="36.08" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><path d="M16.25 39.5q17 15 34 0" fill="none" stroke="#FFC21A" stroke-width="5" stroke-linecap="round"/><path d="M42.0 24q5.5-6.5 11 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></g></g></svg>';
 document.getElementById("mark").innerHTML=MARK;
@@ -4242,7 +4244,7 @@ const CHAPEAU={
   nouvelan:'<svg viewBox="0 0 64 64"><g transform="translate(13,-13) rotate(-14 12 18)"><path d="M12 0 L24 22 H0 Z" fill="#E9C46A" stroke="#2a2258" stroke-width="1" stroke-linejoin="round"/><path d="M6 11 L18 11 M3.3 16.5 L20.7 16.5" stroke="#5B48C8" stroke-width="2"/><rect x="-1.5" y="20.5" width="27" height="4.6" rx="2.3" fill="#fff" stroke="#2a2258" stroke-width="1"/><circle cx="12" cy="-1" r="3.2" fill="#fff" stroke="#2a2258" stroke-width="1"/></g></svg>'};
 // Quelle fête aujourd'hui ? (?fete=noel ou ?fete=nouvelan pour voir le décor en avance, sans rien changer pour les autres)
 function periodeFete(){
-  try{const q=new URLSearchParams(location.search).get("fete");if(q==="noel"||q==="nouvelan")return q;if(q==="aucune")return null}catch(e){}
+  const q=FETE_URL;if(q==="noel"||q==="nouvelan")return q;if(q==="aucune")return null;
   const d=new Date(),md=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   if(md>="12-18"&&md<="12-25")return "noel";
   if(md>="12-26"||md==="01-01")return "nouvelan";
@@ -4298,7 +4300,7 @@ function appliquerFete(){
   // grande carte : liseré doré, flocons ou confettis, petites étoiles
   const hero=$("hero");let de=hero.querySelector(".deco");if(f){if(!de){de=document.createElement("div");de.className="deco";de.setAttribute("aria-hidden","true");hero.prepend(de)}requestAnimationFrame(()=>{de.innerHTML=decoHero(f)})}else if(de)de.remove();
   // bandeau « Spécial fêtes » sous la grande carte
-  let ba=$("bandeauFete");if(f){let dJ=new Date();try{if(new URLSearchParams(location.search).get("fete"))dJ=f==="noel"?new Date(dJ.getFullYear(),11,20,12):new Date(dJ.getFullYear(),11,28,12)}catch(e){}const [k,t]=textesBandeau(f,dJ);const html='<span class="tu">'+ICO_FETE[f]+'</span><span style="flex:1"><span class="k">'+k+'</span><b>'+t+'</b></span><span style="color:var(--muted);font-size:1.3rem" aria-hidden="true">›</span>';
+  let ba=$("bandeauFete");if(f){let dJ=new Date();try{if(FETE_URL)dJ=f==="noel"?new Date(dJ.getFullYear(),11,20,12):new Date(dJ.getFullYear(),11,28,12)}catch(e){}const [k,t]=textesBandeau(f,dJ);const html='<span class="tu">'+ICO_FETE[f]+'</span><span style="flex:1"><span class="k">'+k+'</span><b>'+t+'</b></span><span style="color:var(--muted);font-size:1.3rem" aria-hidden="true">›</span>';
     if(!ba){hero.insertAdjacentHTML("afterend",'<a class="card bandeau-fete" id="bandeauFete" href="#jeu"></a>');ba=$("bandeauFete")}ba.innerHTML=html}else if(ba)ba.remove();
   FETE_ETAT=f;
 }
