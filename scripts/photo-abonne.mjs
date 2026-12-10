@@ -77,46 +77,69 @@ function lireNom(fichier, communes) {
 }
 
 // ---------- Fabrication du mini-Reel ----------
-async function fabriquer(photo, prenom, commune) {
+// Plein écran, jamais de bandes ni de fond flou. La photo remplit la hauteur de l'écran :
+//  - plus large que l'écran (presque toujours) : elle glisse doucement de gauche à droite, on en voit toute la largeur ;
+//  - plus haute que l'écran (rare) : elle remplit la largeur et glisse doucement de haut en bas ;
+//  - panorama très large (plus de 2,2 fois plus large que haut) : elle serait trop agrandie, on la montre en entier sur fond flou.
+// Un léger voile sombre en haut et en bas garde le logo et le prénom bien lisibles sur un ciel clair.
+async function fabriquer(photo, prenom, commune, nom = "photo") {
   await mkdir(OUT, { recursive: true });
-  // Calque : petit logo en haut, « Julie, Aubagne » en bas (vraies polices de l'appli)
-  const b = await chromium.launch({ channel: "chrome" }), pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+  const b = await chromium.launch({ channel: "chrome" });
+  // 1. La photo remise à l'endroit (sens du téléphone) et sans ses informations cachées (lieu, appareil) : Chrome la redessine
+  const pn = await b.newPage();
+  const type = /\.png$/i.test(photo) ? "png" : /\.webp$/i.test(photo) ? "webp" : "jpeg";
+  await pn.setContent(`<img id=i src="data:image/${type};base64,${(await readFile(photo)).toString("base64")}">`);
+  const dataUrl = await pn.evaluate(async () => { const i = document.getElementById("i"); await i.decode(); const m = 3000 / Math.max(i.naturalWidth, i.naturalHeight), k = Math.min(1, m); const c = document.createElement("canvas"); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.93); });
+  const propre = `${OUT}/${nom}-propre.jpg`; await writeFile(propre, Buffer.from(dataUrl.split(",")[1], "base64")); await pn.close();
+  // 2. Le calque : petit logo en haut, « Julie, Aubagne » en bas (vraies polices de l'appli), voiles pour la lisibilité
+  const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   const logo = (await readFile("icons/logo.svg")).toString("base64");
   await pg.setContent(`<!doctype html><html><head><meta charset=utf-8>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Nunito+Sans:opsz,wght@6..12,700&display=swap" rel="stylesheet">
 <style>*{margin:0}html,body{background:transparent;width:1080px;height:1920px;position:relative;font-family:"Nunito Sans",sans-serif;color:#fff}
-.h{position:absolute;top:120px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;font:700 40px "Bricolage Grotesque";text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.vh{position:absolute;top:0;left:0;right:0;height:360px;background:linear-gradient(rgba(10,8,25,.55),rgba(10,8,25,0))}
+.vb{position:absolute;bottom:0;left:0;right:0;height:520px;background:linear-gradient(rgba(10,8,25,0),rgba(10,8,25,.6))}
+.h{position:absolute;top:120px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;font:700 40px "Bricolage Grotesque";text-shadow:0 2px 14px rgba(0,0,0,.5)}
 .h img{width:64px;height:64px;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.3)}.h b{color:#FFC21A}
-.c{position:absolute;bottom:250px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:rgba(29,24,56,.62);padding:20px 38px;border-radius:999px;font-size:44px;white-space:nowrap}
-</style></head><body><div class=h><img src="data:image/svg+xml;base64,${logo}"><span>La météo <b>de Léo</b></span></div>
+.c{position:absolute;bottom:250px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:rgba(29,24,56,.7);padding:20px 38px;border-radius:999px;font-size:44px;white-space:nowrap}
+</style></head><body><div class=vh></div><div class=vb></div><div class=h><img src="data:image/svg+xml;base64,${logo}"><span>La météo <b>de Léo</b></span></div>
 <div class=c><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFC21A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.8"/></svg><span>${prenom}, ${commune}</span></div></body></html>`, { waitUntil: "networkidle" });
   await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(400);
-  await pg.screenshot({ path: `${OUT}/calque.png`, omitBackground: true }); await b.close();
+  const calque = `${OUT}/${nom}-calque.png`; await pg.screenshot({ path: calque, omitBackground: true }); await b.close();
 
-  // La photo en entier (jamais rognée), sur un fond flou de la même photo, avec un zoom très lent
-  const [w0, h0] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", photo]).toString().trim().split(",").map(Number);
-  const f = Math.min(1080 / w0, 1920 / h0), fw = 2 * Math.round(w0 * f / 2), fh = 2 * Math.round(h0 * f / 2), n = SECONDES * 30;
-  const video = [
-    `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:3,eq=brightness=-0.12:saturation=1.1,setsar=1[fond]`,
-    `[0:v]scale=${fw * 2}:${fh * 2},zoompan=z='1+0.05*on/${n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${n}:s=${fw}x${fh}:fps=30,setsar=1[img]`,
-    `[fond]loop=loop=${n}:size=1:start=0,fps=30[fondv]`,
-    `[fondv][img]overlay=(W-w)/2:(H-h)/2:shortest=1[v1]`,
-    `[v1][1:v]overlay=0:0,fade=t=in:st=0:d=0.5,fade=t=out:st=${SECONDES - 0.6}:d=0.6,format=yuv420p[v]`
-  ].join(";");
-  // Musique douce de la bibliothèque (ambiance « douceur »), différente chaque jour
-  const mid = `${OUT}/musique.mid`, wav = `${OUT}/musique.wav`, sortie = `${OUT}/photo.mp4`;
+  // 3. Le mouvement
+  const [w0, h0] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", propre]).toString().trim().split(",").map(Number);
+  const T = SECONDES, ease = `(0.5-0.5*cos(PI*t/${T}))`, ratio = w0 / h0, pair = v => 2 * Math.ceil(v / 2);
+  let image;
+  if (ratio > 2.2) {          // panorama : en entier sur fond flou
+    const fw = 1080, fh = pair(1080 / ratio);
+    image = `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:3,eq=brightness=-0.12,setsar=1[fond];[0:v]scale=${fw}:${fh},setsar=1[img];[fond][img]overlay=(W-w)/2:(H-h)/2[v0]`;
+  } else if (ratio >= 1080 / 1920) {   // plus large que l'écran : glisse de gauche à droite (au moins 6 % de marge pour bouger)
+    const H2 = pair(1920 * 1.06), W2 = pair(Math.max(1080 * 1.06, H2 * ratio));
+    image = `[0:v]scale=${W2}:${H2},setsar=1,crop=1080:1920:x='(iw-ow)*${ease}':y='(ih-oh)/2'[v0]`;
+  } else {                    // plus haute que l'écran : glisse de haut en bas
+    const W2 = pair(1080 * 1.06), H2 = pair(W2 / ratio);
+    image = `[0:v]scale=${W2}:${H2},setsar=1,crop=1080:1920:x='(iw-ow)/2':y='(ih-oh)*${ease}'[v0]`;
+  }
+  const video = `${image};[v0][1:v]overlay=0:0,fade=t=in:st=0:d=0.5,fade=t=out:st=${T - 0.6}:d=0.6,format=yuv420p[v]`;
+  log(`Photo ${w0}×${h0} (${ratio > 2.2 ? "panorama, en entier" : ratio >= 1080 / 1920 ? "glisse de gauche à droite" : "glisse de haut en bas"})`);
+
+  // Musique douce, différente chaque jour : on alterne trois ambiances calmes de la bibliothèque
+  const mid = `${OUT}/${nom}.mid`, wav = `${OUT}/${nom}.wav`, sortie = `${OUT}/${nom}.mp4`;
   let audio = null;
   try {
-    const m = composer({ ambiance: "douceur", genre: "biblio", duree: SECONDES + 1, date: maintenant.jour + "-photo", intensite: 0.4 });
+    const jourN = Math.floor(Date.parse(maintenant.jour) / 864e5), amb = ["douceur", "lumineux", "nuageux"][jourN % 3];
+    const m = composer({ ambiance: amb, genre: "biblio", duree: T + 1, date: maintenant.jour + "-photo", intensite: 0.4, numero: Math.floor(jourN / 3) });
     await writeFile(mid, m.midi);
     const SF = ["/usr/share/sounds/sf3/MuseScore_General_Full.sf3", "/usr/share/sounds/sf3/MuseScore_General.sf3", "/usr/share/sounds/sf2/FluidR3_GM.sf2"].find(x => { try { execFileSync("test", ["-f", x]); return true; } catch { return false; } });
     execFileSync("fluidsynth", ["-ni", "-g", "0.7", "-r", "48000", "-F", wav, SF, mid], { stdio: "ignore" });
     audio = wav; log(`Musique : ${m.resume}`);
   } catch (e) { log(`⚠️ Musique impossible (${String(e.message).slice(0, 80)}) : mini-Reel muet.`); }
-  const X = ["-c:v", "libx264", "-profile:v", "high", "-preset", "veryfast", "-crf", "18", "-g", "60", "-r", "30", "-t", String(SECONDES), "-movflags", "+faststart", "-map_metadata", "-1"];
-  if (audio) ffmpeg(["-i", photo, "-i", `${OUT}/calque.png`, "-i", audio, "-filter_complex", `${video};${mastering({ entree: "2:a", debut: 0.3, fin: SECONDES - 1.2, fondu: 1.2, I: -20, TP: -3 })}`, "-map", "[v]", "-map", "[a]", ...X, "-c:a", "aac", "-b:a", "160k", "-ar", "48000", sortie]);
-  else ffmpeg(["-i", photo, "-i", `${OUT}/calque.png`, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-filter_complex", video, "-map", "[v]", "-map", "2:a", ...X, "-c:a", "aac", "-b:a", "128k", sortie]);
-  ffmpeg(["-ss", "4", "-i", sortie, "-frames:v", "1", `${OUT}/apercu.jpg`]);
+  const I = ["-loop", "1", "-framerate", "30", "-t", String(T), "-i", propre, "-i", calque];
+  const X = ["-c:v", "libx264", "-profile:v", "high", "-preset", "veryfast", "-crf", "18", "-g", "60", "-r", "30", "-t", String(T), "-movflags", "+faststart", "-map_metadata", "-1"];
+  if (audio) ffmpeg([...I, "-i", audio, "-filter_complex", `${video};${mastering({ entree: "2:a", debut: 0.3, fin: T - 1.2, fondu: 1.2, I: -20, TP: -3 })}`, "-map", "[v]", "-map", "[a]", ...X, "-c:a", "aac", "-b:a", "160k", "-ar", "48000", sortie]);
+  else ffmpeg([...I, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-filter_complex", video, "-map", "[v]", "-map", "2:a", ...X, "-c:a", "aac", "-b:a", "128k", sortie]);
+  for (const s of [0.6, 4, 7.3]) ffmpeg(["-ss", String(s), "-i", sortie, "-frames:v", "1", `${OUT}/${nom}-${String(s).replace(".", "_")}.jpg`]);
   return sortie;
 }
 
@@ -164,7 +187,7 @@ async function principal() {
   log(`Mode ${MODE}, ${maintenant.jour} ${String(Math.floor(maintenant.min / 60)).padStart(2, "0")} h ${String(maintenant.min % 60).padStart(2, "0")} (Paris)`);
   if (MODE === "auto" && !(maintenant.min >= 12 * 60 && maintenant.min < 15 * 60)) { log("Hors du créneau des photos (12 h – 15 h) : rien à faire."); return; }
   // En mode test, on peut essayer sur une photo d'exemple (PHOTO_TEST), sans toucher au dossier des abonnés
-  const L = MODE === "test" && process.env.PHOTO_TEST ? [process.env.PHOTO_TEST] : await enAttente();
+  const L = MODE === "test" && process.env.PHOTO_TEST ? [process.env.PHOTO_TEST.split(",")[0].trim()] : await enAttente();
   log(`Photos en attente : ${L.length ? L.join(", ") : "aucune"}`);
   if (!L.length) return;
   let niveau = 0, communes = [];
@@ -175,12 +198,14 @@ async function principal() {
   log(`Photo choisie : ${fichier} → ${prenom}, ${commune}${connue ? "" : " (commune non reconnue : nom repris tel quel)"}`);
   const tag = "#" + cle(commune);
   const legende = `${MARQUE}${prenom}, à ${commune}. Merci ${prenom} 😊\n\nVous aussi, envoyez-nous votre photo du ciel en message privé.\n\n#meteo #bouchesdurhone #provence #ciel ${tag}`;
+  // En mode test, toutes les photos d'essai (séparées par des virgules) sont préparées, pour comparer les formats
+  if (MODE === "test" && process.env.PHOTO_TEST && process.env.PHOTO_TEST.includes(",")) for (const [k, f] of process.env.PHOTO_TEST.split(",").slice(1).entries()) await fabriquer(f.trim(), prenom, commune, `essai${k + 2}`);
   const video = await fabriquer(chemin, prenom, commune);
   log(`Mini-Reel prêt : ${video}\nLégende :\n${legende}`);
   if (MODE === "test") {
-    await mkdir("demos/photos", { recursive: true });
-    execFileSync("cp", [video, "demos/photos/apercu.mp4"]); execFileSync("cp", [`${OUT}/apercu.jpg`, "demos/photos/apercu.jpg"]);
-    await writeFile("demos/photos/legende.txt", legende + "\n");
+    await mkdir("demos/photos/apercu", { recursive: true });
+    execFileSync("sh", ["-c", `cp ${OUT}/*.mp4 ${OUT}/*-[0-9]*.jpg demos/photos/apercu/`]);
+    await writeFile("demos/photos/apercu/legende.txt", legende + "\n");
     log("Mode test : rien n'est publié, la photo reste dans le dossier."); return;
   }
   if (!TOKEN) throw new Error("La clé META_PAGE_TOKEN est absente des secrets GitHub.");
