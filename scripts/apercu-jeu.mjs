@@ -101,7 +101,7 @@ await b.close();
   for (const sch of ["dark", "light"]) {
     const p = await b6.newPage({ viewport: { width: 390, height: 1100 }, deviceScaleFactor: 2, colorScheme: sch, timezoneId: "Europe/Paris", locale: "fr-FR" });
     p.on("pageerror", e => console.log("erreur page", e.message));
-    await p.goto(SITE + "/?robot=apercu&fete=aucune&vent", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
+    await p.goto(SITE + "/?robot=apercu&fete=aucune", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
     await p.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
     for (const j of [0, 1]) {
       if (j) { await p.click('.day[data-i="1"]'); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true)); }
