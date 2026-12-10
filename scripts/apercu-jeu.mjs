@@ -94,3 +94,16 @@ await b.close();
   }
   await b5.close();
 }
+
+// Aperçu du sens du vent (?vent), sur le vrai site
+{
+  const b6 = await chromium.launch();
+  for (const sch of ["dark", "light"]) {
+    const p = await b6.newPage({ viewport: { width: 390, height: 2400 }, deviceScaleFactor: 2, colorScheme: sch, timezoneId: "Europe/Paris", locale: "fr-FR" });
+    await p.goto(SITE + "/?robot=apercu&fete=aucune&vent", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
+    console.log("vent", sch, await p.evaluate(() => [document.querySelectorAll(".fv").length, document.getElementById("cond")?.innerText, [...document.querySelectorAll(".tile")].map(t => t.innerText.replace(/\n/g, " / ")).find(t => /Rafales/.test(t))].join(" | ")));
+    await p.screenshot({ path: `${OUT}/9-vent-${sch}.png` });
+    await p.close();
+  }
+  await b6.close();
+}

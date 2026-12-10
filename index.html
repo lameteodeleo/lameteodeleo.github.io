@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-3FyIh23D6gtZ+44AGJaUcXuiOHhVExC8uiKzNPzaI7U=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-h0bZjQxs6lwF/7W6bW4Xby1MLL/pkOK2t27WCFvW7+w=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -173,6 +173,8 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .saviez a:hover{text-decoration:underline}
 .btn-ink{border:0;border-radius:999px;padding:7px 14px;background:var(--sun-ink);color:var(--sun);font-weight:800;font-size:.82rem;cursor:pointer;white-space:nowrap}
 /* heures */
+.fv{display:inline-block;width:.85em;height:.85em;vertical-align:-.08em;margin-left:.3em}
+.hour .p .fv{margin:0 2px 0 0;width:11px;height:11px}
 .hours{display:flex;gap:4px;overflow-x:auto;padding:14px 10px;scrollbar-width:none}
 .hours::-webkit-scrollbar{display:none}
 .hwrap{position:relative}
@@ -870,6 +872,10 @@ html[data-fete] nav.tabs a[aria-current="page"] svg{background:#E9C46A;color:#2a
 <script>
 const NOM="La météo de Léo", PSEUDO="@lameteodeleo", CLE="meteoenrire";
 // Aperçu du décor des fêtes (?fete=noel ou nouvelan) : lu tout de suite, avant que l'adresse soit nettoyée
+// Aperçu du sens du vent (?vent) : visible seulement avec ce paramètre tant qu'il n'est pas validé
+const VENT_V=(()=>{try{return new URLSearchParams(location.search).has("vent")}catch(e){return false}})();
+// Flèche du vent : elle montre où va le vent (un vent du nord-ouest pousse vers le sud-est)
+const FLECHE=(d,t)=>d==null?"":'<svg class="fv" viewBox="0 0 24 24" role="img" aria-label="'+(t||"")+'" style="transform:rotate('+Math.round(d+180)+'deg)"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("fete")}catch(e){return null}})();
 /* Logo : le degré complice (un « ° » qui devient un œil, un clin d'œil et un sourire) */
 const MARK='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#4B3BB8"/><g transform="translate(5.8,6.8) scale(.82)"><g transform="translate(-0.85,3.85)"><circle cx="23" cy="22" r="8" fill="none" stroke="#FFC21A" stroke-width="5"/><line x1="9.50" y1="22.00" x2="4.50" y2="22.00" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="13.45" y1="12.45" x2="9.92" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="23.00" y1="8.50" x2="23.00" y2="3.50" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="32.55" y1="12.45" x2="36.08" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><path d="M16.25 39.5q17 15 34 0" fill="none" stroke="#FFC21A" stroke-width="5" stroke-linecap="round"/><path d="M42.0 24q5.5-6.5 11 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></g></g></svg>';
@@ -1515,6 +1521,7 @@ const SCEN={
 let DATA=null;
 const DIR8=["Nord","Nord-est","Est","Sud-est","Sud","Sud-ouest","Ouest","Nord-ouest"];
 const dirTxt=d=>d==null?"Variable":DIR8[Math.round(d/45)%8];
+const dirVentDe=d=>{const t=dirTxt(d);return t==="Variable"?"variable":(/^[EO]/.test(t)?"d'":"du ")+t.toLowerCase()};
 const enReel=()=>DATA&&!st.demo;
 /* ---------- Vigilances officielles de Météo-France ----------
    Orange ou rouge : l'humour s'efface, seules les consignes restent. Jaune : un simple rappel. */
@@ -1678,7 +1685,7 @@ function prochainesHeures(c){
     const d=new Date(t), hh=d.getHours();let type=classer(codeFiable(code,prob,mm),raf,dir,temp,temp);
     // « Maint. » : le ciel à cette minute ; les heures suivantes : le ciel au début de l'heure affichée
     const nuit=estNuit(d,i===0?now.getHours()*60+now.getMinutes():hh*60);if(nuit) type=versNuit(type);
-    return {lbl:i===0?"Maint.":hh+"\u00a0h",h:hh,demain:d.getDate()!==now.getDate(),t:Math.round(temp),type,ico:variante(codeFiable(code,prob,mm),type,nuit),prob:prob==null?0:probAff(prob),raf:Math.round(raf||0)};
+    return {lbl:i===0?"Maint.":hh+"\u00a0h",h:hh,demain:d.getDate()!==now.getDate(),t:Math.round(temp),type,ico:variante(codeFiable(code,prob,mm),type,nuit),prob:prob==null?0:probAff(prob),raf:Math.round(raf||0),deg:dir};
   });
 }
 function heures(m,jour,scenKey){
@@ -2462,7 +2469,7 @@ function render(){
   {const fe=feteDuJour(dayDate(st.jour));$("when").textContent=(st.jour===0?"Aujourd'hui":st.jour===1?"Demain":"Prévision")+" · "+fmt(dayDate(st.jour));$("fete").hidden=!fe;$("fete").innerHTML=fe?UI_ICO.fete+escJ(fe):"";}
   $("hero").dataset.t=m.type;
   $("heroIco").innerHTML=ICONS[m.ico||m.type];
-  $("cond").textContent=LIB[m.ico||m.type]+(m.plNuit&&m.pl>=0.3?" · pluie la nuit":"");
+  $("cond").textContent=LIB[m.ico||m.type]+(m.plNuit&&m.pl>=0.3?" · pluie la nuit":"");if(VENT_V&&/mistral|vent/i.test(m.type+(m.ico||""))&&m.deg!=null)$("cond").insertAdjacentHTML("beforeend",FLECHE(m.deg,"Vent "+dirVentDe(m.deg)));
   const vif=LIVE[c.n];let cur=enReel()&&DATA.par[c.n]&&DATA.par[c.n].cur, quand=null, heroNow=null;
   if(enReel()&&vif&&vif.t>DATA.maj){cur=vif.cur;quand=vif.t}
   if(st.jour===0&&enReel()) liveMaintenant(c);
@@ -2476,7 +2483,7 @@ function render(){
         else if(mx>=0.05&&!["pluie","orage","neige"].includes(tNow)){tNow="pluie";iNow=mx<0.25?"bruine":mx<1?"pluie":"pluieForte"}}}}
     $("tempLbl").textContent=quand?"Maintenant · "+quand.getHours()+" h "+String(quand.getMinutes()).padStart(2,"0"):"Maintenant · "+DATA.maj.getHours()+"\u00a0h";$("temp").textContent=Math.round(cur[0])+"°";
     heroNow={t:Math.round(cur[0]),type:tNow,ico:iNow};
-    $("hero").dataset.t=tNow;$("heroIco").innerHTML=ICONS[iNow];$("cond").textContent=LIB[iNow];
+    $("hero").dataset.t=tNow;$("heroIco").innerHTML=ICONS[iNow];$("cond").textContent=LIB[iNow];if(VENT_V&&/mistral|vent/i.test(tNow+iNow)&&cur[4]!=null)$("cond").insertAdjacentHTML("beforeend",FLECHE(cur[4],"Vent "+dirVentDe(cur[4])));
     // La température actuelle peut sortir de la fourchette prévue : on garde des min/max cohérents avec elle
     m=Object.assign({},m,{feel:Math.round(cur[1]),min:Math.min(m.min,Math.round(cur[0])),max:Math.max(m.max,Math.round(cur[0]))});
   }
@@ -2516,7 +2523,7 @@ function render(){
     if(L)L=L.slice(0,3);   // l'essentiel : 3 lignes au plus
     el.hidden=!(L&&L.length);if(L&&L.length)el.innerHTML=L.map(([k,v])=>"<span><b>"+k+"</b> "+insec(v)+"</span>").join("")}
   $("hours").classList.toggle("trois",!!(hr&&st.jour>=1));
-  if(prochaines) $("hours").innerHTML=prochaines.map(x=>'<div class="hour"><small>'+x.lbl+'</small>'+ICONS[x.ico||x.type]+'<b>'+x.t+'°</b><span class="p"'+(x.prob>=30?' title="Risque de pluie">'+SMALL.drop+x.prob+" %":x.raf>=40?' title="Rafales de vent" style="color:var(--muted)">'+x.raf+" km/h":'>')+'</span></div>').join("");
+  if(prochaines) $("hours").innerHTML=prochaines.map(x=>'<div class="hour"><small>'+x.lbl+'</small>'+ICONS[x.ico||x.type]+'<b>'+x.t+'°</b><span class="p"'+(x.prob>=30?' title="Risque de pluie">'+SMALL.drop+x.prob+" %":x.raf>=40?' title="Rafales de vent" style="color:var(--muted)">'+(VENT_V?FLECHE(x.deg,"Vent "+dirVentDe(x.deg)):"")+x.raf+" km/h":'>')+'</span></div>').join("");
   // Un autre jour que aujourd'hui : trois moments clairs (matin, après-midi, soirée) plutôt que 8 colonnes
   else if(hr&&st.jour>=1){$("hoursTitle").textContent="Le déroulé de la journée";
     const raw=(DATA.par[c.n].h||[])[st.jour]||[], G=[["Matin",[0,1,2]],["Après-midi",[3,4,5]],["Soirée",[6,7]]];
@@ -2547,6 +2554,7 @@ function render(){
   $("detJour").textContent=" · "+(st.jour===0?"aujourd'hui":st.jour===1?"demain":dayDate(st.jour).toLocaleDateString("fr-FR",{weekday:"long"}));
   const sun=soleil(dayDate(st.jour));
   const windTxt=m.type==="mistral"?(m.raf>=60?"Mistral fort":"Mistral"):m.raf>=60?"Vent fort":m.raf>=40?"Vent soutenu":m.raf>=20?"Vent modéré":"Vent faible";
+  const dirDeTuile=VENT_V?(m.dir==="Variable"||!m.dir?"":(/^[EO]/.test(m.dir)?" d'":" du ")+m.dir.toLowerCase().replace("-","\u2011")):null;
   const dirDe=m.type==="mistral"||m.dir==="Variable"||!m.dir?"":(/^[EO]/.test(m.dir)?" d'":" de ")+m.dir.toLowerCase().replace("-","\u2011");
   // Pluie : « 0 mm » avec un risque élevé déroute ; on dit clairement qu'il s'agit de quelques gouttes
   const plV=m.pl>=0.3?fr(m.pl>=10?Math.round(m.pl):m.pl)+" mm":m.prob>=30?"Quelques gouttes":"Pas de pluie";
@@ -2554,7 +2562,7 @@ function render(){
   const tAir=airDuJour(c,m), tMer=merDuJour(c,m), T=[];
   // Du plus consulté au moins consulté : pluie, vent, air, mer, UV, soleil
   T.push('<div class="card tile"><span class="k">'+SMALL.drop+'Pluie</span><span class="v">'+plV+'</span><span class="d">'+plD+'</span></div>');
-  T.push('<div class="card tile"><span class="k">'+SMALL.wind+'Rafales</span><span class="v">'+m.raf+' km/h</span><span class="d">'+windTxt+dirDe+'</span></div>');
+  T.push('<div class="card tile"><span class="k">'+SMALL.wind+'Rafales</span><span class="v">'+m.raf+' km/h'+(VENT_V?FLECHE(m.deg,"Vent"+dirDeTuile):"")+'</span><span class="d">'+windTxt+(VENT_V?dirDeTuile:dirDe)+'</span></div>');
   if(tAir){const [lbl]=AQI(tAir.aqi), pf=pollenFort(tAir.pol);T.push('<div class="card tile"><span class="k">'+CICO.air+"Air</span><span class=\"v\">"+lbl+'</span><span class="d">Indice européen\u00a0'+tAir.aqi+'</span><span class="d">'+(pf?"Pollens "+POLNOM[pf.k]+" "+(pf.niv===2?"élevés":"modérés"):"Pollens faibles")+'</span></div>')}
   if(tMer) T.push('<div class="card tile"><span class="k">'+CICO.mer+'La mer</span><span class="v">'+(tMer.eau!=null?tMer.eau+"°":"–")+'</span><span class="d">Vagues jusqu\'à '+fr(tMer.vague)+' m · '+tMer.zone+'</span></div>');
   T.push('<div class="card tile"><span class="k">'+SMALL.sun+'Indice UV</span><span class="v">'+m.uv+' · '+uvLabel(m.uv)+'</span><div class="uvbar" aria-hidden="true"><i style="left:'+Math.min(100,m.uv/11*100)+'%"></i></div><span class="d">'+(m.uv>=3&&m.uvDe!=null&&m.uvA!=null?'Protection de '+m.uvDe+'&nbsp;h à '+m.uvA+'&nbsp;h':m.uv<3?'Pas&nbsp;de protection nécessaire':(st.jour===0&&estNuit(new Date(),new Date().getHours()*60+new Date().getMinutes())?'Maximum de la journée':'Protection conseillée'))+'</span></div>');
