@@ -11,7 +11,7 @@
 //
 // MODE : "auto" (créneau de 12 h à 15 h), "publier" (maintenant), "test" (préparer l'aperçu sans rien publier).
 import { chromium } from "playwright-core";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFile, writeFile, mkdir, readdir, appendFile, unlink } from "node:fs/promises";
 import { composer, mastering } from "./compose.mjs";
 
@@ -103,7 +103,26 @@ async function fabriquer(photo, prenom, commune, nom = "photo") {
   const pn = await b.newPage();
   const type = /\.png$/i.test(photo) ? "png" : /\.webp$/i.test(photo) ? "webp" : "jpeg";
   await pn.setContent(`<img id=i src="data:image/${type};base64,${(await readFile(photo)).toString("base64")}">`);
-  const dataUrl = await pn.evaluate(async () => { const i = document.getElementById("i"); await i.decode(); const m = 3000 / Math.max(i.naturalWidth, i.naturalHeight), k = Math.min(1, m); const c = document.createElement("canvas"); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.93); });
+  let lu;
+  try { lu = await pn.evaluate(async () => {
+    const i = document.getElementById("i"); await i.decode(); const W = i.naturalWidth, H = i.naturalHeight;
+    const m = 3000 / Math.max(W, H), k = Math.min(1, m); const c = document.createElement("canvas"); c.width = Math.round(W * k); c.height = Math.round(H * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+    // Mesures pour la vérification : luminosité moyenne et contraste (une image noire, blanche ou d'une seule couleur est refusée)
+    const s = document.createElement("canvas"); s.width = 160; s.height = Math.max(1, Math.round(160 * H / W)); const x = s.getContext("2d"); x.drawImage(i, 0, 0, s.width, s.height);
+    const d = x.getImageData(0, 0, s.width, s.height).data; let n = 0, sm = 0, sq = 0;
+    for (let j = 0; j < d.length; j += 4) { const y = 0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2]; sm += y; sq += y * y; n++; }
+    const moy = sm / n; return { W, H, moy, ecart: Math.sqrt(Math.max(0, sq / n - moy * moy)), url: c.toDataURL("image/jpeg", 0.93) };
+  }); } catch (e) { await b.close(); throw new Error("REFUS : le fichier n'est pas une image lisible."); }
+  // Vérification automatique de la photo, avant toute fabrication
+  const refus = [];
+  if (Math.min(lu.W, lu.H) < 700) refus.push(`trop petite (${lu.W}×${lu.H}, il faut au moins 700 pixels de côté)`);
+  if (lu.moy < 18) refus.push("presque entièrement noire");
+  if (lu.moy > 245) refus.push("presque entièrement blanche");
+  if (lu.ecart < 6) refus.push("d'une seule couleur, sans détail");
+  if (Math.max(lu.W, lu.H) / Math.min(lu.W, lu.H) > 4) refus.push("bien trop allongée");
+  log(`Vérification de la photo : ${lu.W}×${lu.H}, luminosité ${Math.round(lu.moy)}, contraste ${Math.round(lu.ecart)} → ${refus.length ? "REFUSÉE" : "bonne"}`);
+  if (refus.length) { await b.close(); throw new Error("REFUS : photo " + refus.join(", ") + "."); }
+  const dataUrl = lu.url;
   const propre = `${OUT}/${nom}-propre.jpg`; await writeFile(propre, Buffer.from(dataUrl.split(",")[1], "base64")); await pn.close();
   // 2. Le calque : petit logo en haut, « Julie, Aubagne » en bas (vraies polices de l'appli), voiles pour la lisibilité
   const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
@@ -154,7 +173,25 @@ async function fabriquer(photo, prenom, commune, nom = "photo") {
   if (audio) ffmpeg([...I, "-i", audio, "-filter_complex", `${video};${mastering({ entree: "2:a", debut: 0.3, fin: T - 1.2, fondu: 1.2, I: -20, TP: -3 })}`, "-map", "[v]", "-map", "[a]", ...X, "-c:a", "aac", "-b:a", "160k", "-ar", "48000", sortie]);
   else ffmpeg([...I, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-filter_complex", video, "-map", "[v]", "-map", "2:a", ...X, "-c:a", "aac", "-b:a", "128k", sortie]);
   for (const s of [0.6, 4, 7.3]) ffmpeg(["-ss", String(s), "-i", sortie, "-frames:v", "1", `${OUT}/${nom}-${String(s).replace(".", "_")}.jpg`]);
+  verifierVideo(sortie, !!audio);
   return sortie;
+}
+// Vérification automatique du mini-Reel avant publication : format vertical 1080 × 1920, durée, son, image ni noire ni vide
+function verifierVideo(f, son) {
+  const info = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration", "-of", "json", f]).toString();
+  const j = JSON.parse(info), v = (j.streams || []).find(s => s.codec_type === "video"), a = (j.streams || []).find(s => s.codec_type === "audio"), d = +((j.format || {}).duration || 0);
+  const pb = [];
+  if (!v || v.width !== 1080 || v.height !== 1920) pb.push(`format ${v ? v.width + "×" + v.height : "sans image"} au lieu de 1080×1920`);
+  if (d < SECONDES - 0.5 || d > SECONDES + 0.5) pb.push(`durée ${d.toFixed(1)} s au lieu de ${SECONDES} s`);
+  if (son && !a) pb.push("pas de son");
+  // Luminosité de l'image à 2, 4 et 6 secondes (moyenne de 0 à 255)
+  for (const t of [2, 4, 6]) {
+    const r = spawnSync("ffmpeg", ["-hide_banner", "-ss", String(t), "-i", f, "-frames:v", "1", "-vf", "signalstats,metadata=print:key=lavfi.signalstats.YAVG", "-f", "null", "-"]), y = String(r.stdout) + String(r.stderr);
+    const m = /YAVG=([\d.]+)/.exec(y); const yavg = m ? +m[1] : null;
+    if (yavg != null && (yavg < 12 || yavg > 245)) pb.push(`image ${yavg < 12 ? "noire" : "blanche"} à ${t} s`);
+  }
+  log(`Vérification du mini-Reel : ${v ? v.width + "×" + v.height : "?"}, ${d.toFixed(1)} s, ${a ? "avec son" : "sans son"} → ${pb.length ? "PROBLÈME" : "bon"}`);
+  if (pb.length) throw new Error("REFUS : mini-Reel " + pb.join(", ") + ".");
 }
 
 // ---------- Publication ----------
@@ -218,7 +255,17 @@ async function principal() {
   const legende = `${MARQUE}${prenom}, ${a(commune)}. Merci ${prenom} 😊\n\nVous aussi, envoyez-nous votre photo du ciel en message privé.\n\n#meteo #bouchesdurhone #provence #ciel ${tag}`;
   // En mode test, toutes les photos d'essai (séparées par des virgules) sont préparées, pour comparer les formats
   if (MODE === "test" && process.env.PHOTO_TEST && process.env.PHOTO_TEST.includes(",")) for (const [k, f] of process.env.PHOTO_TEST.split(",").slice(1).entries()) await fabriquer(f.trim(), prenom, commune, `essai${k + 2}`);
-  const video = await fabriquer(chemin, prenom, commune);
+  let video;
+  try { video = await fabriquer(chemin, prenom, commune); }
+  catch (e) {
+    if (!/^REFUS/.test(e.message) || MODE === "test") throw e;
+    // Photo refusée par la vérification : on la met de côté (jamais publiée) et on prévient Léo par e-mail (ticket GitHub)
+    await mkdir(`${DOSSIER}/refusees`, { recursive: true });
+    execFileSync("git", ["mv", chemin, `${DOSSIER}/refusees/${fichier}`]);
+    await appendFile(`${DOSSIER}/refusees/raisons.txt`, `${maintenant.jour} · ${fichier} (${prenom}, ${commune}) : ${e.message.replace(/^REFUS : /, "")}\n`);
+    await writeFile(`${OUT}/refus.txt`, `Photo non publiée : ${prenom}, ${commune}\n\nLa photo « ${fichier} » n'a pas été publiée : ${e.message.replace(/^REFUS : /, "")}\nElle a été mise de côté dans photos/refusees. Vous pouvez renvoyer une autre version.\n`);
+    log(`✘ ${e.message} Photo mise de côté, rien n'est publié.`); return;
+  }
   log(`Mini-Reel prêt : ${video}\nLégende :\n${legende}`);
   if (MODE === "test") {
     await mkdir("demos/photos/apercu", { recursive: true });
@@ -233,7 +280,7 @@ async function principal() {
   if (await dejaPublieeAujourdhui(IG) === true) { log("Une photo d'abonné est déjà parue aujourd'hui : la suivante attendra demain."); return; }
   const echecs = [];
   for (const [r, envoi] of [["instagram", () => envoyerIG(IG, video, legende)], ["facebook", () => envoyerFB(video, legende)]]) {
-    try { log(`✔ Publiée sur ${r} : ${await envoi()}`); } catch (e) { echecs.push(`${r} : ${masque(e.message)}`); log(`✘ ${r} : ${masque(e.message)}`); }
+    try { const lien = await envoi(); if (!lien) throw new Error("publication non confirmée"); log(`✔ Publiée sur ${r} : ${lien}`); } catch (e) { echecs.push(`${r} : ${masque(e.message)}`); log(`✘ ${r} : ${masque(e.message)}`); }
   }
   if (echecs.length < 2) {   // publiée au moins sur un réseau : on la retire du dossier pour ne jamais la republier
     await unlink(`${DOSSIER}/${fichier}`);

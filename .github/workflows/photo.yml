@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: write
+  issues: write      # pour prévenir Léo par e-mail si une photo est refusée
 
 concurrency:
   group: photo-abonne
@@ -67,6 +68,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}
           PHOTO_TEST: ${{ inputs.photo_test }}
+      - name: Prévenir Léo si une photo a été refusée (ticket GitHub = e-mail)
+        if: always() && hashFiles('publication-photo/refus.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --repo "${{ github.repository }}" --title "$(head -n 1 publication-photo/refus.txt)" --body-file publication-photo/refus.txt
       - name: Enregistrer (photo retirée du dossier, ou aperçu de test)
         if: always() && steps.go.outputs.go == 'true' && steps.attente.outputs.n != '0'
         run: |
