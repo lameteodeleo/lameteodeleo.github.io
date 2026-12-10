@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-7gGDqtF/8M7A2EvQuVArZTc5R0t6DdGpmpsF/f2dfl4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-jzJYcrTaRCcBw719obZ5TjJZ+z8+J+xhJvrn7R4PK/8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -758,11 +758,6 @@ details.plus[open] .tiles{margin-top:10px}
       <div class="card kit">
         <span class="sub">Environ 9 secondes, 4 écrans : le chiffre du jour avec une question, le podium des 3 communes qui y répond, le sourire ou le conseil, puis «&nbsp;Votre commune sur le podium&nbsp;?&nbsp;». En vigilance, l'ancien format complet et sérieux. Choisis le réseau : la fin s'adapte.</span>
         <div class="chips" id="reelReseau" role="group" aria-label="Réseau" style="margin-top:10px"><button class="chip" type="button" data-r="instagram" aria-pressed="true">Pour Instagram</button><button class="chip" type="button" data-r="facebook" aria-pressed="false">Pour Facebook</button></div>
-        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span class="sub"><b>Photo du jour</b> (facultatif) : une photo du ciel envoyée en message par un abonné : son message vaut accord (garde-le), car l'appel à photos annonce la publication avec prénom et commune. Pas de visage reconnaissable ni de plaque d'immatriculation ; si la personne demande à retirer sa photo, on la retire. Elle devient le fond de la 1re image, avec son prénom et sa commune.</span>
-          <div class="chips" style="margin-top:8px"><label class="chip" for="photoFich" style="cursor:pointer">Choisir une photo</label><button class="chip" type="button" id="photoSuppr" hidden>Retirer la photo</button></div>
-          <input type="file" id="photoFich" accept="image/*" hidden>
-          <div id="photoZone" hidden style="margin-top:8px"><img id="photoApercu" alt="" style="width:84px;height:150px;object-fit:cover;border-radius:10px;display:block">
-            <input id="photoCredit" type="text" maxlength="40" autocomplete="off" placeholder="Prénom et commune (ex. : Sophie, Rognes)" style="margin-top:8px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit"></div></div>
         <div class="chips" style="margin-top:10px"><button class="chip" type="button" id="reelGo">Créer la vidéo</button></div>
         <div id="reelOut" style="margin-top:10px"></div>
       </div>
@@ -779,7 +774,7 @@ details.plus[open] .tiles{margin-top:10px}
       </div>
     </details>
     <details class="plus">
-      <summary><span>Outils</span><small>contrôle, fiabilité, à la une, tests</small></summary>
+      <summary><span>Outils</span><small>contrôle, fiabilité, tests</small></summary>
       <div style="margin-top:12px">
       <section>
         <div class="sec-h"><h2>Contrôle de l'appli</h2></div>
@@ -791,10 +786,6 @@ details.plus[open] .tiles{margin-top:10px}
         <div class="sec-h"><h2>Fiabilité des prévisions</h2></div>
         <div class="card kit" id="fiab"></div>
       </section>
-      <details class="plus">
-        <summary><span>Stories à la une</span><small>4 couvertures</small></summary>
-        <div class="slides" id="hlBox" style="margin-top:12px"></div>
-      </details>
       <details class="plus">
         <summary><span>Tests</span><small>situations de démonstration</small></summary>
         <div style="margin-top:12px">
@@ -3834,12 +3825,8 @@ async function creerReel(btn){
   if(ext==="webm"){const n=document.createElement("p");n.className="sub";n.textContent="Vidéo au format WebM : si Instagram ne la propose pas, mets Chrome à jour puis recommence (les versions récentes créent un MP4).";out.appendChild(n)}
 }
 $("reelGo").addEventListener("click",e=>creerReel(e.currentTarget));
-/* Photo du jour envoyée par un abonné : gardée seulement le temps de la session, jamais envoyée ailleurs */
-var PHOTO_JOUR=null;function photoCredit(){const e=$("photoCredit"),v=e?(e.value||"").trim():"";return PHOTO_JOUR&&v?v:""}
-$("photoFich").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{PHOTO_JOUR=im;$("photoApercu").src=u;$("photoZone").hidden=false;$("photoSuppr").hidden=false;majLegende()};im.src=u;e.target.value=""});
-$("photoSuppr").addEventListener("click",()=>{PHOTO_JOUR=null;$("photoZone").hidden=true;$("photoSuppr").hidden=true;$("photoCredit").value="";majLegende()});
-$("photoCredit").addEventListener("input",()=>majLegende());
+/* Les photos des abonnés passent par le dossier « photos » et le mini-Reel automatique (plus de photo dans le Reel météo) */
+var PHOTO_JOUR=null;function photoCredit(){return ""}
 document.querySelectorAll("#reelReseau .chip").forEach(b=>b.addEventListener("click",()=>{if(RESEAU!==b.dataset.r){const o=$("reelOut");if(o&&o.innerHTML.trim())o.innerHTML='<p class="sub">Réseau changé : touche «&nbsp;Créer la vidéo&nbsp;» pour la version '+(b.dataset.r==="facebook"?"Facebook":"Instagram")+'.</p>'}
   RESEAU=b.dataset.r;document.querySelectorAll("#reelReseau .chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));majLegende()}));
 async function buildSlides(){
@@ -3971,7 +3958,7 @@ async function buildKit(){
   const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
   $("semaine").innerHTML=bloc("Rythme de publication",'<ul>'+KIT.rythme.map(t=>"<li>"+esc(t)+"</li>").join("")+'</ul>')+
     bloc("Réussir ses Reels",'<ol>'+KIT.reels.map(t=>"<li>"+esc(t)+"</li>").join("")+'</ol>');
-  const hb=$("hlBox");hb.innerHTML="";HL.forEach(([kind,label])=>addSlide(hb,slideHighlight(kind),label,CLE+"-une-"+kind+".jpg","hl"));
+
   kitBuilt=true;
 }
 $("copyCap").addEventListener("click",e=>copyText($("caption").value,e.currentTarget,"Légende copiée !"));
