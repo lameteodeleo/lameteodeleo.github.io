@@ -48,7 +48,7 @@ await b.close();
 // Aperçu du résumé de « Ma météo » (encadré sous les températures) pour quelques communes
 {
   const b3 = await chromium.launch();
-  for (const n of ["Le Puy-Sainte-Réparade", "Marseille", "Arles"]) {
+  for (const n of ["Aix-en-Provence", "Marseille", "Arles"]) {
     const p = await b3.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2, timezoneId: "Europe/Paris", locale: "fr-FR" });
     await p.goto(SITE + "/?robot=apercu&commune=" + encodeURIComponent(n), { waitUntil: "networkidle" }); await p.waitForTimeout(2500);
     const s = await p.$(".hero"); const slug = n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, "-");

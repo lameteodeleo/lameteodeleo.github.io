@@ -1037,7 +1037,7 @@ await writeFile("site/data/meteo.json", JSON.stringify({
 }));
 function r1x(v) { return Math.round(v * 1000) / 1000; }
 // Copie tous les fichiers de l'app (tout sauf les outils et le dossier « site » lui-même)
-const EXCLUS = new Set([".git", ".github", "scripts", "site", "node_modules", "README.md"]);
+const EXCLUS = new Set([".git", ".github", "scripts", "site", "node_modules", "README.md", "demos", "photos"]);   // demos et photos : outils internes, jamais en ligne (les photos des abonnés restent privées jusqu'à leur publication)
 for (const f of await readdir(".")) if (!EXCLUS.has(f)) await cp(f, "site/" + f, { recursive: true });
 const nbPages = await bonus("Pages des communes", () => pagesCommunes(ok, vig));
 if (nbPages) console.log(`Pages pour Google : ${nbPages} adresses dans le plan du site`);
