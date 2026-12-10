@@ -35,6 +35,8 @@ const maintenant = paris(), jourParis = d => paris(new Date(d)).jour;
 const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
 const cle = s => sansAccents(s).toLowerCase().replace(/[^a-z]/g, "");
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+// « à Aubagne », « au Puy-Sainte-Réparade », « aux Pennes-Mirabeau », « à La Ciotat »
+const a = c => /^Le /.test(c) ? "au " + c.slice(3) : /^Les /.test(c) ? "aux " + c.slice(4) : "à " + c;
 
 async function api(chemin, { methode = "GET", params = {}, corps = null, entetes = {}, url = null } = {}) {
   const u = new URL(url || G + chemin);
@@ -213,7 +215,7 @@ async function principal() {
   // Sécurité : sans prénom ni commune reconnue (message d'envoi oublié, mauvais fichier), on ne publie rien
   if (!connue && MODE !== "test") { log(`⚠️ Commune non reconnue pour ${fichier} : rien n'est publié. Renvoyez la photo en écrivant « Prénom, Commune » dans le message.`); return; }
   const tag = "#" + cle(commune);
-  const legende = `${MARQUE}${prenom}, à ${commune}. Merci ${prenom} 😊\n\nVous aussi, envoyez-nous votre photo du ciel en message privé.\n\n#meteo #bouchesdurhone #provence #ciel ${tag}`;
+  const legende = `${MARQUE}${prenom}, ${a(commune)}. Merci ${prenom} 😊\n\nVous aussi, envoyez-nous votre photo du ciel en message privé.\n\n#meteo #bouchesdurhone #provence #ciel ${tag}`;
   // En mode test, toutes les photos d'essai (séparées par des virgules) sont préparées, pour comparer les formats
   if (MODE === "test" && process.env.PHOTO_TEST && process.env.PHOTO_TEST.includes(",")) for (const [k, f] of process.env.PHOTO_TEST.split(",").slice(1).entries()) await fabriquer(f.trim(), prenom, commune, `essai${k + 2}`);
   const video = await fabriquer(chemin, prenom, commune);
