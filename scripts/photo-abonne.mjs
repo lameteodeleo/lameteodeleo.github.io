@@ -64,7 +64,9 @@ async function enAttente() {
   };
   const L = await Promise.all(f.map(async n => ({ n, ...(await info(n)) })));
   for (const x of L) MESSAGES[x.n] = x.msg;
-  return L.sort((a, b) => a.t - b.t || a.n.localeCompare(b.n)).map(x => x.n);
+  // Une photo d'essai (message ou nom commençant par « Test ») n'est jamais publiée : seulement préparée en mode test
+  const essai = x => /^test\b/i.test(x.msg) || /^test/i.test(x.n);
+  return L.filter(x => MODE === "test" || !essai(x)).sort((a, b) => a.t - b.t || a.n.localeCompare(b.n)).map(x => x.n);
 }
 
 // ---------- Prénom et commune : d'abord le message d'envoi (« Julie, Aubagne »), sinon le nom du fichier (julie-aubagne.jpg) ----------
