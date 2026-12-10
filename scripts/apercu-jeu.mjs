@@ -6,12 +6,22 @@ const iso = k => { const d = new Date(Date.now() + k * 864e5); return d.toLocale
 const j = await (await fetch(SITE + "/data/jeu.json?t=" + Date.now())).json();
 let jour = null, st = null; for (const k of [-1, -2]) { const t = j.tx && j.tx[iso(k)]; if (t && Object.keys(t).length) { jour = iso(k); st = Object.keys(t)[0]; break; } }
 console.log("Résultat de test :", jour, st);
+// Audit des mesures : pour chaque jour, combien de stations ont une journée complète, et les heures manquantes
+console.log("Jeu · mise à jour :", j.maj, "· stations :", Object.keys(j.stations || {}).length);
+for (const d of Object.keys(j.h || {}).sort()) {
+  const S = j.h[d], ids = Object.keys(S), compl = ids.filter(id => (j.tx[d] || {})[id] && j.tx[d][id][1]);
+  const manq = ids.filter(id => !compl.includes(id)).map(id => (j.stations[id] || {}).n + " (" + [...Array(16)].map((_, k) => k + 7).filter(h => S[id][h] == null).join(",") + ")");
+  console.log("Jeu", d, ":", ids.length, "stations,", compl.length, "complètes", manq.length ? "· incomplètes : " + manq.join(" ; ") : "");
+}
+const echant = Object.keys(j.tx || {}).sort().slice(-3, -1);
+for (const d of echant) console.log("Jeu max", d, ":", Object.entries(j.tx[d]).slice(0, 8).map(([id, v]) => (j.stations[id] || {}).n + " " + v[0] + "°").join(" · "));
+
 const base = { p: {}, b: { b1: 1, b3: 1 }, mois: { [iso(0).slice(0, 7)]: 44 }, ne: 9, se: 13.5, vr: {} };
 if (jour) { base.p[jour] = { n: "Saint-Cannat", st, v: 6 }; base.vr[jour] = Date.now() - 3 * 36e5; }
 const etats = [["1-avant-de-jouer", base, false], ["2-pari-fait", { ...base, p: { ...base.p, [iso(1)]: { n: "Saint-Cannat", st, v: 9 } } }, false], ["3-points-ouverts", base, true]];
 const b = await chromium.launch();
 for (const [nom, d, ouvrir] of etats) {
-  const p = await b.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
+  const p = await b.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2, timezoneId: "Europe/Paris", locale: "fr-FR" });
   await p.addInitScript(x => { try { localStorage.setItem("meteoenrire-jeu", x); } catch (e) {} }, JSON.stringify(d));
   await p.goto(SITE + "/?robot=apercu", { waitUntil: "networkidle" }); await p.waitForTimeout(2500);
   if (ouvrir) { await p.click("#jeuPts").catch(e => console.log("pas de bouton points", e.message)); await p.waitForTimeout(500); }
@@ -25,7 +35,7 @@ await b.close();
 // Aperçu de « Le 13 secteur par secteur » avec les vraies prévisions (aujourd'hui, puis demain avec un secteur ouvert)
 {
   const b2 = await chromium.launch();
-  const p = await b2.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
+  const p = await b2.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2, timezoneId: "Europe/Paris", locale: "fr-FR" });
   await p.goto(SITE + "/?robot=apercu#secteurs", { waitUntil: "networkidle" }); await p.waitForTimeout(2500);
   let s = await p.$("#sgrid"); if (s) { await s.scrollIntoViewIfNeeded(); await s.screenshot({ path: `${OUT}/4-secteurs-aujourdhui.png` }); }
   await p.click("#mapJ1").catch(() => {}); await p.waitForTimeout(600);
@@ -39,7 +49,7 @@ await b.close();
 {
   const b3 = await chromium.launch();
   for (const n of ["Le Puy-Sainte-Réparade", "Marseille", "Arles"]) {
-    const p = await b3.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2 });
+    const p = await b3.newPage({ viewport: { width: 412, height: 900 }, deviceScaleFactor: 2, timezoneId: "Europe/Paris", locale: "fr-FR" });
     await p.goto(SITE + "/?robot=apercu&commune=" + encodeURIComponent(n), { waitUntil: "networkidle" }); await p.waitForTimeout(2500);
     const s = await p.$(".hero"); const slug = n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, "-");
     if (s) await s.screenshot({ path: `${OUT}/6-resume-${slug}.png` });
