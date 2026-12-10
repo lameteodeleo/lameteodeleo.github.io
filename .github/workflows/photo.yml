@@ -1,0 +1,75 @@
+# La météo de Léo : publication des photos du ciel envoyées par les abonnés (dossier « photos »), en mini-Reel.
+# Après chaque mise à jour météo réussie entre 12 h et 15 h (heure de Paris) : une photo par jour au plus.
+name: Photos des abonnés
+
+on:
+  workflow_run:
+    workflows: ["Mise à jour météo"]
+    types: [completed]
+  schedule:
+    - cron: "40 11 * * *"  # filet de sécurité : 12 h 40 en hiver
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = préparer l'aperçu sans rien publier ; publier = publier maintenant la prochaine photo"
+        type: choice
+        options: [test, publier]
+        default: test
+      photo_test:
+        description: "En mode test : photo d'essai (laisser vide pour prendre la prochaine du dossier)"
+        type: string
+        default: "demos/photos/camille-aubagne.jpg"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: photo-abonne
+  cancel-in-progress: false
+
+jobs:
+  photo:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Est-ce le moment ?
+        id: go
+        run: |
+          hm=$(TZ=Europe/Paris date +%H%M); hm=$((10#$hm)); go=true
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && ! { [ $hm -ge 1200 ] && [ $hm -lt 1500 ]; }; then go=false; fi
+          echo "Heure de Paris : $(TZ=Europe/Paris date '+%H h %M') ; continuer : $go"; echo "go=$go" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.go.outputs.go == 'true'
+      - name: Y a-t-il une photo en attente ?
+        id: attente
+        if: steps.go.outputs.go == 'true'
+        run: |
+          n=$(ls photos 2>/dev/null | grep -icE '\.(jpe?g|png|webp)$' || true)
+          echo "Photos en attente : ${n:-0}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "test" ]; then n=1; fi
+          echo "n=${n:-0}" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.go.outputs.go == 'true' && steps.attente.outputs.n != '0'
+        with:
+          node-version: 20
+      - name: Outils
+        if: steps.go.outputs.go == 'true' && steps.attente.outputs.n != '0'
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1.49.1
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          (sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1)) || echo "Instruments indisponibles"
+      - name: Publier la photo
+        if: steps.go.outputs.go == 'true' && steps.attente.outputs.n != '0'
+        run: node scripts/photo-abonne.mjs
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}
+          PHOTO_TEST: ${{ inputs.photo_test }}
+      - name: Enregistrer (photo retirée du dossier, ou aperçu de test)
+        if: always() && steps.go.outputs.go == 'true' && steps.attente.outputs.n != '0'
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A photos demos/photos
+          git diff --cached --quiet || (git commit -m "Photo d'abonné" && git pull --rebase && git push)

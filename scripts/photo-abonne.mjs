@@ -1,0 +1,201 @@
+// La météo de Léo : publication des photos du ciel envoyées par les abonnés, en mini-Reel (Instagram et Page Facebook).
+//
+// Léo dépose la photo dans le dossier « photos », nommée prénom-commune (ex. : julie-aubagne.jpg).
+// Le robot, entre 12 h et 15 h (heure de Paris), après une mise à jour météo :
+//  - prend la photo la plus ancienne du dossier (une seule par jour, dans l'ordre d'arrivée) ;
+//  - en fait un mini-Reel de 8 secondes : la photo en entier sur un fond flou, léger zoom lent, musique douce,
+//    petit logo en haut et « Julie, Aubagne » en bas ;
+//  - la publie avec la légende « Le ciel du 13 vu par Julie, à Aubagne. Merci Julie 😊 » ;
+//  - puis la retire du dossier (le nom et la date sont notés dans photos/publiees.txt).
+// Jamais un jour de vigilance orange ou rouge, jamais deux photos le même jour.
+//
+// MODE : "auto" (créneau de 12 h à 15 h), "publier" (maintenant), "test" (préparer l'aperçu sans rien publier).
+import { chromium } from "playwright-core";
+import { execFileSync } from "node:child_process";
+import { readFile, writeFile, mkdir, readdir, appendFile, unlink } from "node:fs/promises";
+import { composer, mastering } from "./compose.mjs";
+
+const SITE = process.env.SITE_URL || "https://lameteodeleo.fr/";
+const GV = "v27.0", G = `https://graph.facebook.com/${GV}`;
+const PAGE_ID = "1389664764238207";
+const CLE_SECRET = process.env.META_PAGE_TOKEN || "";
+let TOKEN = CLE_SECRET;
+const MODE = (process.env.MODE || "auto").trim();
+const DOSSIER = "photos", OUT = "publication-photo", SECONDES = 8;
+const MARQUE = "📸 Le ciel du 13 vu par ";   // début de la légende : sert aussi à reconnaître ces Reels (ils ne comptent pas comme le Reel météo)
+const log = (...a) => console.log(...a);
+const masque = s => { let t = String(s); for (const k of [CLE_SECRET, TOKEN]) if (k) t = t.split(k).join("***"); return t; };
+const dodo = ms => new Promise(r => setTimeout(r, ms));
+const ffmpeg = args => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { stdio: "inherit" });
+const paris = (d = new Date()) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d).map(x => [x.type, x.value]));
+  return { jour: `${p.year}-${p.month}-${p.day}`, min: (+p.hour % 24) * 60 + +p.minute };
+};
+const maintenant = paris(), jourParis = d => paris(new Date(d)).jour;
+const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cle = s => sansAccents(s).toLowerCase().replace(/[^a-z]/g, "");
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+async function api(chemin, { methode = "GET", params = {}, corps = null, entetes = {}, url = null } = {}) {
+  const u = new URL(url || G + chemin);
+  if (!url) { for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v); u.searchParams.set("access_token", TOKEN); }
+  for (let essai = 1; ; essai++) {
+    let r, txt;
+    try { r = await fetch(u, { method: methode, body: corps, headers: entetes }); txt = await r.text(); }
+    catch (e) { if (essai < 3) { await dodo(5000 * essai); continue; } throw new Error(`Réseau : ${e.message}`); }
+    let j; try { j = JSON.parse(txt); } catch { j = { brut: txt.slice(0, 300) }; }
+    if (r.ok && !j.error) return j;
+    const err = j.error || {};
+    if ((r.status >= 500 || err.is_transient || [1, 2, 4, 17, 341].includes(err.code)) && essai < 3) { await dodo(8000 * essai); continue; }
+    throw new Error(masque(`Meta ${r.status} : ${err.message || txt.slice(0, 300)} (code ${err.code || "?"})`));
+  }
+}
+
+// ---------- Les photos en attente, dans l'ordre d'arrivée ----------
+async function enAttente() {
+  let f = [];
+  try { f = (await readdir(DOSSIER)).filter(n => /\.(jpe?g|png|webp)$/i.test(n)); } catch { return []; }
+  const repo = process.env.GITHUB_REPOSITORY, gh = process.env.GITHUB_TOKEN;
+  const date = async n => {
+    if (!repo || !gh) return 0;
+    try { const r = await fetch(`https://api.github.com/repos/${repo}/commits?path=${encodeURIComponent(DOSSIER + "/" + n)}&per_page=100`, { headers: { Authorization: `Bearer ${gh}` } }); const j = await r.json(); const d = j.length ? j[j.length - 1].commit.committer.date : null; return d ? Date.parse(d) : 0; }
+    catch { return 0; }
+  };
+  const L = await Promise.all(f.map(async n => ({ n, t: await date(n) })));
+  return L.sort((a, b) => a.t - b.t || a.n.localeCompare(b.n)).map(x => x.n);
+}
+
+// ---------- Prénom et commune à partir du nom du fichier (julie-aubagne.jpg) ----------
+function lireNom(fichier, communes) {
+  const base = fichier.replace(/\.[a-z]+$/i, "").replace(/_/g, "-").trim();
+  const [p, ...reste] = base.split(/[-\s]+/).filter(Boolean);
+  const prenom = cap((p || "").toLowerCase());
+  const k = cle(reste.join(""));
+  const c = communes.find(n => cle(n) === k) || communes.find(n => cle(n.replace(/^Saint/, "St").replace(/-Saint/, "-St")) === k);
+  const commune = c || reste.map(w => cap(w.toLowerCase())).join("-");
+  return { prenom, commune, connue: !!c };
+}
+
+// ---------- Fabrication du mini-Reel ----------
+async function fabriquer(photo, prenom, commune) {
+  await mkdir(OUT, { recursive: true });
+  // Calque : petit logo en haut, « Julie, Aubagne » en bas (vraies polices de l'appli)
+  const b = await chromium.launch({ channel: "chrome" }), pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+  const logo = (await readFile("icons/logo.svg")).toString("base64");
+  await pg.setContent(`<!doctype html><html><head><meta charset=utf-8>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Nunito+Sans:opsz,wght@6..12,700&display=swap" rel="stylesheet">
+<style>*{margin:0}html,body{background:transparent;width:1080px;height:1920px;position:relative;font-family:"Nunito Sans",sans-serif;color:#fff}
+.h{position:absolute;top:120px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;font:700 40px "Bricolage Grotesque";text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.h img{width:64px;height:64px;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.3)}.h b{color:#FFC21A}
+.c{position:absolute;bottom:250px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:rgba(29,24,56,.62);padding:20px 38px;border-radius:999px;font-size:44px;white-space:nowrap}
+</style></head><body><div class=h><img src="data:image/svg+xml;base64,${logo}"><span>La météo <b>de Léo</b></span></div>
+<div class=c><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFC21A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.8" r="3.8"/></svg><span>${prenom}, ${commune}</span></div></body></html>`, { waitUntil: "networkidle" });
+  await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(400);
+  await pg.screenshot({ path: `${OUT}/calque.png`, omitBackground: true }); await b.close();
+
+  // La photo en entier (jamais rognée), sur un fond flou de la même photo, avec un zoom très lent
+  const [w0, h0] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", photo]).toString().trim().split(",").map(Number);
+  const f = Math.min(1080 / w0, 1920 / h0), fw = 2 * Math.round(w0 * f / 2), fh = 2 * Math.round(h0 * f / 2), n = SECONDES * 30;
+  const video = [
+    `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:3,eq=brightness=-0.12:saturation=1.1,setsar=1[fond]`,
+    `[0:v]scale=${fw * 2}:${fh * 2},zoompan=z='1+0.05*on/${n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${n}:s=${fw}x${fh}:fps=30,setsar=1[img]`,
+    `[fond]loop=loop=${n}:size=1:start=0,fps=30[fondv]`,
+    `[fondv][img]overlay=(W-w)/2:(H-h)/2:shortest=1[v1]`,
+    `[v1][1:v]overlay=0:0,fade=t=in:st=0:d=0.5,fade=t=out:st=${SECONDES - 0.6}:d=0.6,format=yuv420p[v]`
+  ].join(";");
+  // Musique douce de la bibliothèque (ambiance « douceur »), différente chaque jour
+  const mid = `${OUT}/musique.mid`, wav = `${OUT}/musique.wav`, sortie = `${OUT}/photo.mp4`;
+  let audio = null;
+  try {
+    const m = composer({ ambiance: "douceur", genre: "biblio", duree: SECONDES + 1, date: maintenant.jour + "-photo", intensite: 0.4 });
+    await writeFile(mid, m.midi);
+    const SF = ["/usr/share/sounds/sf3/MuseScore_General_Full.sf3", "/usr/share/sounds/sf3/MuseScore_General.sf3", "/usr/share/sounds/sf2/FluidR3_GM.sf2"].find(x => { try { execFileSync("test", ["-f", x]); return true; } catch { return false; } });
+    execFileSync("fluidsynth", ["-ni", "-g", "0.7", "-r", "48000", "-F", wav, SF, mid], { stdio: "ignore" });
+    audio = wav; log(`Musique : ${m.resume}`);
+  } catch (e) { log(`⚠️ Musique impossible (${String(e.message).slice(0, 80)}) : mini-Reel muet.`); }
+  const X = ["-c:v", "libx264", "-profile:v", "high", "-preset", "veryfast", "-crf", "18", "-g", "60", "-r", "30", "-t", String(SECONDES), "-movflags", "+faststart", "-map_metadata", "-1"];
+  if (audio) ffmpeg(["-i", photo, "-i", `${OUT}/calque.png`, "-i", audio, "-filter_complex", `${video};${mastering({ entree: "2:a", debut: 0.3, fin: SECONDES - 1.2, fondu: 1.2, I: -20, TP: -3 })}`, "-map", "[v]", "-map", "[a]", ...X, "-c:a", "aac", "-b:a", "160k", "-ar", "48000", sortie]);
+  else ffmpeg(["-i", photo, "-i", `${OUT}/calque.png`, "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-filter_complex", video, "-map", "[v]", "-map", "2:a", ...X, "-c:a", "aac", "-b:a", "128k", sortie]);
+  ffmpeg(["-ss", "4", "-i", sortie, "-frames:v", "1", `${OUT}/apercu.jpg`]);
+  return sortie;
+}
+
+// ---------- Publication ----------
+async function envoyerIG(IG, fichier, legende) {
+  const c = await api(`/${IG}/media`, { methode: "POST", params: { media_type: "REELS", upload_type: "resumable", caption: legende, share_to_feed: "true" } });
+  const octets = await readFile(fichier);
+  await api(null, { url: c.uri || `https://rupload.facebook.com/ig-api-upload/${GV}/${c.id}`, methode: "POST", corps: octets, entetes: { Authorization: `OAuth ${TOKEN}`, offset: "0", file_size: String(octets.length) } });
+  for (let i = 0; i < 60; i++) {
+    await dodo(10000);
+    const s = await api(`/${c.id}`, { params: { fields: "status_code,status" } });
+    if (s.status_code === "FINISHED") break;
+    if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error(`Instagram a refusé la vidéo : ${s.status || s.status_code}`);
+    if (i === 59) throw new Error("Instagram met trop de temps à traiter la vidéo.");
+  }
+  const p = await api(`/${IG}/media_publish`, { methode: "POST", params: { creation_id: c.id } });
+  let lien = ""; try { lien = (await api(`/${p.id}`, { params: { fields: "permalink" } })).permalink || ""; } catch {}
+  return lien || p.id;
+}
+async function envoyerFB(fichier, legende) {
+  const d = await api(`/${PAGE_ID}/video_reels`, { methode: "POST", params: { upload_phase: "start" } });
+  const octets = await readFile(fichier);
+  await api(null, { url: d.upload_url || `https://rupload.facebook.com/video-upload/${GV}/${d.video_id}`, methode: "POST", corps: octets, entetes: { Authorization: `OAuth ${TOKEN}`, offset: "0", file_size: String(octets.length) } });
+  await api(`/${PAGE_ID}/video_reels`, { methode: "POST", params: { upload_phase: "finish", video_id: d.video_id, video_state: "PUBLISHED", description: legende } });
+  return `https://www.facebook.com/reel/${d.video_id}`;
+}
+async function dejaPublieeAujourdhui(IG) {
+  try {
+    const r = await api(`/${IG}/media`, { params: { fields: "caption,timestamp", limit: "10" } });
+    return (r.data || []).some(m => (m.caption || "").startsWith(MARQUE) && jourParis(m.timestamp) === maintenant.jour);
+  } catch (e) { log(`(vérification impossible : ${e.message})`); return null; }
+}
+async function vigilanceForte() {
+  const r = await fetch(SITE + "data/meteo.json?robot=" + Date.now()); const d = await r.json(); const V = d.vigilance;
+  let niveau = 0;
+  if (V) for (const k of ["J", "J1"]) {
+    const P = V[k]; if (!P || !P.fin || new Date(P.fin) <= new Date()) continue;
+    const x = (P.deps || {})["13"] || {};
+    for (const p of [...(x.phen || []), ...((x.cote || {}).phen || [])]) if (p.c >= 3 && !(p.a && new Date(p.a) <= new Date())) niveau = Math.max(niveau, p.c);
+  }
+  return { niveau, communes: (d.communes || []).map(c => c.n) };
+}
+
+async function principal() {
+  log(`Mode ${MODE}, ${maintenant.jour} ${String(Math.floor(maintenant.min / 60)).padStart(2, "0")} h ${String(maintenant.min % 60).padStart(2, "0")} (Paris)`);
+  if (MODE === "auto" && !(maintenant.min >= 12 * 60 && maintenant.min < 15 * 60)) { log("Hors du créneau des photos (12 h – 15 h) : rien à faire."); return; }
+  // En mode test, on peut essayer sur une photo d'exemple (PHOTO_TEST), sans toucher au dossier des abonnés
+  const L = MODE === "test" && process.env.PHOTO_TEST ? [process.env.PHOTO_TEST] : await enAttente();
+  log(`Photos en attente : ${L.length ? L.join(", ") : "aucune"}`);
+  if (!L.length) return;
+  let niveau = 0, communes = [];
+  try { ({ niveau, communes } = await vigilanceForte()); }
+  catch (e) { if (MODE !== "test") { log(`Vigilance illisible (${e.message}) : par prudence, pas de photo maintenant.`); return; } }
+  if (niveau >= 3 && MODE !== "test") { log("Vigilance orange ou rouge dans le 13 : pas de photo aujourd'hui, elle passera un autre jour."); return; }
+  const chemin = L[0].includes("/") ? L[0] : `${DOSSIER}/${L[0]}`, fichier = chemin.split("/").pop(), { prenom, commune, connue } = lireNom(fichier, communes);
+  log(`Photo choisie : ${fichier} → ${prenom}, ${commune}${connue ? "" : " (commune non reconnue : nom repris tel quel)"}`);
+  const tag = "#" + cle(commune);
+  const legende = `${MARQUE}${prenom}, à ${commune}. Merci ${prenom} 😊\n\nVous aussi, envoyez-nous votre photo du ciel en message privé.\n\n#meteo #bouchesdurhone #provence #ciel ${tag}`;
+  const video = await fabriquer(chemin, prenom, commune);
+  log(`Mini-Reel prêt : ${video}\nLégende :\n${legende}`);
+  if (MODE === "test") {
+    await mkdir("demos/photos", { recursive: true });
+    execFileSync("cp", [video, "demos/photos/apercu.mp4"]); execFileSync("cp", [`${OUT}/apercu.jpg`, "demos/photos/apercu.jpg"]);
+    await writeFile("demos/photos/legende.txt", legende + "\n");
+    log("Mode test : rien n'est publié, la photo reste dans le dossier."); return;
+  }
+  if (!TOKEN) throw new Error("La clé META_PAGE_TOKEN est absente des secrets GitHub.");
+  try { const r = await api(`/${PAGE_ID}`, { params: { fields: "access_token" } }); if (r && r.access_token) TOKEN = r.access_token; } catch {}
+  const pg = await api(`/${PAGE_ID}`, { params: { fields: "instagram_business_account{id}" } });
+  const IG = pg.instagram_business_account && pg.instagram_business_account.id;
+  if (await dejaPublieeAujourdhui(IG) === true) { log("Une photo d'abonné est déjà parue aujourd'hui : la suivante attendra demain."); return; }
+  const echecs = [];
+  for (const [r, envoi] of [["instagram", () => envoyerIG(IG, video, legende)], ["facebook", () => envoyerFB(video, legende)]]) {
+    try { log(`✔ Publiée sur ${r} : ${await envoi()}`); } catch (e) { echecs.push(`${r} : ${masque(e.message)}`); log(`✘ ${r} : ${masque(e.message)}`); }
+  }
+  if (echecs.length < 2) {   // publiée au moins sur un réseau : on la retire du dossier pour ne jamais la republier
+    await unlink(`${DOSSIER}/${fichier}`);
+    await appendFile(`${DOSSIER}/publiees.txt`, `${maintenant.jour} · ${prenom}, ${commune} (${fichier})\n`);
+  }
+  if (echecs.length) throw new Error(`Publication incomplète. ${echecs.join(" ; ")}`);
+}
+principal().catch(e => { console.error("ÉCHEC : " + masque(e.message)); process.exit(1); });
