@@ -56,17 +56,27 @@ async function enAttente() {
   let f = [];
   try { f = (await readdir(DOSSIER)).filter(n => /\.(jpe?g|png|webp)$/i.test(n)); } catch { return []; }
   const repo = process.env.GITHUB_REPOSITORY, gh = process.env.GITHUB_TOKEN;
-  const date = async n => {
-    if (!repo || !gh) return 0;
-    try { const r = await fetch(`https://api.github.com/repos/${repo}/commits?path=${encodeURIComponent(DOSSIER + "/" + n)}&per_page=100`, { headers: { Authorization: `Bearer ${gh}` } }); const j = await r.json(); const d = j.length ? j[j.length - 1].commit.committer.date : null; return d ? Date.parse(d) : 0; }
-    catch { return 0; }
+  // Date d'arrivée et message d'envoi (Léo y écrit « Julie, Aubagne » quand il dépose la photo depuis son téléphone)
+  const info = async n => {
+    if (!repo || !gh) return { t: 0, msg: "" };
+    try { const r = await fetch(`https://api.github.com/repos/${repo}/commits?path=${encodeURIComponent(DOSSIER + "/" + n)}&per_page=100`, { headers: { Authorization: `Bearer ${gh}` } }); const j = await r.json(); const c = j.length ? j[j.length - 1].commit : null; return { t: c ? Date.parse(c.committer.date) : 0, msg: c ? c.message.split("\n")[0].trim() : "" }; }
+    catch { return { t: 0, msg: "" }; }
   };
-  const L = await Promise.all(f.map(async n => ({ n, t: await date(n) })));
+  const L = await Promise.all(f.map(async n => ({ n, ...(await info(n)) })));
+  for (const x of L) MESSAGES[x.n] = x.msg;
   return L.sort((a, b) => a.t - b.t || a.n.localeCompare(b.n)).map(x => x.n);
 }
 
-// ---------- Prénom et commune à partir du nom du fichier (julie-aubagne.jpg) ----------
+// ---------- Prénom et commune : d'abord le message d'envoi (« Julie, Aubagne »), sinon le nom du fichier (julie-aubagne.jpg) ----------
+const MESSAGES = {};
 function lireNom(fichier, communes) {
+  const msg = (MESSAGES[fichier] || "").replace(/^(add|upload|ajout)\w*\s+files?\s+via\s+upload$/i, "").trim();
+  const mm = msg.includes(",") ? [null, msg.slice(0, msg.indexOf(",")), msg.slice(msg.indexOf(",") + 1)] : msg.match(/^([A-Za-zÀ-ÿ']+)\s+[·–-]\s+(.+)$/);
+  if (mm) {
+    const prenom = cap(mm[1].trim().toLowerCase().replace(/(^|[ -])\S/g, s => s.toUpperCase())), k = cle(mm[2]);
+    const c = communes.find(n => cle(n) === k) || communes.find(n => cle(n.replace(/Saint/g, "St")) === k);
+    return { prenom, commune: c || mm[2].trim(), connue: !!c };
+  }
   const base = fichier.replace(/\.[a-z]+$/i, "").replace(/_/g, "-").trim();
   const [p, ...reste] = base.split(/[-\s]+/).filter(Boolean);
   const prenom = cap((p || "").toLowerCase());
