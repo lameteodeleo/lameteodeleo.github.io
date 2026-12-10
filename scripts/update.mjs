@@ -409,15 +409,15 @@ async function jeu(communes) {
   }
   for (const d of Object.keys(J.h).sort().slice(0, -10)) delete J.h[d];   // 10 jours suffisent
   // Résultat du jour : la max, et « complet » seulement quand les heures de 13 h à 20 h sont mesurées (rien ne peut plus changer).
-  // Une station arrêtée avant d'avoir mesuré le cœur de l'après-midi (12 h à 16 h) : on prend la station voisine la plus proche
-  // qui l'a mesuré (3e valeur = cette station) ; s'il n'y en a aucune à moins de 30 km, pas de résultat (max = null, partie non comptée).
+  // Une station arrêtée avant d'avoir mesuré le cœur de l'après-midi (12 h à 17 h, la max de toute saison) : on prend la station voisine la plus proche
+  // qui l'a mesuré (3e valeur = cette station) ; s'il n'y en a aucune à moins de 15 km (au-delà, la température peut trop différer), pas de résultat (max = null, partie non comptée).
   const tx = {};
   for (const [d, S] of Object.entries(J.h)) {
     tx[d] = {}; const coeur = {};
-    for (const [id, H2] of Object.entries(S)) { const v = Object.values(H2); const plein = v.length >= 12 && [13, 14, 15, 16, 17, 18, 19, 20].every(h => H2[h] != null); coeur[id] = [12, 13, 14, 15, 16].every(h => H2[h] != null); tx[d][id] = [Math.max(...v), plein ? 1 : 0]; }
+    for (const [id, H2] of Object.entries(S)) { const v = Object.values(H2); const plein = v.length >= 12 && [13, 14, 15, 16, 17, 18, 19, 20].every(h => H2[h] != null); coeur[id] = [12, 13, 14, 15, 16, 17].every(h => H2[h] != null); tx[d][id] = [Math.max(...v), plein ? 1 : 0]; }
     for (const id of Object.keys(S)) {
       if (coeur[id]) continue;
-      const s = J.stations[id]; let best = null, d0 = 30;
+      const s = J.stations[id]; let best = null, d0 = 15;
       for (const o of Object.keys(S)) { const so = J.stations[o]; if (o === id || !coeur[o] || !s || !so) continue; const km = distKm(s.lat, s.lon, so.lat, so.lon); if (km < d0) { d0 = km; best = o; } }
       tx[d][id] = best ? [tx[d][best][0], tx[d][best][1], best] : [null, tx[d][id][1]];
     }
