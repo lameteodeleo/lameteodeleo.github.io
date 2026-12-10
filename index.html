@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-jzJYcrTaRCcBw719obZ5TjJZ+z8+J+xhJvrn7R4PK/8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-01CxfYxs+qqzm1Bpr3ccbfxDgRNLAztaWKF2aq0M35s=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1914,7 +1914,7 @@ function raisonSortie(c,m,b){
     else if(av.some(vt)&&!ap.some(vt)) r.push("quand le vent se calme");
     else if(av.some(vt)&&ap.some(vt)) r.push("au calme");
   }
-  if(r.length<2&&J.length>=3&&b.t>=Math.max(...J.map(x=>x.t))-1&&m.max<=16) r.push("au plus doux de la journée");
+  if(r.length<2&&J.length>=3&&b.t>=Math.max(...J.map(x=>x.t))&&m.max<=16) r.push("au plus doux de la journée");   // seulement si c'est vraiment l'heure la plus douce qui reste
   return r.length?", "+r.join(" et "):"";
 }
 function meilleurCreneau(c,m){
@@ -2516,7 +2516,7 @@ function render(){
   T.push('<div class="card tile"><span class="k">'+SMALL.wind+'Rafales</span><span class="v">'+m.raf+' km/h</span><span class="d">'+windTxt+dirDe+'</span></div>');
   if(tAir){const [lbl]=AQI(tAir.aqi), pf=pollenFort(tAir.pol);T.push('<div class="card tile"><span class="k">'+CICO.air+"Air</span><span class=\"v\">"+lbl+'</span><span class="d">Indice européen\u00a0'+tAir.aqi+'</span><span class="d">'+(pf?"Pollens "+POLNOM[pf.k]+" "+(pf.niv===2?"élevés":"modérés"):"Pollens faibles")+'</span></div>')}
   if(tMer) T.push('<div class="card tile"><span class="k">'+CICO.mer+'La mer</span><span class="v">'+(tMer.eau!=null?tMer.eau+"°":"–")+'</span><span class="d">Vagues jusqu\'à '+fr(tMer.vague)+' m · '+tMer.zone+'</span></div>');
-  T.push('<div class="card tile"><span class="k">'+SMALL.sun+'Indice UV</span><span class="v">'+m.uv+' · '+uvLabel(m.uv)+'</span><div class="uvbar" aria-hidden="true"><i style="left:'+Math.min(100,m.uv/11*100)+'%"></i></div><span class="d">'+(m.uv>=3&&m.uvDe!=null&&m.uvA!=null?'Protection de '+m.uvDe+'&nbsp;h à '+m.uvA+'&nbsp;h':m.uv<3?'Pas&nbsp;de&nbsp;protection nécessaire':(st.jour===0&&estNuit(new Date(),new Date().getHours()*60+new Date().getMinutes())?'Maximum de la journée':'Protection conseillée'))+'</span></div>');
+  T.push('<div class="card tile"><span class="k">'+SMALL.sun+'Indice UV</span><span class="v">'+m.uv+' · '+uvLabel(m.uv)+'</span><div class="uvbar" aria-hidden="true"><i style="left:'+Math.min(100,m.uv/11*100)+'%"></i></div><span class="d">'+(m.uv>=3&&m.uvDe!=null&&m.uvA!=null?'Protection de '+m.uvDe+'&nbsp;h à '+m.uvA+'&nbsp;h':m.uv<3?'Pas&nbsp;de protection nécessaire':(st.jour===0&&estNuit(new Date(),new Date().getHours()*60+new Date().getMinutes())?'Maximum de la journée':'Protection conseillée'))+'</span></div>');
   T.push('<div class="card tile"><span class="k">'+SMALL.rise+'Soleil</span><span class="v soleil">'+sun.lever+' <i>→</i> '+sun.coucher+'</span><span class="d">'+sun.duree+' de jour : '+dureeJourDelta(dayDate(st.jour))+'</span><span class="d">'+lune(new Date(dayDate(st.jour).getTime()+12*36e5))+'</span></div>');
   $("tiles").innerHTML=T.join("");
   const cs=conseils(m,c);$("tipsTitre").textContent=cs.titre;
@@ -2566,7 +2566,7 @@ function resumeSecteur(k,j){
 }
 function renderSecListe(){
   const j=mapJour||0;
-  $("sgrid").innerHTML='<div class="card scard sec13"><h3>Secteur par secteur<small>min · max</small></h3>'+ORDRE.map(k=>{
+  $("sgrid").innerHTML='<div class="card scard sec13"><h3>Secteur par secteur<small>'+(j?"demain · ":"")+'min · max</small></h3>'+ORDRE.map(k=>{
     const s=SECTEURS[k], r=resumeSecteur(k,j); if(!r) return "";
     const ouvert=SEC_OUVERT===k;
     let det="";
