@@ -71,3 +71,26 @@ await b.close();
   }
   await b4.close();
 }
+
+// Petits écrans : quelque chose dépasse-t-il de l'écran ? (320, 360, 375 px de large)
+{
+  const b5 = await chromium.launch();
+  for (const w of [320, 360, 375]) for (const f of ["aucune", "noel"]) {
+    const p = await b5.newPage({ viewport: { width: w, height: 700 }, deviceScaleFactor: 2, timezoneId: "Europe/Paris", locale: "fr-FR" });
+    await p.goto(SITE + "/?robot=apercu&fete=" + f, { waitUntil: "networkidle" }); await p.waitForTimeout(2500);
+    const r = await p.evaluate(() => {
+      const out = [];
+      document.querySelectorAll("body *").forEach(el => {
+        const b = el.getBoundingClientRect(); if (!b.width || b.right <= innerWidth + 1) return;
+        let a = el.parentElement, cache = false;
+        while (a) { const s = getComputedStyle(a); if (/(auto|scroll|hidden|clip)/.test(s.overflowX)) { if (a.getBoundingClientRect().right <= innerWidth + 1) { cache = true; break } } a = a.parentElement }
+        if (!cache) out.push((el.id ? "#" + el.id : "") + "." + String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).split(" ")[0] + "<" + el.tagName.toLowerCase() + ">:" + Math.round(b.right));
+      });
+      return { largeurPage: document.documentElement.scrollWidth, ecran: innerWidth, depasse: out.slice(0, 12) };
+    });
+    console.log("petit écran", w, f, JSON.stringify(r));
+    if (f === "aucune") await p.screenshot({ path: `${OUT}/8-petit-${w}.png` });
+    await p.close();
+  }
+  await b5.close();
+}
