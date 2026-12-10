@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-Gei2Flu6TbOoslM8WLqDf9UFKduyM/eJUrznaRBd638=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-ZXCyplHFuh5FKm2KwRw75MzHco71OwpUzXWKyvpiP0k=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -296,9 +296,12 @@ footer{line-height:1.35;text-wrap:pretty}footer span{text-wrap:pretty}
 .sech .sn{min-width:0;display:flex;flex-direction:column;gap:2px}
 .sech .sn b{font-weight:800;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sech .sn small{color:var(--muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sech .lo{color:var(--muted);min-width:2.4em;text-align:right}.sech .hi{font-weight:800;font-size:1.08rem;min-width:34px;text-align:right}
+.sech .lo:not(.gel){color:var(--muted);}.sech .lo{min-width:2.4em;text-align:right}.sech .hi{font-weight:800;font-size:1.08rem;min-width:34px;text-align:right}
 .sech .chev{color:var(--muted);text-align:center;transition:transform .2s}.secl.ouvert .chev{transform:rotate(90deg)}
 .secdet{padding:0 0 8px 44px}.secdet .crow{grid-template-columns:24px 1fr auto auto}.secdet .crow svg{width:24px;height:24px}.secdet .crow:first-child{border-top:1px solid var(--line)}
+.sech .ss::before{content:" · "}
+@media (max-width:380px){.sech{gap:8px;grid-template-columns:28px 1fr auto auto 12px}.sech svg{width:28px;height:28px}.sech .sn b{white-space:normal}.sech .sn small{white-space:normal}.sech .ss{display:block}.sech .ss::before{content:none}}
+.crow .lo.gel,.sech .lo.gel{color:var(--cool);font-weight:700}
 .sectout{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;text-align:left;color:var(--brand);font:inherit;font-weight:700;cursor:pointer}
 .scard h3{margin:0 0 6px;font-family:var(--f-display);font-size:1.05rem;font-weight:700;display:flex;justify-content:space-between;gap:10px}
 .scard h3 small{font-family:var(--f-body);font-weight:700;color:var(--muted);font-size:.8rem}
@@ -2538,7 +2541,7 @@ function renderSecteurs(){
   renderCarte();
   renderSecListe();
 }
-/* « Le 13 secteur par secteur » (validé par Léo le 10/12) : une ligne par secteur, calculée sur toutes ses communes,
+/* « Secteur par secteur » (validé par Léo le 10/12) : une ligne par secteur, calculée sur toutes ses communes,
    qui suit le bouton Aujourd'hui / Demain de la carte. On touche un secteur pour voir ses communes.
    En 2027, chaque ligne affichera aussi les signalements en cours du secteur. */
 let SEC_OUVERT=null, SEC_TOUT=false;
@@ -2550,11 +2553,11 @@ function resumeSecteur(k,j){
   const type=compte(m=>m.type), ico=compte(m=>m.ico||m.type);
   const mn=Math.min(...L.map(m=>m.min)), mx=Math.max(...L.map(m=>m.max));
   const raf=L.map(m=>m.raf||0).sort((a,b)=>a-b)[Math.floor(L.length*.9)]||0;   // 9 communes sur 10 sont sous cette rafale : pas un seul point isolé
-  const pl=Math.max(...L.map(m=>m.pl||0)), venteux=type==="mistral"||type==="vent";
+  const pl=Math.max(...L.map(m=>m.pl||0));
   let mot=SEC_MOT[type]||LIB[ico]||"";
-  if(venteux&&raf>=70) mot+=" fort";
+  // La force du vent se lit dans le chiffre des rafales : pas de « fort » en plus (la ligne tient sur les petits téléphones)
   let suite="";
-  if(raf>=50) suite=raf+"\u00a0km/h";
+  if(raf>=50) suite="rafales\u00a0"+raf+"\u00a0km/h";
   else if((type==="pluie"||type==="averses"||type==="orage")&&pl>=1) suite="jusqu'à "+Math.round(pl)+"\u00a0mm";
   else if(mn<=0) suite="gelée le matin";
   else if(raf<30) suite="vent faible";
@@ -2562,17 +2565,17 @@ function resumeSecteur(k,j){
 }
 function renderSecListe(){
   const j=mapJour||0;
-  $("sgrid").innerHTML='<div class="card scard sec13"><h3>Le 13 secteur par secteur<small>min · max</small></h3>'+ORDRE.map(k=>{
+  $("sgrid").innerHTML='<div class="card scard sec13"><h3>Secteur par secteur<small>min · max</small></h3>'+ORDRE.map(k=>{
     const s=SECTEURS[k], r=resumeSecteur(k,j); if(!r) return "";
     const ouvert=SEC_OUVERT===k;
     let det="";
     if(ouvert){
       const noms=SEC_TOUT?s.c:s.v;
-      det='<div class="secdet">'+noms.map(n=>{const i=idx(n);if(i<0)return "";const m=meteo(COMMUNES[i],st.scen,j);return '<button type="button" class="crow" data-n="'+n+'">'+ICONS[m.ico||m.type]+'<span class="n">'+(NOM_LISTE[n]||n)+'</span><span class="lo">'+m.min+'°</span><span class="hi">'+m.max+'°</span></button>'}).join("")+
+      det='<div class="secdet">'+noms.map(n=>{const i=idx(n);if(i<0)return "";const m=meteo(COMMUNES[i],st.scen,j);return '<button type="button" class="crow" data-n="'+n+'">'+ICONS[m.ico||m.type]+'<span class="n">'+(NOM_LISTE[n]||n)+'</span><span class="lo'+(m.min<=0?' gel':'')+'">'+m.min+'°</span><span class="hi">'+m.max+'°</span></button>'}).join("")+
         (SEC_TOUT||s.c.length<=s.v.length?'':'<button type="button" class="sectout" data-k="'+k+'">Voir les '+s.c.length+'&nbsp;communes ›</button>')+'</div>';
     }
     return '<div class="secl'+(ouvert?' ouvert':'')+'"><button type="button" class="sech" data-k="'+k+'" aria-expanded="'+ouvert+'">'+ICONS[r.ico]+
-      '<span class="sn"><b>'+s.n+'</b><small>'+r.mot+(r.suite?' · '+r.suite:'')+'</small></span><span class="lo">'+r.mn+'°</span><span class="hi">'+r.mx+'°</span><span class="chev" aria-hidden="true">›</span></button>'+det+'</div>';
+      '<span class="sn"><b>'+s.n.replace(" & "," &\u00a0")+'</b><small><span>'+r.mot+'</span>'+(r.suite?'<span class="ss">'+r.suite+'</span>':'')+'</small></span><span class="lo'+(r.mn<=0?' gel':'')+'">'+r.mn+'°</span><span class="hi">'+r.mx+'°</span><span class="chev" aria-hidden="true">›</span></button>'+det+'</div>';
   }).join("")+'</div>';
 }
 /* Carte simplifiée : projection simple, longitude corrigée par le cosinus de la latitude */
