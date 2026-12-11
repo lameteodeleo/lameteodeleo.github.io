@@ -100,7 +100,7 @@ await b.close();
   const b6 = await chromium.launch();
   const p = await b6.newPage({ viewport: { width: 390, height: 900 }, timezoneId: "Europe/Paris", locale: "fr-FR" });
   p.on("pageerror", e => console.log("erreur page", e.message));
-  await p.goto(SITE + "/?robot=apercu&fete=aucune&deux", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
+  await p.goto(SITE + "/?robot=apercu&fete=aucune", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
   for (const j of [0, 1]) {
     const b64 = await p.evaluate(j => { const pj = postJour; postJour = j; STORY_AUTO = "instagram"; try { return slideStory().toDataURL("image/png").split(",")[1]; } finally { STORY_AUTO = null; postJour = pj; } }, j);
     writeFileSync(`${OUT}/11-story-vent-J${j}.png`, Buffer.from(b64, "base64"));
