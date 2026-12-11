@@ -116,3 +116,23 @@ await b.close();
   }
   await b6.close();
 }
+
+// Cartes des températures : avant / après (?cartes), les trois onglets du jour
+{
+  const b6 = await chromium.launch();
+  for (const q of ["", "&cartes"]) {
+    const p = await b6.newPage({ viewport: { width: 390, height: 1100 }, deviceScaleFactor: 2, colorScheme: "dark", timezoneId: "Europe/Paris", locale: "fr-FR" });
+    p.on("pageerror", e => console.log("erreur page", e.message));
+    await p.goto(SITE + "/?robot=apercu&fete=aucune" + q, { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
+    await p.getByRole("button", { name: /Le 13/ }).last().click(); await p.waitForTimeout(1500);
+    for (const [j, m] of [["mapJ0", "now"], ["mapJ0", "temp"], ["mapJ1", "temp"]]) {
+      await p.click("#" + j); await p.waitForTimeout(500);
+      const b = await p.$('#mapMode button[data-m="' + m + '"]'); if (b && await b.isVisible()) { await b.click(); await p.waitForTimeout(1500); } else { console.log("onglet absent", j, m); continue; }
+      const leg = await p.evaluate(() => document.getElementById("mapLeg").innerText.replace(/\s+/g, " ").slice(0, 160));
+      console.log("carte", q ? "après" : "avant", j, m, leg);
+      await (await p.$(".mapcard")).screenshot({ path: `${OUT}/14-carte-${q ? "apres" : "avant"}-${j}-${m}.png` });
+    }
+    await p.close();
+  }
+  await b6.close();
+}
