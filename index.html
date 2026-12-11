@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-TPwdklizXINXCeXrv9RLPQ8W7H/p+A9x7cUej2HGCIA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-9kD1m0jd0y6bGDpr/feqUQP/M7au8IOqrvcOAaU7WSE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -896,7 +896,7 @@ const STORYVENT_V=true;
 const DEUX_V=true;
 // Flèche du vent : elle montre où va le vent (un vent du nord-ouest pousse vers le sud-est)
 const FLECHE=(d,t)=>d==null?"":'<svg class="fv" viewBox="0 0 24 24" role="img" aria-label="'+(t||"")+'" style="transform:rotate('+Math.round(d+180)+'deg)"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const TYPO_V=(()=>{try{return new URLSearchParams(location.search).has("typo")}catch(e){return false}})();   // aperçu du correcteur typographique
+const TYPO_V=true;   // correcteur typographique français sur tout le texte affiché
 const DEFI_URL=(()=>{try{return new URLSearchParams(location.search).get("defi")}catch(e){return null}})();
 const FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("fete")}catch(e){return null}})();
 /* Logo : le degré complice (un « ° » qui devient un œil, un clin d'œil et un sourire) */
