@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-9kD1m0jd0y6bGDpr/feqUQP/M7au8IOqrvcOAaU7WSE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-nWvY9mjFQiaLfoTlCITFjEuVkO97wtxcvEAcKs46Ipw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -897,6 +897,7 @@ const DEUX_V=true;
 // Flèche du vent : elle montre où va le vent (un vent du nord-ouest pousse vers le sud-est)
 const FLECHE=(d,t)=>d==null?"":'<svg class="fv" viewBox="0 0 24 24" role="img" aria-label="'+(t||"")+'" style="transform:rotate('+Math.round(d+180)+'deg)"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const TYPO_V=true;   // correcteur typographique français sur tout le texte affiché
+const CARTES_V=(()=>{try{return new URLSearchParams(location.search).has("cartes")}catch(e){return false}})();   // aperçu : mêmes couleurs sur tous les onglets
 const DEFI_URL=(()=>{try{return new URLSearchParams(location.search).get("defi")}catch(e){return null}})();
 const FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("fete")}catch(e){return null}})();
 /* Logo : le degré complice (un « ° » qui devient un œil, un clin d'œil et un sourire) */
@@ -2850,7 +2851,16 @@ const ECHELLES={
    La légende n'affiche que les tranches présentes ce jour-là. */
 const PAL_T={"-10":"#66308F","-8":"#5E37A3","-6":"#5543B5","-4":"#4B4FC4","-2":"#4561CF","0":"#3A7BD5","2":"#3A97E0","4":"#35B3E2","6":"#2EC4C6","8":"#3CCB9A","10":"#6CD06B","12":"#A6D84E","14":"#D9DC3F","16":"#F6CB36","18":"#F8AE30","20":"#F59A2C","22":"#F2852A","24":"#EE6F29","26":"#E85A28","28":"#E04428","30":"#D3302D","32":"#C42733","34":"#AE1C3D","36":"#951548","38":"#7A1250"};
 const trancheT=v=>Math.max(-10,Math.min(38,Math.floor(v/2)*2));
-function preparerTemp(vals){
+/* Toutes les températures que montrent les cartes aujourd'hui (maintenant, max d'aujourd'hui, max de demain) :
+   une même tranche garde la même couleur d'un onglet à l'autre */
+let PLAGE_T=null;
+function plageTempJour(){const cle=(DATA&&DATA.maj)+"|"+st.scen;if(PLAGE_T&&PLAGE_T.cle===cle)return PLAGE_T.v;const v=[];
+  for(const [nom] of CARTE13.pol){const i=idx(nom);if(i<0)continue;const c=COMMUNES[i];
+    for(const j of [0,1]){try{const m=meteo(c,st.scen,j);if(m&&m.max!=null)v.push(m.max)}catch(e){}}
+    try{const r=DATA&&DATA.par&&DATA.par[c.n];if(r&&r.cur&&r.cur[0]!=null&&nowDispo0())v.push(Math.round(r.cur[0]))}catch(e){}}
+  PLAGE_T={cle,v};return v}
+const nowDispo0=()=>enReel()&&DATA&&DATA.par&&Date.now()-DATA.maj<3*36e5;
+function preparerTemp(vals,ref){
   const e=ECHELLES[mapMode==="now"?"now":"temp"];vals=vals.filter(v=>v!=null);
   if(!vals.length){e.classes=null;return}
   const lo=trancheT(Math.min(...vals)), hi=trancheT(Math.max(...vals));
@@ -2859,8 +2869,10 @@ function preparerTemp(vals){
   // jamais deux tranches voisines qui se ressemblent. La légende donne toujours les chiffres.
   const GAMME=["#5B2BB5","#3D6FF0","#25B5F2","#14B89A","#6CCB3A","#F2E03A","#F7A21E","#EE6420","#D8302B","#A3123F","#6B0F45"];
   const rang=t=>t<-2?0:t<2?1:t<6?2:t<10?3:t<14?4:t<18?5:t<22?6:t<26?7:t<30?8:t<34?9:10;
-  const n=(hi-lo)/2+1, mil=lo+Math.floor((n-1)/2)*2; let d0=rang(mil)-Math.floor((n-1)/2); d0=Math.max(0,Math.min(GAMME.length-n,d0));
-  e.classes=[];for(let a=lo,i=0;a<=hi;a+=2,i++)e.classes.push([a,n<=GAMME.length?GAMME[d0+i]:PAL_T[a],a===-10?"−9° et moins":a===38?"38° et plus":(a+" à "+(a+1)+"°").replace(/-/g,"−")]);
+  // Référence commune à tous les onglets du jour (si fournie) : la couleur d'une tranche ne change pas quand on change d'onglet
+  ref=(ref||[]).filter(v=>v!=null);const rl=ref.length?Math.min(lo,trancheT(Math.min(...ref))):lo, rh=ref.length?Math.max(hi,trancheT(Math.max(...ref))):hi;
+  const n=(rh-rl)/2+1, mil=rl+Math.floor((n-1)/2)*2; let d0=rang(mil)-Math.floor((n-1)/2); d0=Math.max(0,Math.min(GAMME.length-n,d0));
+  e.classes=[];for(let a=lo;a<=hi;a+=2)e.classes.push([a,n<=GAMME.length?GAMME[d0+(a-rl)/2]:PAL_T[a],a===-10?"−9° et moins":a===38?"38° et plus":(a+" à "+(a+1)+"°").replace(/-/g,"−")]);
 }
 function couleurCarte(v,mode){
   const e=ECHELLES[mode], S=e.stops;
@@ -2875,7 +2887,7 @@ function dessinerZones(){
   if(!LMAP||!LFOND) return;
   if(LZONES) LMAP.removeLayer(LZONES);
   const C=LFOND._C, sombre=LFOND._style==="sombre", g=L.layerGroup(), vals=[];
-  if(tempLike()) preparerTemp(CARTE13.pol.map(([nom])=>{const i=idx(nom),m=i>=0?mCarte(COMMUNES[i]):null;return m?m.max:null}));
+  if(tempLike()) preparerTemp(CARTE13.pol.map(([nom])=>{const i=idx(nom),m=i>=0?mCarte(COMMUNES[i]):null;return m?m.max:null}),CARTES_V?plageTempJour():null);
   for(const [nom,...anneaux] of CARTE13.pol){
     const i=idx(nom), m=i>=0?mCarte(COMMUNES[i]):null, v=m?ECHELLES[mapMode].val(m):null, col=couleurCarte(v,mapMode);
     if(v!=null) vals.push({v,nom});
