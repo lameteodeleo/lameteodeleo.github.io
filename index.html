@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-hJrkzcmBwkweA5dBAwrJEs/rlU+mjcYu+8eCivt8GeI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-f95CbUtnBcMRfibdyGVVKU9JwdY6darYMLGXXA+Wgxc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -895,6 +895,7 @@ const STORYVENT_V=true;
 const DEUX_V=true;
 // Flèche du vent : elle montre où va le vent (un vent du nord-ouest pousse vers le sud-est)
 const FLECHE=(d,t)=>d==null?"":'<svg class="fv" viewBox="0 0 24 24" role="img" aria-label="'+(t||"")+'" style="transform:rotate('+Math.round(d+180)+'deg)"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DEFI_URL=(()=>{try{return new URLSearchParams(location.search).get("defi")}catch(e){return null}})();
 const FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("fete")}catch(e){return null}})();
 /* Logo : le degré complice (un « ° » qui devient un œil, un clin d'œil et un sourire) */
 const MARK='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#4B3BB8"/><g transform="translate(5.8,6.8) scale(.82)"><g transform="translate(-0.85,3.85)"><circle cx="23" cy="22" r="8" fill="none" stroke="#FFC21A" stroke-width="5"/><line x1="9.50" y1="22.00" x2="4.50" y2="22.00" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="13.45" y1="12.45" x2="9.92" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="23.00" y1="8.50" x2="23.00" y2="3.50" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="32.55" y1="12.45" x2="36.08" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><path d="M16.25 39.5q17 15 34 0" fill="none" stroke="#FFC21A" stroke-width="5" stroke-linecap="round"/><path d="M42.0 24q5.5-6.5 11 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></g></g></svg>';
@@ -2408,7 +2409,6 @@ function imageJeu(g,res,serie,d){
    Même principe que « Chaud ou froid ? », même station, même mesure. Pronostic modifiable jusqu'à la veille à minuit.
    Aperçu : ?fete=noel ou ?fete=nouvelan, et &defi=pari | jour | resultat pour voir les autres moments. */
 var DEFI_EDIT=false;
-const DEFI_URL=(()=>{try{return new URLSearchParams(location.search).get("defi")}catch(e){return null}})();
 const isoJ=d=>d.toLocaleDateString("sv-SE");
 function defiMaintenant(){
   const n=new Date();if(!FETE_URL||FETE_URL==="aucune")return n;const y=n.getFullYear();
@@ -2417,8 +2417,8 @@ function defiMaintenant(){
   return n}
 function defiDuJour(){
   const now=defiMaintenant(),y=now.getFullYear(),m=now.getMonth()+1,j=now.getDate(),md=String(m).padStart(2,"0")+"-"+String(j).padStart(2,"0");
-  if(md>="12-18"&&md<="12-25")return {k:"noel",titre:"Le Défi de Noël",cible:y+"-12-25",ferme:y+"-12-24",jour:"le jour de Noël",le:"le 25 décembre",lim:"24 décembre",now};
-  if(md>="12-26"||md<="01-02"){const a=m===12?y+1:y;return {k:"nouvelan",titre:"Le Défi du Nouvel An",cible:a+"-01-01",ferme:(a-1)+"-12-31",jour:"le 1er janvier",le:"le 1er janvier",lim:"31 décembre",now}}
+  if(md>="12-18"&&md<="12-25")return {k:"noel",titre:"Le Défi de Noël",cible:y+"-12-25",ferme:y+"-12-24",jour:"le jour de Noël",le:"le 25\u00a0décembre",lim:"24\u00a0décembre",now};
+  if(md>="12-26"||md<="01-02"){const a=m===12?y+1:y;return {k:"nouvelan",titre:"Le Défi du Nouvel An",cible:a+"-01-01",ferme:(a-1)+"-12-31",jour:"le 1er\u00a0janvier",le:"le 1er\u00a0janvier",lim:"31\u00a0décembre",now}}
   return null}
 // Résultat du défi : comme le jeu, seulement une fois la journée mesurée jusqu'à 20 h (aperçu : mesure inventée)
 function resultatDefi(D,g){
@@ -2481,7 +2481,7 @@ function renderDefi(c,id){
     let prop=13;try{if(rest>=0&&rest<=6){const mc=meteo(COMMUNES[idx(nomSt)]||c,st.scen,rest);if(mc&&mc.max!=null)prop=Math.round(mc.max)}}catch(e){}if(g)prop=g.v;
     h+='<div class="js">Quelle température <b>maximale</b> '+D.jour+' à <b>'+escJ(nomSt)+'</b>&nbsp;?</div>'+
       '<div class="choix"><button type="button" id="defiMoins" aria-label="Un degré de moins">−</button><span class="val" id="defiVal">'+prop+'°</span><button type="button" id="defiPlus" aria-label="Un degré de plus">+</button></div>'+
-      '<button type="button" class="go or" id="defiGo">'+(g?'Je change mon pronostic':'Je parie&nbsp;!')+'</button><div class="dpied">Modifiable jusqu\'au '+D.lim+' à minuit · résultat '+D.le+' au soir</div>';
+      '<button type="button" class="go or" id="defiGo">'+(g?'Je change mon pronostic':'Je parie&nbsp;!')+'</button><div class="dpied">Modifiable jusqu\'au '+D.lim+'&nbsp;à&nbsp;minuit · résultat '+D.le+'&nbsp;au&nbsp;soir</div>';
     var val=prop}
   else{h+='<div class="pari">'+D.titre+' est terminé.'+(D.k==="noel"?'<br><span class="r">Rendez-vous le 26 pour le Défi du Nouvel An&nbsp;!</span>':'')+'</div>'}
   box.innerHTML=h;sec.hidden=false;
