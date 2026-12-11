@@ -120,7 +120,7 @@ await b.close();
 // Cartes des températures : avant / après (?cartes), les trois onglets du jour
 {
   const b6 = await chromium.launch();
-  for (const q of ["", "&cartes"]) {
+  for (const q of [""]) {
     const p = await b6.newPage({ viewport: { width: 390, height: 1100 }, deviceScaleFactor: 2, colorScheme: "dark", timezoneId: "Europe/Paris", locale: "fr-FR" });
     p.on("pageerror", e => console.log("erreur page", e.message));
     await p.goto(SITE + "/?robot=apercu&fete=aucune" + q, { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
