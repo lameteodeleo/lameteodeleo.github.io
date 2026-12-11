@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-xLV3f0CUD8w34r6MofJx2HN6FiY0Hyiz3jUxW1nhaIA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-hJrkzcmBwkweA5dBAwrJEs/rlU+mjcYu+8eCivt8GeI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -259,6 +259,13 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .jeu .regl .rl{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .jeu .regl .lg{display:inline-flex;align-items:center;gap:5px}.jeu .regl .lg i{position:static;transform:none;display:inline-block;width:9px;height:9px;border-width:2px}.jeu .regl .lg i.rv{margin-left:6px}
 .jeu .stats{margin-top:8px;font-size:.8rem;color:var(--muted);text-align:center}.jeu .stats b{color:var(--ink)}
+.defi{position:relative;background:linear-gradient(135deg,color-mix(in srgb,#F3D27A 22%,var(--surface)),var(--surface));border:1.5px solid color-mix(in srgb,#E9B949 70%,transparent);box-shadow:0 8px 26px -14px color-mix(in srgb,#E9B949 70%,transparent)}
+.defi .tuile.or{background:linear-gradient(150deg,#FFE7A3,#E9C46A 70%)}.defi .tuile.or svg{width:22px;height:22px}
+.defi .serie.or{background:#E9C46A;color:#2a2258}
+.defi .go.or{background:linear-gradient(135deg,#F3D27A,#E0B54E);color:#2a2258}
+.defi .dpied{margin-top:8px;font-size:.78rem;color:var(--muted);text-align:center}
+.defi .dbtn{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.defi .nbadge.or{border-left-color:#E9B949}
 .jeu .bn{display:inline-flex;align-items:center;gap:6px}.jeu .bn svg{width:18px;height:18px;flex:none}
 .jeu .verdict{font-weight:900;font-size:1.15rem;text-align:center;margin:4px auto 2px;padding:6px 16px;border-radius:999px;width:fit-content}.jeu .verdict{display:flex;align-items:center;justify-content:center}
 .jeu .verdict.vb{background:#FFB020;color:#3A2200}.jeu .verdict.vc{background:#FFD84D;color:#3A2E00}.jeu .verdict.vt{background:#B9C3DA;color:#1E2640}.jeu .verdict.vg{background:#9FD8FF;color:#08304D}
@@ -669,6 +676,10 @@ html[data-fete] nav.tabs a[aria-current="page"] svg{background:#E9C46A;color:#2a
     <section>
       <div class="sec-h"><h2 id="tipsTitre">Les conseils du jour</h2></div>
       <div class="card tips" id="tips"></div>
+    </section>
+
+    <section id="defiSec" hidden>
+      <div class="card jeu defi" id="defi" aria-live="polite"></div>
     </section>
 
     <section id="jeuSec" hidden>
@@ -2393,8 +2404,97 @@ function imageJeu(g,res,serie,d){
   x.font="800 44px "+FD;x.fillStyle=B.white;x.fillText("Et vous, chaud ou froid ?",W/2,1190);x.fillStyle=B.sun;x.fillText("Jouez aussi sur lameteodeleo.fr",W/2,1260);
   x.setTransform(1,0,0,1,0,0);x.textAlign="left";return cv;
 }
+/* ---------- Défis des fêtes : deviner la max du 25 décembre (Noël) ou du 1er janvier (Nouvel An), comparée à la mesure officielle ----------
+   Même principe que « Chaud ou froid ? », même station, même mesure. Pronostic modifiable jusqu'à la veille à minuit.
+   Aperçu : ?fete=noel ou ?fete=nouvelan, et &defi=pari | jour | resultat pour voir les autres moments. */
+var DEFI_EDIT=false;
+const DEFI_URL=(()=>{try{return new URLSearchParams(location.search).get("defi")}catch(e){return null}})();
+const isoJ=d=>d.toLocaleDateString("sv-SE");
+function defiMaintenant(){
+  const n=new Date();if(!FETE_URL||FETE_URL==="aucune")return n;const y=n.getFullYear();
+  if(FETE_URL==="noel")return DEFI_URL==="jour"?new Date(y,11,25,12):DEFI_URL==="resultat"?new Date(y,11,25,21):new Date(y,11,20,12);
+  if(FETE_URL==="nouvelan")return DEFI_URL==="jour"?new Date(y+1,0,1,12):DEFI_URL==="resultat"?new Date(y+1,0,1,21):new Date(y,11,28,12);
+  return n}
+function defiDuJour(){
+  const now=defiMaintenant(),y=now.getFullYear(),m=now.getMonth()+1,j=now.getDate(),md=String(m).padStart(2,"0")+"-"+String(j).padStart(2,"0");
+  if(md>="12-18"&&md<="12-25")return {k:"noel",titre:"Le Défi de Noël",cible:y+"-12-25",ferme:y+"-12-24",jour:"le jour de Noël",le:"le 25 décembre",lim:"24 décembre",now};
+  if(md>="12-26"||md<="01-02"){const a=m===12?y+1:y;return {k:"nouvelan",titre:"Le Défi du Nouvel An",cible:a+"-01-01",ferme:(a-1)+"-12-31",jour:"le 1er janvier",le:"le 1er janvier",lim:"31 décembre",now}}
+  return null}
+// Résultat du défi : comme le jeu, seulement une fois la journée mesurée jusqu'à 20 h (aperçu : mesure inventée)
+function resultatDefi(D,g){
+  if(FETE_URL&&DEFI_URL==="resultat"){const mes=Math.round((g.v-1.4)*10)/10,ecart=Math.round(Math.abs(g.v-mes)*10)/10,v=VERDICTS.find(x=>ecart<=x[0]);return {mes,ecart,titre:v[1],pts:v[2],det:v[3]}}
+  if(FETE_URL)return null;return resultatJeu(D.cible,g)}
+function imageDefi(D,g,res){
+  const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const gr=x.createLinearGradient(0,0,W*.3,H);gr.addColorStop(0,"#2E2470");gr.addColorStop(1,"#15123A");x.fillStyle=gr;x.fillRect(0,0,W,H);
+  const halo=(cx,cy,r,c,a)=>{const h=x.createRadialGradient(cx,cy,0,cx,cy,r);h.addColorStop(0,c);h.addColorStop(1,"rgba(0,0,0,0)");x.globalAlpha=a;x.fillStyle=h;x.fillRect(cx-r,cy-r,2*r,2*r);x.globalAlpha=1};
+  halo(W*.5,700,560,"#F3D27A",.18);halo(W*.12,1780,420,"#8B7CF0",.3);
+  let gs=11;const rnd=()=>(gs=(gs*16807)%2147483647)/2147483647;
+  for(let i=0;i<34;i++){const yy=i%2?30+rnd()*300:1620+rnd()*280,xx=30+rnd()*(W-60),r=i%6===0?3.4:1.3+rnd()*1.3;x.globalAlpha=i%6===0?.95:.3+rnd()*.4;x.fillStyle=i%6===0?"#F3D27A":"#fff";x.beginPath();x.arc(xx,yy,r,0,7);x.fill()}
+  x.globalAlpha=1;x.translate(0,285);
+  drawMark(x,130,130,96,true);logoCanvas(x,200,148,52,B.white,B.sun);x.textAlign="center";
+  x.fillStyle="#F3D27A";x.font="900 92px "+FD;x.fillText(D.titre,W/2,330);
+  x.fillStyle=B.white;x.globalAlpha=.85;x.font="800 38px "+FB;x.fillText("Température max "+D.le.replace(/^le /,"du ")+" · "+g.n,W/2,400);x.globalAlpha=1;
+  if(!res){
+    x.fillStyle="rgba(255,255,255,.1)";rr(x,W/2-260,470,520,330,48);x.fill();x.strokeStyle="#F3D27A";x.lineWidth=5;rr(x,W/2-260,470,520,330,48);x.stroke();
+    x.fillStyle="rgba(255,255,255,.8)";x.font="800 32px "+FB;x.fillText("MON PRONOSTIC",W/2,545);x.fillStyle=B.white;x.font="900 170px "+FD;x.fillText(g.v+"°",W/2,730);
+    x.font="800 50px "+FD;x.fillStyle=B.white;x.fillText("Et vous, vous dites combien ?",W/2,930);
+  }else{
+    [[W/2-230,"MON PRONOSTIC",g.v+"°"],[W/2+230,"MESURE OFFICIELLE",fr(res.mes)+"°"]].forEach(([cx,l,v],i)=>{x.fillStyle="rgba(255,255,255,.1)";rr(x,cx-200,470,400,260,40);x.fill();if(i){x.strokeStyle="#F3D27A";x.lineWidth=5;rr(x,cx-200,470,400,260,40);x.stroke()}
+      x.fillStyle="rgba(255,255,255,.8)";x.font="800 30px "+FB;x.fillText(l,cx,535);x.fillStyle=B.white;x.font="900 120px "+FD;x.fillText(v,cx,670)});
+    x.fillStyle="#F3D27A";rr(x,90,790,W-180,190,48);x.fill();x.fillStyle="#2A2258";x.font="900 76px "+FD;x.fillText(res.titre,W/2,880);
+    x.font="700 38px "+FB;x.fillText(res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"° près":fr(res.ecart)+"° d'écart",W/2,940);
+    x.fillStyle=B.white;x.font="800 42px "+FB;x.fillText("Badge « "+D.titre.replace(/^Le /,"")+" »",W/2,1080);
+  }
+  x.font="800 44px "+FD;x.fillStyle=B.sun;x.fillText("Jouez aussi sur lameteodeleo.fr",W/2,res?1200:1010);
+  x.setTransform(1,0,0,1,0,0);x.textAlign="left";return cv}
+async function partagerDefi(D,g,res,bouton){
+  suivi("defi-"+D.k+(res?"-resultat":"-pari")+"-partage");
+  const t=res?D.titre+" : j'avais dit "+g.v+"°, il a fait "+fr(res.mes)+"° à "+g.n+". Et vous ?":D.titre+" : je dis "+g.v+"° "+D.le+" à "+g.n+". Et vous ?",u="https://lameteodeleo.fr";
+  try{try{await document.fonts.ready}catch(e){}const blob=await new Promise(r=>imageDefi(D,g,res).toBlob(r,"image/png"));
+    const f=new File([blob],D.k==="noel"?"defi-de-noel.png":"defi-du-nouvel-an.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t+" "+u});return}}catch(e){if(e&&e.name==="AbortError")return}
+  if(navigator.share){try{await navigator.share({text:t,url:u});return}catch(e){if(e&&e.name==="AbortError")return}}
+  copyText(t+" "+u,bouton,"Copié !")}
+const BTN_PARTAGE='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>';
+function renderDefi(c,id){
+  const sec=$("defiSec"),box=$("defi");if(!sec)return;const D=defiDuJour();
+  if(!D||(typeof vigilanceForteAuj==="function"&&vigilanceForteAuj())){sec.hidden=true;return}
+  const auj=isoJ(D.now),ouvert=auj<=D.ferme,nomSt=JEU.stations[id].n,d=jeuLire();d.defis=d.defis||{};
+  if(FETE_URL&&DEFI_URL&&!d.defis[D.cible])d.defis[D.cible]={st:id,n:nomSt,v:13,apercu:1};
+  const g=d.defis[D.cible],res=g&&!ouvert?resultatDefi(D,g):null;
+  const rest=Math.round((new Date(D.cible+"T12:00")-new Date(auj+"T12:00"))/864e5);
+  let h='<div class="jh"><span class="jt"><span class="tuile or">'+ICO_FETE[D.k]+'</span>'+D.titre+'</span>'+(rest>0?'<span class="serie or">J-'+rest+'</span>':'')+'</div>';
+  // Le 26 : rappel du résultat de Noël en une ligne, au-dessus du Défi du Nouvel An
+  if(D.k==="nouvelan"){const y=+D.cible.slice(0,4)-1,gn=d.defis[y+"-12-25"],rn=gn&&(FETE_URL?null:resultatJeu(y+"-12-25",gn));
+    if(gn&&rn&&!rn.annule)h+='<div class="pari">Défi de Noël&nbsp;: '+gn.v+'° pour '+fr(rn.mes)+'°&nbsp;mesurés · <b>'+insec(escJ(rn.titre))+'</b></div><div class="sep"></div>'}
+  if(res&&res.annule){h+='<div class="pari">Pas de mesure officielle près de chez vous ce jour-là.<br><span class="r">Le défi n\'a pas pu être départagé, désolé.</span></div>'}
+  else if(res){
+    h+='<div class="js">Résultat '+D.le.replace(/^le /,"du ")+' · '+escJ(g.n)+'</div><div class="duel"><div><small>Vous</small><b>'+g.v+'°</b></div><div class="ref"><small>Mesure officielle</small><b>'+fr(res.mes)+'°</b></div></div>'+reglette(g.v,res.mes)+
+      '<div class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+verdictHTML(res.titre)+'</div><div class="detail">'+(res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"°&nbsp;près":fr(res.ecart)+"°&nbsp;d'écart")+'</div>'+
+      '<div class="nbadge or">Badge gagné&nbsp;: <b>« '+D.titre.replace(/^Le /,"")+' »</b><br><span>Merci d\'avoir joué'+(D.k==="noel"?', et joyeux Noël&nbsp;!':' : bonne année&nbsp;!')+'</span></div>'+
+      '<div style="text-align:center"><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Partager mon résultat</button></div>';
+    d.bf=d.bf||{};if(!d.bf[D.cible]&&!g.apercu){d.bf[D.cible]=auj;jeuEcrire(d);suivi("defi-"+D.k+"-resultat")}}
+  else if(g&&!ouvert){h+='<div class="pari">'+(D.k==="noel"?"Joyeux Noël&nbsp;! ":"Bonne année&nbsp;! ")+'Votre pronostic&nbsp;: <b>'+g.v+'°</b> à '+escJ(g.n)+'<br><span class="r">Le vrai chiffre tombe ce soir, après 20&nbsp;h</span></div>'}
+  else if(g&&!DEFI_EDIT){h+='<div class="pari">Votre pronostic&nbsp;: <b>'+g.v+'°</b> '+D.le+' à '+escJ(g.n)+'<br><span class="r">Résultat '+D.le+' au soir · modifiable jusqu\'au '+D.lim+' à minuit</span></div>'+
+      '<div class="dbtn"><button type="button" class="partage" id="defiModif">Modifier</button><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Partager</button></div>'}
+  else if(ouvert){
+    let prop=13;try{if(rest>=0&&rest<=6){const mc=meteo(COMMUNES[idx(nomSt)]||c,st.scen,rest);if(mc&&mc.max!=null)prop=Math.round(mc.max)}}catch(e){}if(g)prop=g.v;
+    h+='<div class="js">Quelle température <b>maximale</b> '+D.jour+' à <b>'+escJ(nomSt)+'</b>&nbsp;?</div>'+
+      '<div class="choix"><button type="button" id="defiMoins" aria-label="Un degré de moins">−</button><span class="val" id="defiVal">'+prop+'°</span><button type="button" id="defiPlus" aria-label="Un degré de plus">+</button></div>'+
+      '<button type="button" class="go or" id="defiGo">'+(g?'Je change mon pronostic':'Je parie&nbsp;!')+'</button><div class="dpied">Modifiable jusqu\'au '+D.lim+' à minuit · résultat '+D.le+' au soir</div>';
+    var val=prop}
+  else{h+='<div class="pari">'+D.titre+' est terminé.'+(D.k==="noel"?'<br><span class="r">Rendez-vous le 26 pour le Défi du Nouvel An&nbsp;!</span>':'')+'</div>'}
+  box.innerHTML=h;sec.hidden=false;
+  const $$=i=>document.getElementById(i);
+  if($$("defiGo")){const maj=()=>{$$("defiVal").textContent=val+"°"};
+    $$("defiMoins").onclick=()=>{if(val>-15){val--;maj()}};$$("defiPlus").onclick=()=>{if(val<35){val++;maj()}};
+    $$("defiGo").onclick=()=>{const e=jeuLire();e.defis=e.defis||{};const nouveau=!e.defis[D.cible];e.defis[D.cible]={st:id,n:nomSt,v:val};jeuEcrire(e);DEFI_EDIT=false;suivi("defi-"+D.k+(nouveau?"-pari":"-modif"));renderDefi(c,id)}}
+  if($$("defiModif"))$$("defiModif").onclick=()=>{DEFI_EDIT=true;renderDefi(c,id)};
+  if($$("defiPartage"))$$("defiPartage").onclick=()=>partagerDefi(D,g,res,$$("defiPartage"));
+}
 var JEU_OUVERT=false, JEU_STATS=false;
 function renderJeu(){
+  {const ds=$("defiSec");if(ds)ds.hidden=true}
   const sec=$("jeuSec"), box=$("jeu");if(!sec)return;
   const c=COMMUNES[st.c], m0=c&&meteo(c,st.scen,0), m1=c&&meteo(c,st.scen,1);
   const vig=[m0,m1].some(m=>m&&m.alert&&m.alert.niveau>=3);
@@ -2402,6 +2502,7 @@ function renderJeu(){
   if(!enReel()||vig||st.jour!==0){sec.hidden=true;return}
   if(!JEU){sec.hidden=true;chargerJeu();return}
   const id=stationProche(c);if(!id){sec.hidden=true;return}
+  try{renderDefi(c,id)}catch(e){console.warn("Défi des fêtes :",e)}
   const d=jeuLire(), dem=jourISO(1), nomSt=JEU.stations[id].n, serie=serieJeu(d.p);
   const nouveaux=comptesJeu(d);jeuEcrire(d);
   let h='<div class="jh"><span class="jt"><span class="tuile">'+ICO_JEU(THERMO_JEU)+'</span>Chaud ou froid&nbsp;?</span>'+(Object.keys(d.p).length?'<button type="button" class="jpts" id="jeuPts" aria-expanded="'+JEU_STATS+'">'+((d.mois&&d.mois[jourISO(0).slice(0,7)])||0)+'&nbsp;pts&nbsp;›</button>':'')+'</div>';
@@ -4285,7 +4386,7 @@ function textesBandeau(f,d){
     if(j===24&&h>=17)return ["JOYEUX RÉVEILLON !","Belle soirée à tous"];
     const r=25-j;return ["SPÉCIAL FÊTES · J-"+r,r===1?"Dernier jour pour votre pronostic":"Le Défi de Noël est ouvert"];
   }
-  if(j===1)return ["BONNE ANNÉE "+an+" !","Résultat du défi ce soir à 21 h"];
+  if(j===1)return ["BONNE ANNÉE "+an+" !","Résultat du défi ce soir, après 20 h"];
   if(j===31)return ["BONNE SOIRÉE DE RÉVEILLON !","Rendez-vous à minuit"];
   const r=32-j;return ["NOUVEL AN · J-"+r,"Le Défi du Nouvel An est ouvert"];
 }
@@ -4328,7 +4429,7 @@ function appliquerFete(){
   const hero=$("hero");let de=hero.querySelector(".deco");if(f){if(!de){de=document.createElement("div");de.className="deco";de.setAttribute("aria-hidden","true");hero.prepend(de)}requestAnimationFrame(()=>{de.innerHTML=decoHero(f)})}else if(de)de.remove();
   // bandeau « Spécial fêtes » sous la grande carte
   let ba=$("bandeauFete");if(f){let dJ=new Date();try{if(FETE_URL)dJ=f==="noel"?new Date(dJ.getFullYear(),11,20,12):new Date(dJ.getFullYear(),11,28,12)}catch(e){}const [k,t]=textesBandeau(f,dJ);const html='<span class="tu">'+ICO_FETE[f]+'</span><span style="flex:1"><span class="k">'+k+'</span><b>'+t+'</b></span><span style="color:var(--muted);font-size:1.3rem" aria-hidden="true">›</span>';
-    if(!ba){hero.insertAdjacentHTML("afterend",'<a class="card bandeau-fete" id="bandeauFete" href="#jeu"></a>');ba=$("bandeauFete")}ba.innerHTML=html}else if(ba)ba.remove();
+    if(!ba){hero.insertAdjacentHTML("afterend",'<a class="card bandeau-fete" id="bandeauFete" href="#defiSec"></a>');ba=$("bandeauFete")}ba.innerHTML=html}else if(ba)ba.remove();
   FETE_ETAT=f;
 }
 // Passage à minuit (31 → 1er) : si l'appli est ouverte, une gerbe dorée et « Bonne année ! », une seule fois
