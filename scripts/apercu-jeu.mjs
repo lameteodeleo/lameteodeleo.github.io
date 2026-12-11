@@ -95,20 +95,16 @@ await b.close();
   await b5.close();
 }
 
-// Aperçu du sens du vent (?vent), sur le vrai site : aujourd'hui puis demain, détails ouverts
+// Aperçu des cases « Plus de détails » : avant / après (?cases), à Marseille (case Mer) et au Puy-Sainte-Réparade (case UV)
 {
   const b6 = await chromium.launch();
-  for (const sch of ["dark", "light"]) {
-    const p = await b6.newPage({ viewport: { width: 390, height: 1100 }, deviceScaleFactor: 2, colorScheme: sch, timezoneId: "Europe/Paris", locale: "fr-FR" });
+  for (const [w, sch] of [[360, "dark"], [390, "light"]]) for (const com of ["Marseille", "Aix-en-Provence"]) for (const q of ["", "&cases"]) {
+    const p = await b6.newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 2, colorScheme: sch, timezoneId: "Europe/Paris", locale: "fr-FR" });
     p.on("pageerror", e => console.log("erreur page", e.message));
-    await p.goto(SITE + "/?robot=apercu&fete=aucune", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
-    await p.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
-    for (const j of [0, 1]) {
-      if (j) { await p.click('.day[data-i="1"]'); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true)); }
-      console.log("vent", sch, j, await p.evaluate(() => [document.querySelectorAll(".fv").length, document.getElementById("cond")?.innerText, document.getElementById("resume")?.innerText.replace(/\n/g, " / "), [...document.querySelectorAll(".tile")].map(t => t.textContent).find(t => /Rafales/.test(t))].join(" | ")));
-      await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: `${OUT}/9-vent-${sch}-${j}-haut.png` });
-      const t = await p.$(".tile"); if (t) { await t.scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, -150)); await p.screenshot({ path: `${OUT}/9-vent-${sch}-${j}-details.png` }); }
-    }
+    await p.goto(SITE + "/?robot=apercu&fete=aucune&commune=" + encodeURIComponent(com) + q, { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
+    const clip = await p.evaluate(() => { document.querySelectorAll("details").forEach(d => d.open = true); const t = [...document.querySelectorAll(".tile")]; if (!t.length) return null; t[0].scrollIntoView({ block: "start" }); scrollBy(0, -20); const a = t[0].getBoundingClientRect(), z = t.at(-1).getBoundingClientRect(); return { x: 0, y: Math.max(0, a.y - 10), width: innerWidth, height: Math.min(z.bottom - a.y + 20, 900) }; });
+    console.log("cases", w, com, q || "avant", await p.evaluate(() => [...document.querySelectorAll(".tile")].map(t => [...t.children].map(c => c.textContent.trim()).join(" | ")).join(" ## ")));
+    if (clip) await p.screenshot({ path: `${OUT}/10-cases-${w}-${com.slice(0, 3)}-${q ? "apres" : "avant"}.png`, clip });
     await p.close();
   }
   await b6.close();
