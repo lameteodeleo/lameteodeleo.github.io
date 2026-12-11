@@ -95,16 +95,21 @@ await b.close();
   await b5.close();
 }
 
-// Aperçu de la story du matin avec la ligne du vent (?storyvent) : aujourd'hui et demain
+// Aperçu des défis des fêtes : chaque moment (avant le pari, pari fait, jour J, résultat) + images à partager
 {
   const b6 = await chromium.launch();
-  const p = await b6.newPage({ viewport: { width: 390, height: 900 }, timezoneId: "Europe/Paris", locale: "fr-FR" });
-  p.on("pageerror", e => console.log("erreur page", e.message));
-  await p.goto(SITE + "/?robot=apercu&fete=aucune", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
-  for (const j of [0, 1]) {
-    const b64 = await p.evaluate(j => { const pj = postJour; postJour = j; STORY_AUTO = "instagram"; try { return slideStory().toDataURL("image/png").split(",")[1]; } finally { STORY_AUTO = null; postJour = pj; } }, j);
-    writeFileSync(`${OUT}/11-story-vent-J${j}.png`, Buffer.from(b64, "base64"));
-    console.log("story vent J" + j, "ok");
+  for (const f of ["noel", "nouvelan"]) for (const etat of ["", "pari", "jour", "resultat"]) {
+    const p = await b6.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 2, colorScheme: f === "noel" ? "dark" : "light", timezoneId: "Europe/Paris", locale: "fr-FR" });
+    p.on("pageerror", e => console.log("erreur page", e.message));
+    await p.goto(SITE + "/?robot=apercu&commune=Aix-en-Provence&fete=" + f + (etat ? "&defi=" + etat : ""), { waitUntil: "networkidle" }); await p.waitForTimeout(3500);
+    const ok = await p.evaluate(() => { const s = document.getElementById("defiSec"); if (!s || s.hidden) return false; s.scrollIntoView({ block: "center" }); return true; });
+    console.log("défi", f, etat || "avant", ok);
+    if (ok) { const el = await p.$("#defiSec"); await el.screenshot({ path: `${OUT}/12-defi-${f}-${etat || "avant"}.png` }); }
+    if (ok && (etat === "pari" || etat === "resultat")) {
+      const b64 = await p.evaluate(async () => { await document.fonts.ready; const D = defiDuJour(), d = jeuLire(), g = (d.defis && d.defis[D.cible]) || { v: 13, n: "Aix-en-Provence" }; const res = DEFI_URL === "resultat" ? resultatDefi(D, g) : null; return imageDefi(D, g, res).toDataURL("image/png").split(",")[1]; });
+      writeFileSync(`${OUT}/12-defi-${f}-${etat}-image.png`, Buffer.from(b64, "base64"));
+    }
+    await p.close();
   }
   await b6.close();
 }
