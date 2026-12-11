@@ -99,7 +99,7 @@ await b.close();
 {
   const b6 = await chromium.launch();
   const PET = /^(à|au|aux|de|du|des|le|la|les|un|une|en|et|ou|sur|par|pour|dès|vers|avec|sans|ce|sa|son|ses|y|l'|d')$/i;
-  for (const w of [320, 375, 412]) for (const q of ["", "&typo"]) {
+  for (const w of [320, 375, 412]) for (const q of [""]) {
     const p = await b6.newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 2, timezoneId: "Europe/Paris", locale: "fr-FR" });
     p.on("pageerror", e => console.log("erreur page", e.message));
     await p.goto(SITE + "/?robot=apercu&fete=aucune&commune=Marseille" + q, { waitUntil: "networkidle" }); await p.waitForTimeout(3500);
@@ -110,7 +110,7 @@ await b.close();
         for (let i = 0; i < mots.length - 1; i++) if (mots[i + 1][1] - mots[i][1] > 4 && PET.test(mots[i][0])) out.push("« " + mots[i][0] + " » en fin de ligne : " + t.trim().slice(0, 70)); }
       document.querySelectorAll(".wrap *").forEach(e => { if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX === "visible" && e.children.length === 0) deb++ });
       return { out: [...new Set(out)], deb, page: document.documentElement.scrollWidth > innerWidth }; }, PET.source);
-    console.log("typo", w, q ? "après" : "avant", r.out.length, "problème(s)", r.page ? "· DÉBORDEMENT DE PAGE" : "", "\n   " + r.out.slice(0, 12).join("\n   "));
+    console.log("typo", w, "contrôle", r.out.length, "problème(s)", r.page ? "· DÉBORDEMENT DE PAGE" : "", "\n   " + r.out.slice(0, 12).join("\n   "));
     await p.screenshot({ path: `${OUT}/13-typo-${w}-${q ? "apres" : "avant"}.png`, fullPage: true });
     await p.close();
   }
