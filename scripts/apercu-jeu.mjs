@@ -95,20 +95,23 @@ await b.close();
   await b5.close();
 }
 
-// Aperçu des défis des fêtes : chaque moment (avant le pari, pari fait, jour J, résultat) + images à partager
+// Typographie : mots isolés en fin de ligne, avant / après le correcteur (?typo), sur trois tailles d'écran
 {
   const b6 = await chromium.launch();
-  for (const f of ["noel", "nouvelan"]) for (const etat of ["", "pari", "jour", "resultat"]) {
-    const p = await b6.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 2, colorScheme: f === "noel" ? "dark" : "light", timezoneId: "Europe/Paris", locale: "fr-FR" });
+  const PET = /^(à|au|aux|de|du|des|le|la|les|un|une|en|et|ou|sur|par|pour|dès|vers|avec|sans|ce|sa|son|ses|y|l'|d')$/i;
+  for (const w of [320, 375, 412]) for (const q of ["", "&typo"]) {
+    const p = await b6.newPage({ viewport: { width: w, height: 900 }, deviceScaleFactor: 2, timezoneId: "Europe/Paris", locale: "fr-FR" });
     p.on("pageerror", e => console.log("erreur page", e.message));
-    await p.goto(SITE + "/?robot=apercu&commune=Aix-en-Provence&fete=" + f + (etat ? "&defi=" + etat : ""), { waitUntil: "networkidle" }); await p.waitForTimeout(3500);
-    const ok = await p.evaluate(() => { const s = document.getElementById("defiSec"); if (!s || s.hidden) return false; s.scrollIntoView({ block: "center" }); return true; });
-    console.log("défi", f, etat || "avant", ok);
-    if (ok) { const el = await p.$("#defiSec"); await el.screenshot({ path: `${OUT}/12-defi-${f}-${etat || "avant"}.png` }); }
-    if (ok && (etat === "pari" || etat === "resultat")) {
-      const b64 = await p.evaluate(async () => { await document.fonts.ready; const D = defiDuJour(), d = jeuLire(), g = (d.defis && d.defis[D.cible]) || { v: 13, n: "Aix-en-Provence" }; const res = DEFI_URL === "resultat" ? resultatDefi(D, g) : null; return imageDefi(D, g, res).toDataURL("image/png").split(",")[1]; });
-      writeFileSync(`${OUT}/12-defi-${f}-${etat}-image.png`, Buffer.from(b64, "base64"));
-    }
+    await p.goto(SITE + "/?robot=apercu&fete=aucune&commune=Marseille" + q, { waitUntil: "networkidle" }); await p.waitForTimeout(3500);
+    const r = await p.evaluate(src => { const PET = new RegExp(src, "i"); document.querySelectorAll("details").forEach(d => d.open = true); const out = []; let deb = 0;
+      const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+      while ((n = tw.nextNode())) { const el = n.parentElement; if (!el || el.closest("script,style") || !el.offsetParent) continue; const t = n.nodeValue; const re = /\S+/g; let m, mots = [];
+        while ((m = re.exec(t))) { const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length); const rc = rg.getClientRects(); if (!rc.length) continue; mots.push([m[0], rc[0].top, rc.length]); if (rc.length > 1 && /[-‑]/.test(m[0])) out.push("mot coupé : " + m[0]); }
+        for (let i = 0; i < mots.length - 1; i++) if (mots[i + 1][1] - mots[i][1] > 4 && PET.test(mots[i][0])) out.push("« " + mots[i][0] + " » en fin de ligne : " + t.trim().slice(0, 70)); }
+      document.querySelectorAll(".wrap *").forEach(e => { if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX === "visible" && e.children.length === 0) deb++ });
+      return { out: [...new Set(out)], deb, page: document.documentElement.scrollWidth > innerWidth }; }, PET.source);
+    console.log("typo", w, q ? "après" : "avant", r.out.length, "problème(s)", r.page ? "· DÉBORDEMENT DE PAGE" : "", "\n   " + r.out.slice(0, 12).join("\n   "));
+    await p.screenshot({ path: `${OUT}/13-typo-${w}-${q ? "apres" : "avant"}.png`, fullPage: true });
     await p.close();
   }
   await b6.close();
