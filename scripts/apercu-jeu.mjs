@@ -124,7 +124,7 @@ await b.close();
     const p = await b6.newPage({ viewport: { width: 390, height: 1100 }, deviceScaleFactor: 2, colorScheme: "dark", timezoneId: "Europe/Paris", locale: "fr-FR" });
     p.on("pageerror", e => console.log("erreur page", e.message));
     await p.goto(SITE + "/?robot=apercu&fete=aucune" + q, { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
-    console.log("onglet Le 13 :", await p.evaluate(() => { const b = [...document.querySelectorAll("button, a")].filter(e => /^\s*Le 13\s*$/.test(e.textContent) || e.getAttribute("aria-label") === "Le 13").pop(); if (b) b.click(); return !!b; })); await p.waitForTimeout(2000);
+    await p.click("#t-secteurs"); await p.waitForTimeout(2500);
     for (const [j, m] of [["mapJ0", "now"], ["mapJ0", "temp"], ["mapJ1", "temp"]]) {
       await p.click("#" + j); await p.waitForTimeout(500);
       const b = await p.$('#mapMode button[data-m="' + m + '"]'); if (b && await b.isVisible()) { await b.click(); await p.waitForTimeout(1500); } else { console.log("onglet absent", j, m); continue; }
