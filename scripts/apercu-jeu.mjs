@@ -1,5 +1,5 @@
 // Aperçu du jeu sur le site en ligne, dans trois situations (sans rien publier) : captures dans demos/jeu
-import { createRequire } from "module"; import { mkdirSync } from "fs";
+import { createRequire } from "module"; import { mkdirSync, writeFileSync } from "fs";
 const require = createRequire(import.meta.url); const { chromium } = require("playwright-core");
 const SITE = "https://lameteodeleo.fr", OUT = "demos/jeu"; mkdirSync(OUT, { recursive: true });
 const iso = k => { const d = new Date(Date.now() + k * 864e5); return d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }); };
@@ -103,7 +103,7 @@ await b.close();
   await p.goto(SITE + "/?robot=apercu&fete=aucune&storyvent", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
   for (const j of [0, 1]) {
     const b64 = await p.evaluate(j => { const pj = postJour; postJour = j; STORY_AUTO = "instagram"; try { return slideStory().toDataURL("image/png").split(",")[1]; } finally { STORY_AUTO = null; postJour = pj; } }, j);
-    fs.writeFileSync(`${OUT}/11-story-vent-J${j}.png`, Buffer.from(b64, "base64"));
+    writeFileSync(`${OUT}/11-story-vent-J${j}.png`, Buffer.from(b64, "base64"));
     console.log("story vent J" + j, "ok");
   }
   await b6.close();
