@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-ap+A1RIOycYPqvZ680U5reWqQOIpesL3yJ2+kRjoo0Q=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-KzSz1bkBIjhZO79P7QOV0URsthZMP1V8C2zk+IX2WN4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2115,7 +2115,7 @@ function conseils(m,c,profondeur){
     (aprem-matin>=7&&habit(matin)!==habit(aprem))?"Le matin ("+matTxt+") : "+habit(matin)+". L'après-midi ("+tAprem+"°) : "+habit(aprem)+(!/veste|pull|t-shirt/.test(habit(aprem))?".":/ et /.test(habit(aprem))?" suffisent.":" suffit."):
     (()=>{const hb=habit(Math.min(aprem,matin+4));return hb.charAt(0).toUpperCase()+hb.slice(1)+" ("+matTxt+" le matin, "+tAprem+"° l'après-midi)."})();
   // Le ressenti avec le vent : le mistral fait paraître bien plus froid que le thermomètre
-  if(vent>=3&&m.raf>=40) tenue+=" Avec le vent, ressenti "+aprem+"° : couvrez-vous un peu plus.";
+  if(vent>=3&&m.raf>=40&&!apresMidiPasse) tenue+=" Avec le vent, ressenti "+aprem+"° : couvrez-vous un peu plus.";
   else if((soirRaf!=null?soirRaf:m.raf)>=50&&m.feel<24) tenue+=" Et un coupe-vent : ça souffle.";
   if(m.type==="neige") tenue+=" Gants, et chaussures qui accrochent.";
   else if(pluieJour&&!finPluie) tenue+=m.raf>=50?" Laissez le parapluie, préférez une capuche.":perPluie==="matin"?" Parapluie utile le matin.":perPluie==="aprem"?" Parapluie utile l'après-midi.":perPluie==="jour"?" Parapluie utile toute la journée.":" Prenez un parapluie.";
