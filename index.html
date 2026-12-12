@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-51/igb6Hsf4+q8moY09li0nnTKQDkzKsyd35p2FmPtE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-feULPr5A6a/QIP4tt+seYMMQrIkbGwRDr/PkE3E9wW4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -497,6 +497,7 @@ details.plus[open] .tiles{margin-top:10px}
 .btn-brand{border:0;border-radius:999px;padding:10px 18px;background:var(--brand);color:var(--surface);font-weight:800;cursor:pointer;white-space:nowrap}
 .stale{font-size:.85rem;font-weight:700;color:var(--alert);background:var(--alert-soft);border-radius:10px;padding:8px 10px}
 .mapcard{padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px}
+.mapcard,.mapcard *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #map{width:100%;height:auto;display:block}
 #leaf{height:min(330px,78vw);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2);z-index:0}
 #leaf .leaflet-div-icon{background:none;border:0}
@@ -1982,7 +1983,7 @@ function creneaux(c,m){
 }
 /* Pourquoi ce moment est le meilleur, en quelques mots */
 /* Conseils : le début de la phrase (la réponse) en gras, le reste en explication */
-function essentiel(t){const m=t.match(/^(.{3,38}?)( \(| : |, |\. )/);if(!m||/^(Pluie|Neige|Avec|Le matin|D'ici)/.test(t))return beau(t);return "<b>"+beau(m[1])+"</b>"+beau(t.slice(m[1].length))}
+function essentiel(t){const m=t.match(/^(.{3,38}?)( \(| : |, |\. )/);if(!m||/^(Pluie|Neige|Avec|Le matin|L'après-midi|D'ici)/.test(t))return beau(t);return "<b>"+beau(m[1])+"</b>"+beau(t.slice(m[1].length))}
 /* Heure où l'appli passe à « demain » : une heure après le coucher du soleil, entre 18 h (hiver) et 20 h (été) */
 function heureSoir(){try{return Math.min(20,Math.max(18,Math.floor(enMin(soleil(dayDate(0)).coucher)/60)+1))}catch(e){return 18}}
 function raisonSortie(c,m,b){
@@ -2000,7 +2001,7 @@ function raisonSortie(c,m,b){
     else if(av.some(vt)&&!ap.some(vt)) r.push("quand le vent se calme");
     else if(av.some(vt)&&ap.some(vt)) r.push("au calme");
   }
-  if(r.length<2&&J.length>=3&&b.t>=Math.max(...J.map(x=>x.t))&&m.max<=16) r.push("au plus doux de la journée");   // seulement si c'est vraiment l'heure la plus douce qui reste
+  if(r.length<2&&J.length>=3&&ap.every(x=>x.t<b.t)&&av.every(x=>x.t<=b.t)&&m.max<=16) r.push("au plus doux de la journée");   // seulement si c'est vraiment l'heure la plus douce qui reste
   return r.length?", "+r.join(" et "):"";
 }
 function meilleurCreneau(c,m){
@@ -2106,7 +2107,11 @@ function conseils(m,c,profondeur){
   let soirT=null,soirTh=null,soirRaf=null;if(apresMidiPasse){const ph=prochainesHeures(c);if(ph){const s2=ph.filter(x=>!x.demain&&x.h<=22);if(s2.length){soirTh=Math.min(...s2.map(x=>x.t));const rs=Math.max(...s2.map(x=>x.raf||0));soirRaf=rs;soirT=soirTh-(soirTh<=18?(rs>=70?4:rs>=55?3:rs>=40?2:0):0)}}}
   // Le matin : si l'aube est bien plus froide (gel, route), on donne l'écart « de -1° à 5° » pour rester cohérent avec « Sur la route »
   const matTxt=(st.jour!==0||hNow<9)&&m.min<=matin-3?"de\u00a0"+m.min+"°\u00a0à\u00a0"+matin+"°":matin+"°";
-  let tenue=apresMidiPasse?(()=>{const hb=habit(soirT!=null?soirT:Math.min(aprem,matin+3));return hb.charAt(0).toUpperCase()+hb.slice(1)+(soirT!=null?" ("+soirTh+"° ce soir"+(soirT<soirTh?", ressenti "+soirT+"°":"")+")":" pour ce soir")+"."})():
+  // De midi à 15 h : le matin est passé, on parle de l'après-midi et de ce soir (17 h à 22 h)
+  let midiT=null,midiTh=null;if(st.jour===0&&hNow>=12&&!apresMidiPasse&&reelOK){const ph=prochainesHeures(c);if(ph){const s3=ph.filter(x=>!x.demain&&x.h>=17&&x.h<=22);if(s3.length){midiTh=Math.min(...s3.map(x=>x.t));const rs=Math.max(...s3.map(x=>x.raf||0));midiT=midiTh-(midiTh<=18?(rs>=70?4:rs>=55?3:rs>=40?2:0):0)}}}
+  const soirMidi=midiT!=null?midiTh+"°"+(midiT<midiTh?", ressenti "+midiT+"°":""):"";
+  let tenue=midiT!=null?(habit(aprem)!==habit(midiT)?"L'après-midi ("+aprem+"°) : "+habit(aprem)+". Ce soir ("+soirMidi+") : "+habit(midiT)+".":(h=>h.charAt(0).toUpperCase()+h.slice(1))(habit(Math.min(aprem,midiT)))+" ("+aprem+"° l'après-midi, "+soirMidi+" ce soir)."):
+    apresMidiPasse?(()=>{const hb=habit(soirT!=null?soirT:Math.min(aprem,matin+3));return hb.charAt(0).toUpperCase()+hb.slice(1)+(soirT!=null?" ("+soirTh+"° ce soir"+(soirT<soirTh?", ressenti "+soirT+"°":"")+")":" pour ce soir")+"."})():
     (aprem-matin>=7&&habit(matin)!==habit(aprem))?"Le matin ("+matTxt+") : "+habit(matin)+". L'après-midi ("+aprem+"°) : "+habit(aprem)+(/ et /.test(habit(aprem))?" suffisent.":" suffit."):
     (()=>{const hb=habit(Math.min(aprem,matin+4));return hb.charAt(0).toUpperCase()+hb.slice(1)+" ("+matTxt+" le matin, "+tAprem+"° l'après-midi)."})();
   // Le ressenti avec le vent : le mistral fait paraître bien plus froid que le thermomètre

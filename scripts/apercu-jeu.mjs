@@ -177,3 +177,14 @@ await b.close();
   }
   await b7.close();
 }
+// Contrôle des conseils (s'habiller, pour sortir) sur quelques communes, à l'heure réelle
+{
+  const b8 = await chromium.launch();
+  for (const com of ["Aix-en-Provence", "Marseille", "Salon-de-Provence", "Arles"]) {
+    const p = await b8.newPage({ viewport: { width: 390, height: 900 }, timezoneId: "Europe/Paris", locale: "fr-FR" });
+    await p.goto(SITE + "/?commune=" + encodeURIComponent(com), { waitUntil: "networkidle" }); await p.waitForTimeout(2500);
+    console.log("conseils", com, "|", await p.evaluate(() => [...document.querySelectorAll("#tips > *")].map(e => e.textContent.replace(/\s+/g, " ").trim()).join(" || ")));
+    await p.close();
+  }
+  await b8.close();
+}
