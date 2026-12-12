@@ -367,7 +367,9 @@ const decrire = f => { try { return execFileSync("ffprobe", ["-v", "error", "-sh
 async function envoyerIG(IG, mediaType, fichier, legende) {
   const params = { media_type: mediaType, upload_type: "resumable" };
   if (mediaType === "REELS") { params.caption = legende; params.share_to_feed = "true"; params.thumb_offset = "1500"; }   // couverture : l'accroche complète (1,5 s)
-  const c = await api(`/${IG}/media`, { methode: "POST", params });
+  // Si Instagram refusait le réglage de couverture, on recommence sans lui (la publication passe avant la couverture)
+  let c; try { c = await api(`/${IG}/media`, { methode: "POST", params }); }
+  catch (e) { if (!params.thumb_offset) throw e; log("⚠️ Couverture refusée, publication sans réglage de couverture."); delete params.thumb_offset; c = await api(`/${IG}/media`, { methode: "POST", params }); }
   const octets = await readFile(fichier);
   await api(null, { url: c.uri || `https://rupload.facebook.com/ig-api-upload/${GV}/${c.id}`, methode: "POST", corps: octets, entetes: { Authorization: `OAuth ${TOKEN}`, offset: "0", file_size: String(octets.length) } });
   for (let i = 0; i < 60; i++) {           // jusqu'à 10 minutes de traitement
