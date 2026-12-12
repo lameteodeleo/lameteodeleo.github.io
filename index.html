@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-16DZK3WBDAdXY/bMO1Z9UzOsW7xJC/mEqLbD152hhA4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-06PSsaYd0XPyA1fw2NJykKDZhAXRGVVhCvYYu8UPzyU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -898,6 +898,7 @@ const DEUX_V=true;
 const FLECHE=(d,t)=>d==null?"":'<svg class="fv" viewBox="0 0 24 24" role="img" aria-label="'+(t||"")+'" style="transform:rotate('+Math.round(d+180)+'deg)"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const TYPO_V=true;   // correcteur typographique français sur tout le texte affiché
 const CARTES_V=true;   // cartes : mêmes couleurs de température sur tous les onglets du jour
+const REEL_FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("reelfete")}catch(e){return null}})();   // aperçu des Reels des fêtes : ?reelfete=12-17
 const DEFI_URL=(()=>{try{return new URLSearchParams(location.search).get("defi")}catch(e){return null}})();
 const FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("fete")}catch(e){return null}})();
 /* Logo : le degré complice (un « ° » qui devient un œil, un clin d'œil et un sourire) */
@@ -3776,6 +3777,12 @@ function podiumDe(J,hook,R){if(!PODIUM_ACTIF||!hook||hook.t==="alerte")return nu
   // Températures égales une fois arrondies : on affiche le dixième, pour que le classement se comprenne
   const temp=u==="°", dixieme=temp&&T.slice(0,4).some((o,i,a)=>i&&o.v===a[i-1].v);
   P.L=T.slice(0,3).map(o=>({nom:o.nom,v:o.v,txt:(dixieme?fr((Math.round(o.b*10)/10).toFixed(1)):o.v)+u}));P.dixieme=dixieme;return P}
+/* Fêtes dans le Reel du soir : le 17, l'annonce ; le 18, le lancement du Défi de Noël ; du 19 au 23, le compte à rebours.
+   Jamais en vigilance orange ou rouge. */
+function feteReel(){const d=new Date();let md=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(REEL_FETE_URL)md=REEL_FETE_URL;
+  if(md==="12-17")return {k:"annonce",txt:"Demain, une surprise"};
+  if(md>="12-18"&&md<="12-23"){const j=25-(+md.slice(3));return {k:md==="12-18"?"lancement":"rappel",j,txt:"J-"+j+" avant Noël"}}
+  return null}
 async function creerReel(btn){
   DEBORDE=[];
   const out=$("reelOut");if(!SLIDES.length){flash(btn,"Pas d'images");return}
@@ -3828,8 +3835,10 @@ async function creerReel(btn){
   const POD=al?null:podiumDe(J,hook,R), phraseR=POD?POD.q:phrase;
   // Le sourire n'apparaît que s'il se lit d'un coup d'œil ; un conseil important (avertissement) est toujours gardé
   const garde=extra==="cons"?!!(cons&&cons.warn):!!(sourire&&sourire.length<=95);
-  const SC=POD?[{type:"hook",d:1.8},{type:"podium",d:3.2},...(garde?[{type:extra,d:extra==="cons"?2.6:2.2}]:[]),{type:"fin",d:2.0}]
+  const FR=(!al||al.niveau<3)?feteReel():null;
+  const SC0=POD?[{type:"hook",d:1.8},{type:"podium",d:3.2},...(garde?[{type:extra,d:extra==="cons"?2.6:2.2}]:[]),{type:"fin",d:2.0}]
     :[{type:"hook",d:2.4},{type:"heures",d:3.0},{type:"communes",d:3.4},{type:extra,d:2.8},{type:"fin",d:3.2}];
+  const SC=FR&&FR.k==="lancement"?[{type:"defi",d:2.2},...SC0]:SC0;
   REEL_PLAN={J,dom:R.dom,niveau:al?al.niveau:0,hook,phrase:phraseR,podium:POD,creneaux,pic,picLab,communes:PROCHES,sourire,extra,cons:cons?cons.txt:null,rafMax:R.vent.m.raf};
   // Pluie ou vent qui bougent en fond, sur tous les écrans sombres : l'image n'est jamais figée
   // Un effet animé pour chaque type de temps (discret : il ne doit jamais gêner la lecture)
@@ -3898,7 +3907,19 @@ async function creerReel(btn){
   const carte=(y,h,t,dl,dessin)=>{const e=ease((t-dl)/.35);if(e<=0)return;x.save();x.globalAlpha=e;x.translate((1-e)*120,0);
     x.fillStyle="rgba(255,255,255,.1)";rr(x,70,y,W-140,h,40);x.fill();dessin();x.restore()};
   const lignesC=(txt,y,font,col,maxW,lh,a)=>{x.font=font;const w=insec(txt).split(" ");let l="",L=[];for(const k of w){const u=l?l+" "+k:k;if(x.measureText(u).width>maxW&&l){L.push(l);l=k}else l=u}if(l)L.push(l);L.forEach((li,i)=>centre(li,y+i*lh,font,col,a));return L.length};
-  const scene=(sc,t)=>{ // t : secondes depuis le début de la scène
+  // Pastille dorée des fêtes, en haut à droite, sur toutes les images (annonce du 17, puis « J-6 avant Noël »…)
+  const pastilleFete=()=>{if(!FR||FR.k==="lancement"&&false)return;x.save();x.font="800 30px "+FB;const tw=x.measureText(FR.txt).width,w=tw+92,hh=50,X=W-70-w,Y=254;
+    x.fillStyle="rgba(24,18,60,.82)";rr(x,X,Y,w,hh,25);x.fill();x.strokeStyle="#F3D27A";x.lineWidth=2.5;rr(x,X,Y,w,hh,25);x.stroke();
+    x.save();x.translate(X+34,Y+hh/2+2);x.scale(.36,.36);emblemeFete(x,FR.k==="annonce"?"nouvelan":"noel",0,0);x.restore();
+    x.fillStyle=B.white;x.textBaseline="middle";x.fillText(FR.txt,X+62,Y+hh/2+1);x.restore()};
+  const sceneDefi=t=>{fond();const a=ease(t/.4);x.save();x.globalAlpha=a;x.translate(W/2,600);x.scale(2.6*pop(t/.5),2.6*pop(t/.5));emblemeFete(x,"noel",0,0);x.restore();
+    centre("Le Défi de Noël",820,"900 104px "+FD,"#F3D27A",ease((t-.15)/.35));centre("est ouvert !",920,"800 74px "+FD,B.white,ease((t-.3)/.35));
+    centre("Quelle température fera-t-il",1060,"700 52px "+FB,B.white,ease((t-.5)/.35));centre("le jour de Noël chez vous ?",1130,"700 52px "+FB,B.white,ease((t-.5)/.35));
+    x.save();x.globalAlpha=ease((t-.8)/.35);x.fillStyle=B.white;rr(x,W/2-300,1220,600,100,50);x.fill();x.restore();centre("lameteodeleo.fr",1288,"800 50px "+FD,"#2a2258",ease((t-.8)/.35));
+    centre("Votre pronostic jusqu'au 24 décembre à minuit",1400,"700 36px "+FB,"#F3D27A",ease((t-1)/.35))};
+  const scene=(sc,t)=>{sceneBrute(sc,t);if(FR)pastilleFete()};
+  const sceneBrute=(sc,t)=>{ // t : secondes depuis le début de la scène
+    if(sc.type==="defi"){sceneDefi(t);return}
     if(sc.type==="hook"){if(photo)fondPhoto();else fond(al?CA(al).fort:B.ink);
       drawMark(x,W/2-200,330,70,true);logoCanvas(x,W/2-150,350,48,B.white,al?B.white:B.sun);
       // Tout est visible dès la toute première image (c'est aussi la miniature et l'image de la boucle) ; seul un léger rebond anime l'entrée
@@ -4064,7 +4085,10 @@ function majLegende(){if(!LEG)return;const {R,al,c,m,J,dj}=LEG, fb=RESEAU==="fac
     :[...new Set(["#meteo","#bouchesdurhone",al?"#vigilance":TAG_TEMPS[R.dom]||"",tagPod,"#provence","#marseille","#aixenprovence"].filter(Boolean))].slice(0,5).join(" ");
   $("caption").value=al
     ?"⚠️ "+al.titre+" sur les Bouches-du-Rhône, "+fmt(dj)+".\n\n"+al.cons.slice(0,2).join("\n")+"\n\nConsignes officielles : vigilance.meteofrance.fr\n"+lien+"\n\n"+tags
-    :(R.vj?"⚠️ "+R.vj+" sur les Bouches-du-Rhône : soyez attentifs.\n\n":"")+quand+" dans le 13 : "+(R.moment?R.moment.leg:R.titre.toLowerCase())+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+questionDuJour(H,R)+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous aussi vos photos du ciel du 13 en message.":new Date().getDay()===0?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags;
+    :(R.vj?"⚠️ "+R.vj+" sur les Bouches-du-Rhône : soyez attentifs.\n\n":"")+(()=>{const F=feteReel();if(!F)return "";
+        if(F.k==="annonce")return "✨ Demain, une surprise arrive sur La météo de Léo… Restez connectés !\n\n";
+        if(F.k==="lancement")return "🎄 Le Défi de Noël est ouvert ! Quelle température fera-t-il chez vous le jour de Noël ? Faites votre pronostic dans l'appli, jusqu'au 24 décembre à minuit"+(fb?" : https://lameteodeleo.fr":" (lien en bio)")+".\n\n";
+        return "🎄 J-"+F.j+" avant Noël · Défi de Noël : votre pronostic dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio)")+".\n\n"})()+quand+" dans le 13 : "+(R.moment?R.moment.leg:R.titre.toLowerCase())+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+questionDuJour(H,R)+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous aussi vos photos du ciel du 13 en message.":new Date().getDay()===0?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags;
 }
 /* Appel à photos, le dimanche : les règles sont dites clairement, l'envoi de la photo vaut accord */
 const APPEL_PHOTOS="📸 Le ciel du 13 vu par vous : envoyez-nous votre photo en message privé. Elle pourra être publiée sur notre page, avec votre prénom et votre commune. En l'envoyant, vous confirmez en être l'auteur et acceptez qu'elle soit publiée.";
