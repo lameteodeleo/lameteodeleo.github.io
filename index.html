@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-wqgb0tOQHg2/lhhY8bC2jWujnLZv0WyDf8yKi38pZV0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-GdO67I15LKUuvLFhy1jpA4o91J+OKcCJW3mUdESaa9E=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -903,7 +903,8 @@ const CARTES_V=true;   // cartes : mêmes couleurs de température sur tous les 
 const REEL_FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("reelfete")}catch(e){return null}})();   // aperçu des Reels des fêtes : ?reelfete=12-17
 const DEFI_URL=(()=>{try{return new URLSearchParams(location.search).get("defi")}catch(e){return null}})();
 const SUIVI_DEFIS_URL=(()=>{try{return new URLSearchParams(location.search).get("apercu")==="defis"}catch(e){return false}})();   // aperçu de la carte « Défis des fêtes » de l'espace créateur
-const HOOK_V=(()=>{try{return new URLSearchParams(location.search).get("hook")==="v2"}catch(e){return false}})();   // nouvelle accroche des Reels (aperçu)
+const HOOK_V=(()=>{try{return new URLSearchParams(location.search).get("hook")!=="v1"}catch(e){return true}})();   // accroche animée des Reels (depuis le 13 déc. 2026) ; ?hook=v1 montre l'ancienne
+const VJ_URL=(()=>{try{return new URLSearchParams(location.search).get("vj")==="1"}catch(e){return false}})();   // aperçu : Reel avec vigilance jaune
 const FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("fete")}catch(e){return null}})();
 /* Logo : le degré complice (un « ° » qui devient un œil, un clin d'œil et un sourire) */
 const MARK='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#4B3BB8"/><g transform="translate(5.8,6.8) scale(.82)"><g transform="translate(-0.85,3.85)"><circle cx="23" cy="22" r="8" fill="none" stroke="#FFC21A" stroke-width="5"/><line x1="9.50" y1="22.00" x2="4.50" y2="22.00" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="13.45" y1="12.45" x2="9.92" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="23.00" y1="8.50" x2="23.00" y2="3.50" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="32.55" y1="12.45" x2="36.08" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><path d="M16.25 39.5q17 15 34 0" fill="none" stroke="#FFC21A" stroke-width="5" stroke-linecap="round"/><path d="M42.0 24q5.5-6.5 11 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></g></g></svg>';
@@ -3337,7 +3338,7 @@ function bilanDep(j){
         hf<=11?{titre:d.dom==="orage"?"Orages le matin":"Pluie le matin",sous:"Plus calme l'après-midi.",leg:"pluie le matin, plus calme l'après-midi"}:null}
   }
   return {L,dom:d.dom,ico:td2&&td2.ico&&!moment?td2.ico:d.ico,sec:d.sec,moment,titre:moment?moment.titre:(td2?td2.titre:(TITRE[d.ico]||TITRE[d.dom]||LIB[d.dom])),titreCourt:td2?td2.court:null,min:Math.min(...M.map(m=>m.min)),tMax:mediane(M.map(m=>m.max)),tMin:mediane(M.map(m=>m.min)),frais:T[0],chaud:T[T.length-1],vent:R[R.length-1],pluie:P[P.length-1],pl:pluies(M),
-    nbPluie:M.filter(m=>!m.plNuit&&m.pl>=1).length,al:alerte13(M),vj:enReel()?vigJaune13(j):null};
+    nbPluie:M.filter(m=>!m.plNuit&&m.pl>=1).length,al:alerte13(M),vj:VJ_URL?"Vigilance jaune vent violent":enReel()?vigJaune13(j):null};
 }
 // Vigilance des Bouches-du-Rhône uniquement : les communes voisines (Var, Vaucluse…) ont leur propre bulletin
 function alerte13(M){const a=COMMUNES.map((c,i)=>c.dep==="13"?M[i].alert:null).filter(Boolean);return a.length?a.sort((x,y)=>(y.niveau||0)-(x.niveau||0))[0]:null}
@@ -3781,14 +3782,14 @@ function choixAccroche(J,R,al){
   const hookCand=R=>{const L=[],S=resume(R),plOk=S.partPl>=.3;
     if(plOk&&S.pl>=10) L.push({t:"pluie",fort:S.pl>=30,n:S.pl,u:" mm",lab:"de pluie là où il pleut dans le 13",ico:"pluieForte"});
     if(S.raf>=60||(R.dom==="mistral"&&S.raf>=40)) L.push({t:"vent",fort:S.raf>=90,n:S.raf,u:" km/h",lab:"de rafales"+(S.dir?" "+S.dir:"")+" en moyenne dans le 13",ico:R.dom==="mistral"?"mistral":"vent"});
-    if(S.max>=32) L.push({t:"chaud",fort:S.max>=38,n:S.max,u:"°",lab:"l'après-midi dans le 13",ico:"chaleur"});
-    if(S.min<=0) L.push({t:"froid",fort:S.min<=-5,n:S.min,u:"°",lab:"au petit matin dans le 13",ico:"flocon"});
+    if(S.max>=32) L.push({t:"chaud",fort:S.max>=38,n:S.max,u:"°",lab:"en moyenne l'après-midi dans le 13",ico:"chaleur"});
+    if(S.min<=0) L.push({t:"froid",fort:S.min<=-5,n:S.min,u:"°",lab:"en moyenne au petit matin dans le 13",ico:"flocon"});
     if(plOk&&S.pl>=2&&S.pl<10) L.push({t:"pluie",n:S.pl,u:" mm",lab:"de pluie là où il pleut dans le 13",ico:R.ico||"pluie"});
-    if(S.min>0&&S.min<=3) L.push({t:"froid",n:S.min,u:"°",lab:"au petit matin dans le 13",ico:R.ico||R.dom});
+    if(S.min>0&&S.min<=3) L.push({t:"froid",n:S.min,u:"°",lab:"en moyenne au petit matin dans le 13",ico:R.ico||R.dom});
     const venteux=R.dom==="mistral"||R.dom==="vent";   // quand on évite le vent, l'accroche température ne reparle pas de vent
-    L.push({t:"temp",n:S.max,u:"°",lab:venteux?"l'après-midi dans le 13":(R.titreCourt||R.titre||"").toLowerCase()+" dans le 13",ico:venteux?"soleil":(R.ico||R.dom)});
+    L.push({t:"temp",n:S.max,u:"°",lab:venteux?"en moyenne l'après-midi dans le 13":(R.titreCourt||R.titre||"").toLowerCase()+" dans le 13",ico:venteux?"soleil":(R.ico||R.dom)});
     // Matins frais (4 à 6°) : angle de secours pour ne pas répéter la même accroche que la veille
-    if(S.min>3&&S.min<=6) L.push({t:"froid",n:S.min,u:"°",lab:"au petit matin dans le 13",ico:R.ico||R.dom});
+    if(S.min>3&&S.min<=6) L.push({t:"froid",n:S.min,u:"°",lab:"en moyenne au petit matin dans le 13",ico:R.ico||R.dom});
     return L};
   let hook;
   if(al) hook={k:al.titre.replace(/^(Vigilance \S+) /,"$1\n"),n:null,lab:"sur les Bouches-du-Rhône",ico:R.ico||R.dom,t:"alerte"};
@@ -3986,10 +3987,10 @@ async function creerReel(btn){
         // 0,45 s : la question arrive ; 0,9 s : la phrase qui parle à chacun
         const perso="Votre commune est-elle sur le podium\u00a0? 👀", qS=pop((t-.45)/.35), pS=pop((t-.9)/.35), yc=1413+dy;
         if(qS>0){x.save();x.translate(W/2,yc);x.scale(qS,qS);x.translate(-W/2,-yc);
-        x.fillStyle=R.vj?B.white:B.sun;rr(x,110,1330+dy,W-220,166,50);x.fill();
+        x.fillStyle=R.vj?B.white:B.sun;rr(x,90,1330+dy,W-180,176,50);x.fill();
         x.font="800 44px "+FB;let fs=44;while(x.measureText(phraseR).width>W-320&&fs>30){fs-=2;x.font="800 "+fs+"px "+FB}centre(phraseR,1396+dy,"800 "+fs+"px "+FB,R.vj?"#2a2258":B.sunInk);x.restore()}
-        if(pS>0){x.save();x.translate(W/2,1458+dy);x.scale(pS,pS);let fp=40;x.font="700 "+fp+"px "+FB;while(x.measureText(perso).width>W-360&&fp>26){fp-=2;x.font="700 "+fp+"px "+FB}
-        x.fillStyle=R.vj?"#2a2258":B.sunInk;x.globalAlpha=.85;x.textAlign="center";x.fillText(perso,0,0);x.restore();x.textAlign="left";x.globalAlpha=1}}
+        if(pS>0){x.save();x.translate(W/2,1466+dy);x.scale(pS,pS);let fp=44;x.font="800 "+fp+"px "+FB;while(x.measureText(perso).width>W-300&&fp>28){fp-=2;x.font="800 "+fp+"px "+FB}
+        x.fillStyle=R.vj?"#2a2258":B.sunInk;x.globalAlpha=.9;x.textAlign="center";x.fillText(perso,0,0);x.restore();x.textAlign="left";x.globalAlpha=1}}
       else if(b>0){x.globalAlpha=b;x.fillStyle=al||R.vj?B.white:B.sun;rr(x,150,1330+dy,W-300,110,55);x.fill();x.globalAlpha=1;
         {x.font="800 44px "+FB;let fs=44;while(x.measureText(phraseR).width>W-360&&fs>30){fs-=2;x.font="800 "+fs+"px "+FB}centre(phraseR,1402+dy,"800 "+fs+"px "+FB,al?CA(al).texte:R.vj?"#2a2258":B.sunInk,b)}}
       if(credit){const ct="📸 Photo : "+credit;ajuste(x,ct,W-200,36,"700",FB);x.globalAlpha=.92;x.fillStyle=B.white;x.textAlign="center";x.fillText(ct,W/2,1510+dy+(H2?50:0));x.textAlign="left";x.globalAlpha=1}
