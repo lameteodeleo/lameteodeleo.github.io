@@ -407,7 +407,9 @@ async function jeu(communes) {
     if (hr < 7 || hr > 22) continue;
     ((J.h[jour] = J.h[jour] || {})[id] = J.h[jour][id] || {})[hr] = Math.round((tx - 273.15) * 10) / 10; n++;
   }
-  for (const d of Object.keys(J.h).sort().slice(0, -10)) delete J.h[d];   // 10 jours suffisent
+  // Les jours des défis des fêtes (25 décembre, 1er janvier) restent jusqu'au 7 janvier inclus : les badges de saison en dépendent jusqu'au 6.
+  const jourDeFete = d => { const [y, m, j] = d.split("-").map(Number); if (!((m === 12 && j === 25) || (m === 1 && j === 1))) return false; return Date.now() < Date.UTC(m === 12 ? y + 1 : y, 0, 8); };
+  for (const d of Object.keys(J.h).sort().slice(0, -10)) if (!jourDeFete(d)) delete J.h[d];   // 10 jours suffisent
   // Résultat du jour : la max, et « complet » seulement quand les heures de 13 h à 20 h sont mesurées (rien ne peut plus changer).
   // Une station arrêtée avant d'avoir mesuré le cœur de l'après-midi (12 h à 17 h, la max de toute saison) : on prend la station voisine la plus proche
   // qui l'a mesuré (3e valeur = cette station) ; s'il n'y en a aucune à moins de 15 km (au-delà, la température peut trop différer), pas de résultat (max = null, partie non comptée).
