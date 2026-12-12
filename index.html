@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-2APyx0S+3zzwCJErETsE+ZA7lt3HsjzhEwFUUFtmpIs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-9x8+V43L6LhsetPakgKiyCTDj/sgbKET4UvQnlV/A3c=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -286,8 +286,12 @@ html.typo .wrap{overflow-wrap:break-word}
 .jeu .mois{margin-left:auto;font-size:.8rem;text-align:right;line-height:1.25;min-width:0;color:var(--muted)}.jeu .mois b{color:var(--ink)}
 .jeu .bdgtxt{margin-top:10px;background:var(--surface);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--muted)}.jeu .bdgtxt b{color:var(--ink)}.jeu .bdgtxt .bt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}.jeu .bdgtxt .etat{flex:none;font-size:.74rem;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.jeu .bdgtxt .etat.ok{background:var(--sun);color:var(--sun-ink);border-color:transparent}.jeu .bdg.sel{outline:2px solid var(--brand);outline-offset:2px}
 .bdgtxt .fi{display:inline-flex;width:22px;height:22px;margin-right:6px;vertical-align:-5px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(150deg,#FFE7A3,#E9C46A 70%);color:#2a2258}.bdgtxt .fi svg{width:14px;height:14px}
-.bdg.saison{background:linear-gradient(150deg,#FFE7A3,#E9C46A 70%);border-color:#E0B54E;color:#2a2258}.bdg.saison svg{width:19px;height:19px}
-.bdg.brille{position:relative;box-shadow:0 0 0 2px #F3D27A,0 0 12px 2px rgba(243,210,122,.75);overflow:hidden}
+.bdg.saison{background:#F4E2AE;border-color:#E3C77A;color:#2a2258}.bdg.saison svg{width:19px;height:19px}
+.bdg.brille{position:relative;background:radial-gradient(circle at 32% 28%,#FFF6D6 0,#F6CF5E 38%,#D49A1F 100%);border-color:#B98112;box-shadow:0 0 0 2px #F3D27A,0 0 14px 3px rgba(243,200,90,.8);overflow:visible}
+.bdg.brille::after{border-radius:50%;transform:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);background-size:300% 100%;background-position:130% 0;animation:refletRond 2.6s ease-in-out infinite}
+@keyframes refletRond{60%,100%{background-position:-30% 0}}
+.eclat{position:absolute;top:-6px;right:-6px;width:15px;height:15px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px rgba(255,230,150,1));z-index:2;pointer-events:none}
+.nbadge.brille .eclat{top:8px;right:10px;width:18px;height:18px}
 .bdg.brille::after,.nbadge.brille::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%);animation:reflet 2.6s ease-in-out infinite}
 .nbadge.brille{position:relative;overflow:hidden;box-shadow:0 0 14px -2px rgba(243,210,122,.8)}
 @keyframes reflet{60%,100%{transform:translateX(120%)}}
@@ -2488,8 +2492,8 @@ async function partagerDefi(D,g,res,bouton){
 const BTN_PARTAGE='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>';
 const NOM_BADGE=k=>k==="noel"?"de Noël":"du Nouvel An";
 function badgeDefiHTML(D,res){const br=!res.annule&&res.pts===10,ico=D.k==="noel"?"🎄":"🎆";
-  return br?'<div class="nbadge or brille">🔥 Vous gagnez le <b>badge '+NOM_BADGE(D.k)+' brillant&nbsp;✨</b><br><span>Réservé aux pronostics les plus précis. À retrouver dans vos badges jusqu\'au 6&nbsp;janvier.</span></div>'
-    :'<div class="nbadge or">Vous gagnez le <b>badge '+NOM_BADGE(D.k)+'&nbsp;'+ico+'</b><br><span>Les joueurs qui brûlent gagnent sa version brillante&nbsp;✨'+(D.k==="noel"?'&nbsp;: retentez votre chance au Défi du Nouvel An&nbsp;!':'.')+'</span></div>'}
+  return br?'<div class="nbadge or brille"><i class="eclat" aria-hidden="true"></i>🔥 Vous gagnez le <b>badge '+NOM_BADGE(D.k)+' brillant&nbsp;✨</b><br><span>Il récompense les pronostics les plus précis. Retrouvez-le dans vos badges jusqu\'au 6&nbsp;janvier.</span></div>'
+    :'<div class="nbadge or">Vous gagnez le <b>badge '+NOM_BADGE(D.k)+'&nbsp;'+ico+'</b><br><span>'+(D.k==="noel"?'La version brillante&nbsp;✨ récompense ceux qui brûlent&nbsp;: tentez-la au Défi du Nouvel An&nbsp;!':'La version brillante&nbsp;✨ récompense ceux qui brûlent. Merci d\'avoir joué, et bonne année&nbsp;!')+'</span></div>'}
 /* Badges de saison : gagnés en participant au défi, brillants pour « Vous brûlez ! », visibles du résultat jusqu'au 6 janvier */
 function badgesSaison(d){
   const n=FETE_URL?defiMaintenant():new Date(),y=n.getFullYear(),m=n.getMonth()+1,j=n.getDate();
@@ -2499,7 +2503,7 @@ function badgesSaison(d){
     let g=df[cible];if(!g&&FETE_URL===k&&DEFI_URL)g={v:13,n:"",apercu:1};if(!g)continue;
     let res=null;try{res=resultatDefi({k,cible},g)}catch(e){}if(!res)continue;
     const br=!res.annule&&res.pts===10;
-    L.push({id:"f-"+k,k,br,nom:(k==="noel"?"Noël":"Nouvel An")+(br?" brillant":""),desc:(br?"« Vous brûlez ! » au ":"Participation au ")+(k==="noel"?"Défi de Noël":"Défi du Nouvel An")+". Visible jusqu'au 6 janvier."})}
+    L.push({id:"f-"+k,k,br,nom:"Badge "+NOM_BADGE(k)+(br?" brillant":""),desc:(br?"Gagné avec « Vous brûlez ! » au ":"Gagné en participant au ")+(k==="noel"?"Défi de Noël":"Défi du Nouvel An")+". Visible jusqu'au 6 janvier."})}
   return L}
 function renderDefi(c,id){
   const sec=$("defiSec"),box=$("defi");if(!sec)return;const D=defiDuJour();
@@ -2519,13 +2523,13 @@ function renderDefi(c,id){
       badgeDefiHTML(D,res)+
       '<div style="text-align:center"><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Partager mon résultat</button></div>';
     d.bf=d.bf||{};if(!d.bf[D.cible]&&!g.apercu){d.bf[D.cible]=auj;jeuEcrire(d);suivi("defi-"+D.k+"-resultat")}}
-  else if(g&&!ouvert){h+='<div class="pari">'+(D.k==="noel"?"Joyeux Noël&nbsp;! ":"Bonne année&nbsp;! ")+'Votre pronostic&nbsp;: <b>'+g.v+'°</b> à '+escJ(g.n)+'<br><span class="r">Le vrai chiffre tombe ce soir, après 20&nbsp;h</span></div>'}
+  else if(g&&!ouvert){h+='<div class="pari">'+(D.k==="noel"?"Joyeux Noël&nbsp;! ":"Bonne année&nbsp;! ")+'Votre pronostic&nbsp;: <b>'+g.v+'°</b> à '+escJ(g.n)+'<br><span class="r">Le résultat tombe ce soir, après 20&nbsp;h</span></div>'}
   else if(g&&!DEFI_EDIT){h+='<div class="pari">Votre pronostic&nbsp;: <b>'+g.v+'°</b> '+D.le+' à '+escJ(g.n)+'<br><span class="r">Résultat '+D.lec+'&nbsp;au&nbsp;soir · modifiable jusqu\'au '+D.limc+'&nbsp;à&nbsp;minuit</span></div>'+
       '<div class="dbtn"><button type="button" class="partage" id="defiModif">Modifier</button><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Partager</button></div>'}
   else if(ouvert){
     // Chiffre de départ neutre (la max du jour), comme le jeu de tous les jours : jamais la prévision du jour J
     let prop=13;try{const m0=meteo(c,st.scen,0);if(m0&&m0.max!=null)prop=Math.round(m0.max)}catch(e){}if(g)prop=g.v;
-    h+='<div class="js">Quelle température <b>maximale</b> '+D.jour+' à <b>'+escJ(nomSt)+'</b>&nbsp;?</div>'+
+    h+='<div class="js">Quelle sera la température <b>maximale</b> '+D.jour+' à <b>'+escJ(nomSt)+'</b>&nbsp;?</div>'+
       '<div class="choix"><button type="button" id="defiMoins" aria-label="Un degré de moins">−</button><span class="val" id="defiVal">'+prop+'°</span><button type="button" id="defiPlus" aria-label="Un degré de plus">+</button></div>'+
       '<button type="button" class="go or" id="defiGo">'+(g?'Je change mon pronostic':'Je valide&nbsp;!')+'</button><div class="dpied">Modifiable jusqu\'au '+D.limc+'&nbsp;à&nbsp;minuit · résultat '+D.lec+'&nbsp;au&nbsp;soir</div>';
     var val=prop}
@@ -2583,7 +2587,7 @@ function renderJeu(){
   const BS=badgesSaison(d);
   if(Object.keys(d.p).length||BS.length){
     h+='<div id="jeuDetail"'+(JEU_STATS?'':' hidden')+'><div class="badges" role="group" aria-label="Badges">'+BADGES.map(b=>'<button type="button" class="bdg'+(d.b[b[0]]?' ok':'')+'" data-b="'+b[0]+'" aria-label="'+escJ(b[2]+(d.b[b[0]]?" (gagné)":" (à gagner)")+" : "+b[3])+'">'+icoBadge(b[0])+'</button>').join("")+
-      BS.map(b=>'<button type="button" class="bdg ok saison'+(b.br?' brille':'')+'" data-s="'+b.id+'" aria-label="Badge '+escJ(b.nom)+' (gagné) : '+escJ(b.desc)+'">'+ICO_FETE[b.k]+'</button>').join("")+
+      BS.map(b=>'<button type="button" class="bdg ok saison'+(b.br?' brille':'')+'" data-s="'+b.id+'" aria-label="'+escJ(b.nom)+' (gagné) : '+escJ(b.desc)+'">'+ICO_FETE[b.k]+(b.br?'<i class="eclat" aria-hidden="true"></i>':'')+'</button>').join("")+
       '<span class="mois">'+nomMois+'&nbsp;: <b style="white-space:nowrap">'+(d.mois&&d.mois[mois]||0)+'&nbsp;pts</b></span></div><div class="bdgtxt" id="jeuBdgTxt" hidden></div>'+
       (d.ne>=3?'<div class="stats">En moyenne, vous visez <b>à&nbsp;'+fr(Math.round(d.se/d.ne*10)/10)+'°&nbsp;près</b> · <span class="nw"><b>'+d.ne+'</b>&nbsp;parties</span></div>':'')+'</div>'}
   box.innerHTML=h;sec.hidden=false;
