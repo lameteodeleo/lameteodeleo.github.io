@@ -366,7 +366,7 @@ const decrire = f => { try { return execFileSync("ffprobe", ["-v", "error", "-sh
 // ---------- Publication Instagram ----------
 async function envoyerIG(IG, mediaType, fichier, legende) {
   const params = { media_type: mediaType, upload_type: "resumable" };
-  if (mediaType === "REELS") { params.caption = legende; params.share_to_feed = "true"; }
+  if (mediaType === "REELS") { params.caption = legende; params.share_to_feed = "true"; params.thumb_offset = "1500"; }   // couverture : l'accroche complète (1,5 s)
   const c = await api(`/${IG}/media`, { methode: "POST", params });
   const octets = await readFile(fichier);
   await api(null, { url: c.uri || `https://rupload.facebook.com/ig-api-upload/${GV}/${c.id}`, methode: "POST", corps: octets, entetes: { Authorization: `OAuth ${TOKEN}`, offset: "0", file_size: String(octets.length) } });
