@@ -5,6 +5,9 @@ on:
       format:
         description: "Format du Reel (actuel ou podium)"
         default: "actuel"
+      extra:
+        description: "Paramètres d'aperçu ajoutés à l'adresse (ex. &reelfete=12-17)"
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -25,6 +28,7 @@ jobs:
           FABRIQUER_SEUL: "1"
           TYPE_TEST: reel
           REEL_FORMAT: ${{ inputs.format }}
+          REEL_URL_EXTRA: ${{ inputs.extra }}
         run: node scripts/publier.mjs | tee /tmp/journal.txt
       - name: Planche d'images (1 par seconde)
         run: |
