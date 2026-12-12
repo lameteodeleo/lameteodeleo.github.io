@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-XBp1v2tm1CeibVzURk7F+CbPveAr/KKnJNCAw4fHOs0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-lKo29mPEgjl+IP0AcWtVVZTmfztyIyn6zE3qsSVlmb8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2498,6 +2498,8 @@ function badgeDefiHTML(D,res){const br=!res.annule&&res.pts===10,ico=D.k==="noel
   return br?'<div class="nbadge or brille"><i class="eclat" aria-hidden="true"></i>🔥 Vous gagnez le <b>badge '+NOM_BADGE(D.k)+' brillant&nbsp;✨</b><br><span>Il récompense les pronostics les plus précis. Retrouvez-le dans vos badges jusqu\'au 6&nbsp;janvier.</span></div>'
     :'<div class="nbadge or">Vous gagnez le <b>badge '+NOM_BADGE(D.k)+'&nbsp;'+ico+'</b><br><span>'+(D.k==="noel"?'La version brillante&nbsp;✨ récompense ceux qui brûlent&nbsp;: tentez-la au Défi du Nouvel An&nbsp;!':'La version brillante&nbsp;✨ récompense ceux qui brûlent. Merci d\'avoir joué, et bonne année&nbsp;!')+'</span></div>'}
 /* Badges de saison : gagnés en participant au défi, brillants pour « Vous brûlez ! », visibles du résultat jusqu'au 6 janvier */
+// Compte chaque badge de saison une seule fois par appareil (statistiques anonymes)
+function compterBadge(cible,k,br){try{const K=CLE+"-badges-comptes",o=JSON.parse(localStorage.getItem(K)||"{}");if(o[cible])return;o[cible]=1;localStorage.setItem(K,JSON.stringify(o));suivi("defi-"+k+"-badge");if(br)suivi("defi-"+k+"-brillant")}catch(e){}}
 function badgesSaison(d){
   const n=FETE_URL?defiMaintenant():new Date(),y=n.getFullYear(),m=n.getMonth()+1,j=n.getDate();
   if(!((m===12&&j>=25)||(m===1&&j<=6)))return [];
@@ -2506,6 +2508,7 @@ function badgesSaison(d){
     let g=df[cible];if(!g&&FETE_URL===k&&DEFI_URL)g={v:13,n:"",apercu:1};if(!g)continue;
     let res=null;try{res=resultatDefi({k,cible},g)}catch(e){}if(!res)continue;
     const br=!res.annule&&res.pts===10;
+    if(!g.apercu&&!FETE_URL)compterBadge(cible,k,br);
     L.push({id:"f-"+k,k,br,nom:"Badge "+NOM_BADGE(k)+(br?" brillant":""),desc:(br?"Gagné avec « Vous brûlez ! » au ":"Gagné en participant au ")+(k==="noel"?"Défi de Noël":"Défi du Nouvel An")+". Visible jusqu'au 6 janvier."})}
   return L}
 function renderDefi(c,id){
@@ -2525,7 +2528,7 @@ function renderDefi(c,id){
       '<div class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+verdictHTML(res.titre)+'</div><div class="detail">'+(res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"°&nbsp;près":fr(res.ecart)+"°&nbsp;d'écart")+'</div>'+
       badgeDefiHTML(D,res)+
       '<div style="text-align:center"><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Partager mon résultat</button></div>';
-    d.bf=d.bf||{};if(!d.bf[D.cible]&&!g.apercu){d.bf[D.cible]=auj;jeuEcrire(d);suivi("defi-"+D.k+"-resultat");if(res.pts===10)suivi("defi-"+D.k+"-brillant")}}
+    d.bf=d.bf||{};if(!d.bf[D.cible]&&!g.apercu){d.bf[D.cible]=auj;jeuEcrire(d);suivi("defi-"+D.k+"-resultat")}}
   else if(g&&!ouvert){h+='<div class="pari">'+(D.k==="noel"?"Joyeux Noël&nbsp;! ":"Bonne année&nbsp;! ")+'Votre pronostic&nbsp;: <b>'+g.v+'°</b> à '+escJ(g.n)+'<br><span class="r">Le résultat tombe ce soir, après 20&nbsp;h</span></div>'}
   else if(g&&!DEFI_EDIT){h+='<div class="pari">Votre pronostic&nbsp;: <b>'+g.v+'°</b> '+D.le+' à '+escJ(g.n)+'<br><span class="r">Résultat '+D.lec+'&nbsp;au&nbsp;soir · modifiable jusqu\'au '+D.limc+'&nbsp;à&nbsp;minuit</span></div>'+
       '<div class="dbtn"><button type="button" class="partage" id="defiModif">Modifier</button><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Partager</button></div>'}
