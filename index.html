@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-NoTdGROvstoStCobZzLrEf1jptV81LSO5/IOmDCtPfI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-oR9iIKXrpR26fEGUQpBliAVrTHn3Y9H1VtsKxmcYSn0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4274,7 +4274,7 @@ function defisFetesHTML(J){
     return '<div style="margin-top:6px">'+ico+' <b>'+nom+'</b>&nbsp;: '+(dans?'ouvre le '+(k==="noel"?"18":"26")+'&nbsp;décembre':
       pl(P,"pronostic","pronostics")+(B?' · '+pl(B,"badge","badges")+(Br?' (dont '+pl(Br,"brillant","brillants")+')':''):'')+
       (Sm?'<br><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:8px;background:#FDE7C2;color:#7a4b00;font-weight:700">⚠️ Station sans mesure&nbsp;: '+pl(Sm,"joueur concerné","joueurs concernés")+'</span>':''))+'</div>'};
-  return '<div style="margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px solid #E2B84A;background:linear-gradient(180deg,#FFF8E6,#FFFDF6)">'+
+  return '<div style="margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px solid #E2B84A;background:rgba(226,184,74,.12)">'+
     '<div style="font-weight:800">✨ Défis des fêtes</div><div class="sub" style="line-height:1.6">'+
     ligne("noel","🎄","Défi de Noël",yN+"-12-18")+ligne("nouvelan","🎆","Défi du Nouvel An",yN+"-12-26")+
     '<div style="margin-top:6px;opacity:.8">Les badges sont comptés à partir du 25 décembre au soir. Une personne n\'est comptée qu\'une fois.</div></div></div>'}
