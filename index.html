@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-bNvhrqI6jrfXnm6b2suRmEMG0LbtVMpD69w5obloovc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-16DZK3WBDAdXY/bMO1Z9UzOsW7xJC/mEqLbD152hhA4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2005,6 +2005,8 @@ function meilleurCreneau(c,m){
   return {best:tri[0],toutMouille:jour.every(mouille),seul:jour.length===1};
 }
 function conseils(m,c,profondeur){
+  // Pluie prise en compte seulement si elle est probable (même règle que l'icône : risque d'au moins 50 %)
+  const plP=(m.prob==null||m.prob>=50)?(m.pl||0):0;
   const t=[], add=(cat,txt,warn)=>t.push({cat,txt,warn:!!warn});
   const reelOK=enReel(), maintenant=new Date(), hNow=maintenant.getHours();
   const varie=(...v)=>v[(hash(c.n+dayDate(st.jour).toDateString()+v[0].length)>>>0)%v.length];   // formulations qui tournent d'un jour à l'autre
@@ -2023,7 +2025,7 @@ function conseils(m,c,profondeur){
   if(m.alert){
     add("alerte",m.alert.titre+" : suivez les consignes officielles sur vigilance.meteofrance.fr et limitez vos déplacements.",1);t[t.length-1].orange=!(m.alert.niveau>=4); // icône orange pour une vigilance orange
     if(m.type==="chaleur") add("sante","Buvez souvent, restez au frais entre 12 h et 17 h, et prenez des nouvelles des personnes fragiles.",1);
-    if(m.type==="orage"||m.pl>=20) add("route","Ne vous engagez jamais sur une route inondée, même en voiture.",1);
+    if(m.type==="orage"||plP>=20) add("route","Ne vous engagez jamais sur une route inondée, même en voiture.",1);
     if(m.raf>=70) add("jardin","Rentrez ou attachez le mobilier de jardin, les pots et les trampolines.",1);
     const mv=merDuJour(c,m);if(mv&&mv.vague>=2) add("mer","Mer forte, vagues jusqu'à "+fr(mv.vague)+" m : restez loin des digues et des rochers.",1);
     return {liste:t.slice(0,3),titre:"Les conseils du jour"};
@@ -2036,7 +2038,7 @@ function conseils(m,c,profondeur){
   const dem=st.jour===1&&profondeur;
   const quandPluie=perPluie==="matin"?(dem?" demain matin":st.jour===0?" ce matin":" le matin"):perPluie==="aprem"?(dem?" demain après-midi":st.jour===0?" cet après-midi":" l'après-midi"):perPluie==="jour"?(dem?" toute la journée de demain":" toute la journée"):(dem?" demain":"");
   const matinPasse=st.jour===0&&hNow>=11;               // gel, givre, brouillard : conseils du matin, inutiles l'après-midi
-  let pluieJour=slots.length?slots.some(mouille):(m.pl>=1||m.prob>=60);
+  let pluieJour=slots.length?slots.some(mouille):(plP>=1||m.prob>=60);
   // Pluie dans les 2 heures (prévision AROME au quart d'heure)
   const v=st.jour===0&&LIVE[c.n]&&LIVE[c.n].pluie;let finPluie=false;
   if(v){
@@ -2054,11 +2056,11 @@ function conseils(m,c,profondeur){
   if(m.max>=35) add("sante","Forte chaleur ("+m.max+"°) : buvez régulièrement, évitez l'effort entre 12 h et 17 h et prenez des nouvelles des personnes fragiles.",1);
   else if(m.max>=32) add("sante","Chaleur ("+m.max+"°) : buvez régulièrement et évitez l'effort aux heures les plus chaudes.",1);
   if(m.type==="neige") add("route","Neige possible : évitez la route si vous le pouvez, sinon roulez très doucement et gardez vos distances.",1);
-  else if(m.min<=0&&m.pl>=0.5) add("route","Pluie et températures négatives : risque de verglas, surtout sur les ponts et à l'ombre.",1);
+  else if(m.min<=0&&plP>=0.5) add("route","Pluie et températures négatives : risque de verglas, surtout sur les ponts et à l'ombre.",1);
   else if(m.type==="brouillard"&&!matinPasse) add("route",varie("Brouillard le matin : feux de croisement allumés et distances doublées.","Brouillard au réveil : feux allumés et distances doublées."));
   else if(m.min<=1&&m.raf<40&&!matinPasse) add("route",varie("Jusqu'à "+m.min+"° au petit matin : prévoyez 5 minutes pour dégivrer le pare-brise.","Pare-brise probablement givré au réveil ("+m.min+"°) : un peu d'avance ne fera pas de mal."));
-  else if(m.pl>=30) add("route","Fortes pluies ("+Math.round(m.pl)+" mm) : routes glissantes, et ne traversez jamais un passage inondé.",1);
-  else if(m.pl>=10||m.type==="orage") add("route","Chaussée mouillée"+quandPluie+" : levez le pied et allumez vos feux.");
+  else if(plP>=30) add("route","Fortes pluies ("+Math.round(m.pl)+" mm) : routes glissantes, et ne traversez jamais un passage inondé.",1);
+  else if(plP>=10||m.type==="orage") add("route","Chaussée mouillée"+quandPluie+" : levez le pied et allumez vos feux.");
   else if(m.raf>=60) add("route","Rafales jusqu'à "+m.raf+" km/h : prudence à vélo, à moto et avec un véhicule haut.");
   // Ce qui change : c'est souvent l'information la plus utile
   if(reelOK){
@@ -2145,7 +2147,7 @@ function conseils(m,c,profondeur){
   }
   const moisJ=dayDate(st.jour).getMonth()+1;
   if(m.min<=2&&!matinPasse) add("jardin",m.min<=0?"Gel au petit matin ("+m.min+"°) : protégez les plantes fragiles avec un voile.":"Gelée blanche possible au sol ("+m.min+"°) : un voile sur les plantes fragiles.");
-  else if(m.pl>=5) add("jardin","La pluie arrose pour vous : inutile de sortir l'arrosoir.");
+  else if(plP>=5) add("jardin","La pluie arrose pour vous : inutile de sortir l'arrosoir.");
   else if(m.max>=28&&moisJ>=5&&moisJ<=9&&!pluieJour) add("jardin","Arrosez plutôt le soir, après 19 h, pour moins d'évaporation.");
   // L'essentiel : la sécurité d'abord, puis ce qui est propre à aujourd'hui ; 3 conseils au maximum
   const ordre=["alerte","feu","pluie","soir","sante","route","change","tenue","mer","soleil","air","pollen","nuit","sortir","linge","jardin"];
