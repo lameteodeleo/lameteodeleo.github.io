@@ -160,7 +160,7 @@ await b.close();
   for (const com of ["Aix-en-Provence", "Marseille", "Salon-de-Provence"]) {
     const p = await b6.newPage({ viewport: { width: 390, height: 900 }, timezoneId: "Europe/Paris", locale: "fr-FR" });
     await p.goto(SITE + "/?robot=apercu&fete=aucune&commune=" + encodeURIComponent(com), { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
-    console.log("sourire", com, await p.evaluate(() => { const c = COMMUNES[idx(st.commune || "")] || null; const el = [...document.querySelectorAll("*")].find(e => /SOURIRE DU JOUR/i.test(e.textContent) && e.children.length < 3); const box = el && el.closest(".card"); const H = c && prochainesHeures(c); return (box ? box.innerText.split("\n").slice(1, 3).join(" ") : "?") + " | vent restant max : " + (H ? Math.max(...H.filter(x => !x.demain && x.h <= 20).map(x => x.raf)) : "?") + " km/h"; }));
+    console.log("sourire", com, await p.evaluate(n => { const c = COMMUNES[idx(n)], m = meteo(c, st.scen, 0), H = prochainesHeures(c); const r = H ? H.filter(x => !x.demain && x.h <= 20).map(x => x.raf) : []; return "type du jour : " + m.type + " | vent d'ici 20 h : " + (r.length ? Math.max(...r) : "?") + " km/h | sourire : " + motDuJour(c, m, 0); }, com));
     await p.close();
   }
   await b6.close();
