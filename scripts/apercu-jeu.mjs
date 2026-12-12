@@ -165,3 +165,15 @@ await b.close();
   }
   await b6.close();
 }
+// Espace créateur : carte « Défis des fêtes » (aperçu avec chiffres d'exemple), clair et sombre
+{
+  const b7 = await chromium.launch();
+  for (const sch of ["light", "dark"]) {
+    const p = await b7.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 2, colorScheme: sch, timezoneId: "Europe/Paris", locale: "fr-FR" });
+    await p.goto(SITE + "/?apercu=defis", { waitUntil: "networkidle" }); await p.waitForTimeout(1500);
+    await p.evaluate(() => { studioOuvert = true; route(); }); await p.waitForTimeout(2500);
+    const s = await p.$("#suiviJeu"); if (s) { await s.scrollIntoViewIfNeeded(); await s.screenshot({ path: `${OUT}/16-createur-defis-${sch}.png` }); } else console.log("suivi absent");
+    await p.close();
+  }
+  await b7.close();
+}

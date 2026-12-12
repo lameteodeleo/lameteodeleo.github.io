@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-UxC3PpgCgbb0+Dqxb4kAor/qDNh1dQR7c/LMTb9CYAI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-NoTdGROvstoStCobZzLrEf1jptV81LSO5/IOmDCtPfI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -901,6 +901,7 @@ const TYPO_V=true;   // correcteur typographique français sur tout le texte aff
 const CARTES_V=true;   // cartes : mêmes couleurs de température sur tous les onglets du jour
 const REEL_FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("reelfete")}catch(e){return null}})();   // aperçu des Reels des fêtes : ?reelfete=12-17
 const DEFI_URL=(()=>{try{return new URLSearchParams(location.search).get("defi")}catch(e){return null}})();
+const SUIVI_DEFIS_URL=(()=>{try{return new URLSearchParams(location.search).get("apercu")==="defis"}catch(e){return false}})();   // aperçu de la carte « Défis des fêtes » de l'espace créateur
 const FETE_URL=(()=>{try{return new URLSearchParams(location.search).get("fete")}catch(e){return null}})();
 /* Logo : le degré complice (un « ° » qui devient un œil, un clin d'œil et un sourire) */
 const MARK='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#4B3BB8"/><g transform="translate(5.8,6.8) scale(.82)"><g transform="translate(-0.85,3.85)"><circle cx="23" cy="22" r="8" fill="none" stroke="#FFC21A" stroke-width="5"/><line x1="9.50" y1="22.00" x2="4.50" y2="22.00" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="13.45" y1="12.45" x2="9.92" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="23.00" y1="8.50" x2="23.00" y2="3.50" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><line x1="32.55" y1="12.45" x2="36.08" y2="8.92" stroke="#FFC21A" stroke-width="3.6" stroke-linecap="round"/><path d="M16.25 39.5q17 15 34 0" fill="none" stroke="#FFC21A" stroke-width="5" stroke-linecap="round"/><path d="M42.0 24q5.5-6.5 11 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></g></g></svg>';
@@ -4261,6 +4262,22 @@ function momentFort(){
 }
 /* Fiabilité : la prévision faite la veille, comparée aux mesures des stations Météo-France */
 /* Fiabilité : chaque paramètre de l'app comparé aux mesures des stations Météo-France, avec les pistes de réglage */
+/* Défis des fêtes (espace créateur) : visible du 18 décembre au 6 janvier */
+function defisFetesHTML(J){
+  const n=new Date(),m=n.getMonth()+1,j=n.getDate();
+  if(!SUIVI_DEFIS_URL&&!((m===12&&j>=18)||(m===1&&j<=6)))return "";
+  const yN=m===12?n.getFullYear():n.getFullYear()-1,de=yN+"-12-18",a=(yN+1)+"-01-07";
+  const som=k=>SUIVI_DEFIS_URL?({"d-noel-pari":42,"d-noel-badge":37,"d-noel-brillant":4,"d-noel-sans-mesure":2,"d-nouvelan-pari":18}[k]||0):Object.keys(J).filter(d=>d>=de&&d<a).reduce((x,d)=>x+(J[d][k]||0),0);
+  const pl=(v,s,p)=>v+"&nbsp;"+(v>1?p:s);
+  const ligne=(k,ico,nom,ouvre)=>{const P=som("d-"+k+"-pari"),B=som("d-"+k+"-badge"),Br=som("d-"+k+"-brillant"),Sm=som("d-"+k+"-sans-mesure");
+    const dans=!SUIVI_DEFIS_URL&&isoJ(n)<ouvre;
+    return '<div style="margin-top:6px">'+ico+' <b>'+nom+'</b>&nbsp;: '+(dans?'ouvre le '+(k==="noel"?"18":"26")+'&nbsp;décembre':
+      pl(P,"pronostic","pronostics")+(B?' · '+pl(B,"badge","badges")+(Br?' (dont '+pl(Br,"brillant","brillants")+')':''):'')+
+      (Sm?'<br><span style="display:inline-block;margin-top:4px;padding:2px 8px;border-radius:8px;background:#FDE7C2;color:#7a4b00;font-weight:700">⚠️ Station sans mesure&nbsp;: '+pl(Sm,"joueur concerné","joueurs concernés")+'</span>':''))+'</div>'};
+  return '<div style="margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px solid #E2B84A;background:linear-gradient(180deg,#FFF8E6,#FFFDF6)">'+
+    '<div style="font-weight:800">✨ Défis des fêtes</div><div class="sub" style="line-height:1.6">'+
+    ligne("noel","🎄","Défi de Noël",yN+"-12-18")+ligne("nouvelan","🎆","Défi du Nouvel An",yN+"-12-26")+
+    '<div style="margin-top:6px;opacity:.8">Les badges sont comptés à partir du 25 décembre au soir. Une personne n\'est comptée qu\'une fois.</div></div></div>'}
 /* Suivi du jeu et de l'audience (espace créateur) : chiffres anonymes relevés par le robot */
 async function renderSuivi(){const el=$("suiviJeu");if(!el)return;
   let S=null;try{const r=await fetch("data/suivi.json?"+Date.now(),{cache:"no-store"});if(r.ok)S=await r.json()}catch(e){}
@@ -4288,7 +4305,7 @@ async function renderSuivi(){const el=$("suiviJeu");if(!el)return;
     '📣 <b>Abonnés</b> : '+(dA?fb+' Facebook · '+ig+' Instagram':"pas encore relevés")+'</div>'+
     (proch?jaugePalier(proch):'<div style="margin-top:8px;font-weight:700">✅ Tous les paliers sont atteints</div>')+
     (acquis.length?'<div class="sub" style="margin-top:8px">Déjà atteints : '+acquis.map(p=>p.nom).join(" · ")+'</div>':'')+
-    '<div class="sub" style="margin-top:6px;opacity:.8">Mis à jour par le robot '+new Date(S.maj).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"}).replace(":"," h ")+'. Tes propres visites ne sont pas comptées.</div>'}
+    defisFetesHTML(J)+'<div class="sub" style="margin-top:6px;opacity:.8">Mis à jour par le robot '+new Date(S.maj).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"}).replace(":"," h ")+'. Tes propres visites ne sont pas comptées.</div>'}
 function renderFiab(){
   const F=DATA&&DATA.fiabilite, el=$("fiab");if(!el)return;
   if(!F||!F.length){el.innerHTML='<span class="sub">Le premier score arrive environ deux jours après la mise en route : la prévision de demain est gardée ce soir, puis comparée aux mesures des stations Météo-France, publiées le lendemain.</span>';return}

@@ -471,6 +471,8 @@ async function suiviCreateur() {
         try { const sa = await get("/stats?" + q + "&" + f), v = val(sa.visitors); if (v < val(st.visitors) || (S.filtre && v <= val(st.visitors))) { vapp = v; S.filtre = f; break; } } catch (e) {}
       }
       S.j[d] = { vis: val(st.visitors), vapp, vues: val(st.pageviews), tente: n("jeu-tente"), partage: n("jeu-partage"), regulier: n("jeu-regulier"), depuis: n("depuis-page") };
+      // Défis des fêtes : pronostics, badges, badges brillants, stations sans mesure (noté seulement quand il y en a)
+      for (const k of ["noel", "nouvelan"]) for (const t of ["pari", "badge", "brillant", "sans-mesure"]) { const v = n("defi-" + k + "-" + t); if (v) S.j[d]["d-" + k + "-" + t] = v; }
     }
   } else console.log("Suivi : pas de lien Umami (UMAMI_SHARE_URL), visiteurs et parties non relevés.");
   const cleM = (process.env.META_PAGE_TOKEN || "").trim();
