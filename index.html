@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-D/AvTJyNGw2TaJz4VXEfJXyQTE7rBP1eos1wjBr2sNM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-58T40o5L+w8SDes2cIzeMnhMJsOp2ReWFe9N6Bt6yrI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3945,7 +3945,7 @@ async function creerReel(btn){
     x.fillStyle="rgba(255,255,255,.1)";rr(x,70,y,W-140,h,40);x.fill();dessin();x.restore()};
   const lignesC=(txt,y,font,col,maxW,lh,a)=>{x.font=font;const w=insec(txt).split(" ");let l="",L=[];for(const k of w){const u=l?l+" "+k:k;if(x.measureText(u).width>maxW&&l){L.push(l);l=k}else l=u}if(l)L.push(l);L.forEach((li,i)=>centre(li,y+i*lh,font,col,a));return L.length};
   // Pastille dorée des fêtes, en haut à droite, sur toutes les images (annonce du 17, puis « J-6 avant Noël »…)
-  const pastilleFete=()=>{if(!FR)return;x.save();x.font="800 40px "+FB;const tw=x.measureText(FR.txt).width,w=tw+112,hh=64,X=W-56-w,Y=252;
+  const pastilleFete=sc=>{if(!FR)return;x.save();x.font="800 40px "+FB;const tw=x.measureText(FR.txt).width,w=tw+112,hh=64,une=sc&&sc.type==="hook",X=une?(W-w)/2:W-56-w,Y=une?396:252;   // 1re image : centrée sous le logo
     x.fillStyle="rgba(24,18,60,.82)";rr(x,X,Y,w,hh,26);x.fill();x.strokeStyle="#F3D27A";x.lineWidth=2.8;rr(x,X,Y,w,hh,26);x.stroke();
     x.save();x.translate(X+42,Y+hh/2+2);x.scale(.50,.50);emblemeFete(x,FR.k==="annonce"?"nouvelan":"noel",0,0);x.restore();
     x.fillStyle=B.white;x.textBaseline="middle";x.fillText(FR.txt,X+80,Y+hh/2+1);x.restore()};
@@ -3954,7 +3954,7 @@ async function creerReel(btn){
     centre("Quelle température fera-t-il",1060,"700 52px "+FB,B.white,ease((t-.5)/.35));centre("le jour de Noël chez vous ?",1130,"700 52px "+FB,B.white,ease((t-.5)/.35));
     x.save();x.globalAlpha=ease((t-.8)/.35);x.fillStyle=B.white;rr(x,W/2-300,1220,600,100,50);x.fill();x.restore();centre("lameteodeleo.fr",1288,"800 50px "+FD,"#2a2258",ease((t-.8)/.35));
     centre("Votre pronostic jusqu'au 24 décembre à minuit",1400,"700 36px "+FB,"#F3D27A",ease((t-1)/.35))};
-  const scene=(sc,t)=>{sceneBrute(sc,t);if(FR)pastilleFete()};
+  const scene=(sc,t)=>{sceneBrute(sc,t);if(FR)pastilleFete(sc)};
   const sceneBrute=(sc,t)=>{ // t : secondes depuis le début de la scène
     if(sc.type==="defi"){sceneDefi(t);return}
     if(sc.type==="hook"){if(photo)fondPhoto();else fond(al?CA(al).fort:B.ink);
