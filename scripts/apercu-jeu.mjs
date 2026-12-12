@@ -136,3 +136,19 @@ await b.close();
   }
   await b6.close();
 }
+
+// Badges de saison : carte du résultat (simple / brillant) et collection du jeu
+{
+  const b6 = await chromium.launch();
+  for (const etat of ["resultat", "brule"]) for (const sch of ["dark", "light"]) {
+    const p = await b6.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 2, colorScheme: sch, timezoneId: "Europe/Paris", locale: "fr-FR", reducedMotion: "reduce" });
+    p.on("pageerror", e => console.log("erreur page", e.message));
+    await p.goto(SITE + "/?robot=apercu&commune=Aix-en-Provence&fete=noel&defi=" + etat, { waitUntil: "networkidle" }); await p.waitForTimeout(3500);
+    const s = await p.$("#defiSec"); if (s && await s.isVisible()) { await s.scrollIntoViewIfNeeded(); await s.screenshot({ path: `${OUT}/15-badge-${etat}-${sch}-carte.png` }); } else console.log("défi absent", etat);
+    const n = await p.evaluate(() => { JEU_STATS = true; renderJeu(); const b = document.querySelector(".bdg.saison"); if (b) b.click(); return document.querySelectorAll(".bdg.saison").length; });
+    console.log("badges de saison", etat, sch, n);
+    const j = await p.$("#jeuSec"); if (j && await j.isVisible()) { await j.scrollIntoViewIfNeeded(); await j.screenshot({ path: `${OUT}/15-badge-${etat}-${sch}-jeu.png` }); } else console.log("jeu absent", etat);
+    await p.close();
+  }
+  await b6.close();
+}

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-jHpDf0RFjPitrKsZLr82CfMBuTeZhiO87UBmB3vjxN8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-/+yPjSyGrRVwovEnciG0RD5DQZWHgsQHu7FJBKLuDzU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -284,7 +284,13 @@ html.typo .wrap{overflow-wrap:break-word}
 .jeu .bdg svg{width:18px;height:18px}
 .jeu .bdg.ok{opacity:1;background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
 .jeu .mois{margin-left:auto;font-size:.8rem;text-align:right;line-height:1.25;min-width:0;color:var(--muted)}.jeu .mois b{color:var(--ink)}
-.jeu .bdgtxt{margin-top:10px;background:var(--surface);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--muted)}.jeu .bdgtxt b{color:var(--ink)}.jeu .bdgtxt .bt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}.jeu .bdgtxt .etat{flex:none;font-size:.74rem;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.jeu .bdgtxt .etat.ok{background:var(--sun);color:var(--sun-ink);border-color:transparent}.jeu .bdg.sel{outline:2px solid var(--brand);outline-offset:2px}.jeu .okb{color:var(--brand);font-weight:800}
+.jeu .bdgtxt{margin-top:10px;background:var(--surface);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--muted)}.jeu .bdgtxt b{color:var(--ink)}.jeu .bdgtxt .bt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}.jeu .bdgtxt .etat{flex:none;font-size:.74rem;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.jeu .bdgtxt .etat.ok{background:var(--sun);color:var(--sun-ink);border-color:transparent}.jeu .bdg.sel{outline:2px solid var(--brand);outline-offset:2px}
+.bdg.saison{background:linear-gradient(150deg,#FFE7A3,#E9C46A 70%);border-color:#E0B54E;color:#2a2258}.bdg.saison svg{width:19px;height:19px}
+.bdg.brille{position:relative;box-shadow:0 0 0 2px #F3D27A,0 0 12px 2px rgba(243,210,122,.75);overflow:hidden}
+.bdg.brille::after,.nbadge.brille::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%);animation:reflet 2.6s ease-in-out infinite}
+.nbadge.brille{position:relative;overflow:hidden;box-shadow:0 0 14px -2px rgba(243,210,122,.8)}
+@keyframes reflet{60%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.bdg.brille::after,.nbadge.brille::after{animation:none;display:none}}.jeu .okb{color:var(--brand);font-weight:800}
 .jeu .nbadge{margin:0 0 8px;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-left:4px solid var(--sun);border-radius:12px;padding:9px 12px;text-align:center;font-size:.9rem}.jeu .nbadge b{color:var(--ink)}.jeu .nbadge .bn svg{color:var(--sun)}.jeu .nbadge span{font-size:.82rem}
 .jeu .partage{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:8px 16px;border:1.5px solid var(--brand);border-radius:999px;background:transparent;color:var(--brand);font-weight:800;font-size:.9rem;cursor:pointer}.jeu .partage:active{background:var(--brand-soft)}.jeu .lien{background:none;border:0;color:var(--brand);font-weight:800;cursor:pointer;padding:4px 0;font-size:.9rem}
 .tip+.tip{border-top:1px solid var(--line)}
@@ -2427,8 +2433,9 @@ var DEFI_EDIT=false;
 const isoJ=d=>d.toLocaleDateString("sv-SE");
 function defiMaintenant(){
   const n=new Date();if(!FETE_URL||FETE_URL==="aucune")return n;const y=n.getFullYear();
-  if(FETE_URL==="noel")return DEFI_URL==="jour"?new Date(y,11,25,12):DEFI_URL==="resultat"?new Date(y,11,25,21):new Date(y,11,20,12);
-  if(FETE_URL==="nouvelan")return DEFI_URL==="jour"?new Date(y+1,0,1,12):DEFI_URL==="resultat"?new Date(y+1,0,1,21):new Date(y,11,28,12);
+  const res=DEFI_URL==="resultat"||DEFI_URL==="brule";
+  if(FETE_URL==="noel")return DEFI_URL==="jour"?new Date(y,11,25,12):res?new Date(y,11,25,21):new Date(y,11,20,12);
+  if(FETE_URL==="nouvelan")return DEFI_URL==="jour"?new Date(y+1,0,1,12):res?new Date(y+1,0,1,21):new Date(y,11,28,12);
   return n}
 function defiDuJour(){
   const now=defiMaintenant(),y=now.getFullYear(),m=now.getMonth()+1,j=now.getDate(),md=String(m).padStart(2,"0")+"-"+String(j).padStart(2,"0");
@@ -2437,7 +2444,7 @@ function defiDuJour(){
   return null}
 // Résultat du défi : comme le jeu, seulement une fois la journée mesurée jusqu'à 20 h (aperçu : mesure inventée)
 function resultatDefi(D,g){
-  if(FETE_URL&&DEFI_URL==="resultat"){const mes=Math.round((g.v-1.4)*10)/10,ecart=Math.round(Math.abs(g.v-mes)*10)/10,v=VERDICTS.find(x=>ecart<=x[0]);return {mes,ecart,titre:v[1],pts:v[2],det:v[3]}}
+  if(FETE_URL&&(DEFI_URL==="resultat"||DEFI_URL==="brule")){const mes=Math.round((g.v-(DEFI_URL==="brule"?.3:1.4))*10)/10,ecart=Math.round(Math.abs(g.v-mes)*10)/10,v=VERDICTS.find(x=>ecart<=x[0]);return {mes,ecart,titre:v[1],pts:v[2],det:v[3]}}
   if(FETE_URL)return null;return resultatJeu(D.cible,g)}
 function imageDefi(D,g,res){
   const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
@@ -2460,7 +2467,7 @@ function imageDefi(D,g,res){
       x.fillStyle="rgba(255,255,255,.8)";x.font="800 30px "+FB;x.fillText(l,cx,535);x.fillStyle=B.white;x.font="900 120px "+FD;x.fillText(v,cx,670)});
     x.fillStyle="#F3D27A";rr(x,90,790,W-180,190,48);x.fill();x.fillStyle="#2A2258";x.font="900 76px "+FD;x.fillText(res.titre,W/2,880);
     x.font="700 38px "+FB;x.fillText(res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"° près":fr(res.ecart)+"° d'écart",W/2,940);
-    x.fillStyle=B.white;x.font="800 42px "+FB;x.fillText("Badge « "+D.titre.replace(/^Le /,"")+" »",W/2,1080);
+    x.fillStyle=B.white;x.font="800 42px "+FB;x.fillText("Badge "+NOM_BADGE(D.k)+(!res.annule&&res.pts===10?" brillant":""),W/2,1080);
   }
   x.font="800 44px "+FD;x.fillStyle=B.sun;x.fillText("Jouez aussi sur lameteodeleo.fr",W/2,res?1200:1010);
   x.setTransform(1,0,0,1,0,0);x.textAlign="left";return cv}
@@ -2478,6 +2485,21 @@ async function partagerDefi(D,g,res,bouton){
   if(navigator.share){try{await navigator.share({text:t,url:u});return}catch(e){if(e&&e.name==="AbortError")return}}
   copyText(t+" "+u,bouton,"Copié !")}
 const BTN_PARTAGE='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>';
+const NOM_BADGE=k=>k==="noel"?"de Noël":"du Nouvel An";
+function badgeDefiHTML(D,res){const br=!res.annule&&res.pts===10,ico=D.k==="noel"?"🎄":"🎆";
+  return br?'<div class="nbadge or brille">🔥 Vous gagnez le <b>badge '+NOM_BADGE(D.k)+' brillant&nbsp;✨</b><br><span>Réservé aux pronostics les plus précis. À retrouver dans vos badges jusqu\'au 6&nbsp;janvier.</span></div>'
+    :'<div class="nbadge or">Vous gagnez le <b>badge '+NOM_BADGE(D.k)+'&nbsp;'+ico+'</b><br><span>Les joueurs qui brûlent gagnent sa version brillante&nbsp;✨'+(D.k==="noel"?'&nbsp;: retentez votre chance au Défi du Nouvel An&nbsp;!':'.')+'</span></div>'}
+/* Badges de saison : gagnés en participant au défi, brillants pour « Vous brûlez ! », visibles du résultat jusqu'au 6 janvier */
+function badgesSaison(d){
+  const n=FETE_URL?defiMaintenant():new Date(),y=n.getFullYear(),m=n.getMonth()+1,j=n.getDate();
+  if(!((m===12&&j>=25)||(m===1&&j<=6)))return [];
+  const yN=m===12?y:y-1,L=[],df=(d&&d.defis)||{};
+  for(const [k,cible] of [["noel",yN+"-12-25"],["nouvelan",(yN+1)+"-01-01"]]){
+    let g=df[cible];if(!g&&FETE_URL===k&&DEFI_URL)g={v:13,n:"",apercu:1};if(!g)continue;
+    let res=null;try{res=resultatDefi({k,cible},g)}catch(e){}if(!res)continue;
+    const br=!res.annule&&res.pts===10;
+    L.push({id:"f-"+k,k,br,nom:(k==="noel"?"Noël":"Nouvel An")+(br?" brillant":""),desc:(br?"« Vous brûlez ! » au ":"Participation au ")+(k==="noel"?"Défi de Noël":"Défi du Nouvel An")+". Visible jusqu'au 6 janvier."})}
+  return L}
 function renderDefi(c,id){
   const sec=$("defiSec"),box=$("defi");if(!sec)return;const D=defiDuJour();
   if(!D||(typeof vigilanceForteAuj==="function"&&vigilanceForteAuj())){sec.hidden=true;return}
@@ -2489,18 +2511,19 @@ function renderDefi(c,id){
   // Le 26 : rappel du résultat de Noël en une ligne, au-dessus du Défi du Nouvel An
   if(D.k==="nouvelan"){const y=+D.cible.slice(0,4)-1,gn=d.defis[y+"-12-25"],rn=gn&&(FETE_URL?null:resultatJeu(y+"-12-25",gn));
     if(gn&&rn&&!rn.annule)h+='<div class="pari">Défi de Noël&nbsp;: '+gn.v+'° pour '+fr(rn.mes)+'°&nbsp;mesurés · <b>'+insec(escJ(rn.titre))+'</b></div><div class="sep"></div>'}
-  if(res&&res.annule){h+='<div class="pari">Pas de mesure officielle près de chez vous ce jour-là.<br><span class="r">Le défi n\'a pas pu être départagé, désolé.</span></div>'}
+  if(res&&res.annule){h+='<div class="pari">Pas de mesure officielle près de chez vous ce jour-là.<br><span class="r">Le défi n\'a pas pu être départagé, désolé.</span></div>'+badgeDefiHTML(D,res)}
   else if(res){
     h+='<div class="js">Résultat '+D.le.replace(/^le /,"du ")+' · '+escJ(g.n)+'</div><div class="duel"><div><small>Vous</small><b>'+g.v+'°</b></div><div class="ref"><small>Mesure officielle</small><b>'+fr(res.mes)+'°</b></div></div>'+reglette(g.v,res.mes)+
       '<div class="verdict v'+(res.pts>=10?'b':res.pts>=6?'c':res.pts>=3?'t':'g')+'">'+verdictHTML(res.titre)+'</div><div class="detail">'+(res.ecart===0?"Exactement le bon chiffre !":res.ecart<=2?"À "+fr(res.ecart)+"°&nbsp;près":fr(res.ecart)+"°&nbsp;d'écart")+'</div>'+
-      '<div class="nbadge or">Badge gagné&nbsp;: <b>« '+D.titre.replace(/^Le /,"")+' »</b><br><span>Merci d\'avoir joué'+(D.k==="noel"?', et joyeux Noël&nbsp;!':' : bonne année&nbsp;!')+'</span></div>'+
+      badgeDefiHTML(D,res)+
       '<div style="text-align:center"><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Partager mon résultat</button></div>';
     d.bf=d.bf||{};if(!d.bf[D.cible]&&!g.apercu){d.bf[D.cible]=auj;jeuEcrire(d);suivi("defi-"+D.k+"-resultat")}}
   else if(g&&!ouvert){h+='<div class="pari">'+(D.k==="noel"?"Joyeux Noël&nbsp;! ":"Bonne année&nbsp;! ")+'Votre pronostic&nbsp;: <b>'+g.v+'°</b> à '+escJ(g.n)+'<br><span class="r">Le vrai chiffre tombe ce soir, après 20&nbsp;h</span></div>'}
   else if(g&&!DEFI_EDIT){h+='<div class="pari">Votre pronostic&nbsp;: <b>'+g.v+'°</b> '+D.le+' à '+escJ(g.n)+'<br><span class="r">Résultat '+D.lec+'&nbsp;au&nbsp;soir · modifiable jusqu\'au '+D.limc+'&nbsp;à&nbsp;minuit</span></div>'+
       '<div class="dbtn"><button type="button" class="partage" id="defiModif">Modifier</button><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Partager</button></div>'}
   else if(ouvert){
-    let prop=13;try{if(rest>=0&&rest<=6){const mc=meteo(COMMUNES[idx(nomSt)]||c,st.scen,rest);if(mc&&mc.max!=null)prop=Math.round(mc.max)}}catch(e){}if(g)prop=g.v;
+    // Chiffre de départ neutre (la max du jour), comme le jeu de tous les jours : jamais la prévision du jour J
+    let prop=13;try{const m0=meteo(c,st.scen,0);if(m0&&m0.max!=null)prop=Math.round(m0.max)}catch(e){}if(g)prop=g.v;
     h+='<div class="js">Quelle température <b>maximale</b> '+D.jour+' à <b>'+escJ(nomSt)+'</b>&nbsp;?</div>'+
       '<div class="choix"><button type="button" id="defiMoins" aria-label="Un degré de moins">−</button><span class="val" id="defiVal">'+prop+'°</span><button type="button" id="defiPlus" aria-label="Un degré de plus">+</button></div>'+
       '<button type="button" class="go or" id="defiGo">'+(g?'Je change mon pronostic':'Je valide&nbsp;!')+'</button><div class="dpied">Modifiable jusqu\'au '+D.limc+'&nbsp;à&nbsp;minuit · résultat '+D.lec+'&nbsp;au&nbsp;soir</div>';
@@ -2556,8 +2579,10 @@ function renderJeu(){
       '<button type="button" class="go" id="jeuGo">Je valide&nbsp;!</button>'}
   // Nouveau badge, puis la ligne du bas : les 5 badges et le score du mois
   const mois=jourISO(0).slice(0,7), nomMois=cap(new Date().toLocaleDateString("fr-FR",{month:"long"}));
-  if(Object.keys(d.p).length){
+  const BS=badgesSaison(d);
+  if(Object.keys(d.p).length||BS.length){
     h+='<div id="jeuDetail"'+(JEU_STATS?'':' hidden')+'><div class="badges" role="group" aria-label="Badges">'+BADGES.map(b=>'<button type="button" class="bdg'+(d.b[b[0]]?' ok':'')+'" data-b="'+b[0]+'" aria-label="'+escJ(b[2]+(d.b[b[0]]?" (gagné)":" (à gagner)")+" : "+b[3])+'">'+icoBadge(b[0])+'</button>').join("")+
+      BS.map(b=>'<button type="button" class="bdg ok saison'+(b.br?' brille':'')+'" data-s="'+b.id+'" aria-label="Badge '+escJ(b.nom)+' (gagné) : '+escJ(b.desc)+'">'+ICO_FETE[b.k]+'</button>').join("")+
       '<span class="mois">'+nomMois+'&nbsp;: <b style="white-space:nowrap">'+(d.mois&&d.mois[mois]||0)+'&nbsp;pts</b></span></div><div class="bdgtxt" id="jeuBdgTxt" hidden></div>'+
       (d.ne>=3?'<div class="stats">En moyenne, vous visez <b>à&nbsp;'+fr(Math.round(d.se/d.ne*10)/10)+'°&nbsp;près</b> · <span class="nw"><b>'+d.ne+'</b>&nbsp;parties</span></div>':'')+'</div>'}
   box.innerHTML=h;sec.hidden=false;
@@ -2565,10 +2590,10 @@ function renderJeu(){
   {const bp=$("jeuPts");if(bp)bp.onclick=()=>{JEU_STATS=!JEU_STATS;renderJeu()}}
   // Rappel discret en haut de page : pas encore de pronostic pour demain
   {const r=$("jeuRappel");if(r){r.hidden=true;r.onclick=()=>{suivi("jeu-rappel");sec.scrollIntoView({behavior:"smooth",block:"start"})}}}
-  for(const el of box.querySelectorAll(".bdg"))el.onclick=()=>{const b=BADGES.find(x=>x[0]===el.dataset.b),t=$("jeuBdgTxt");
+  for(const el of box.querySelectorAll(".bdg"))el.onclick=()=>{const s=el.dataset.s&&BS.find(x=>x.id===el.dataset.s),b=s?[s.id,"",s.nom,s.desc]:BADGES.find(x=>x[0]===el.dataset.b),t=$("jeuBdgTxt");
     if(el.classList.contains("sel")){el.classList.remove("sel");t.hidden=true;return}   // 2e toucher : on referme
-    box.querySelectorAll(".bdg.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");const ok=!!d.b[b[0]];
-    t.innerHTML='<div class="bt"><b class="bn">'+icoBadge(b[0])+escJ(b[2])+'</b><span class="etat'+(ok?' ok':'')+'">'+(ok?'Gagné&nbsp;✓':'À&nbsp;gagner')+'</span></div><div class="bd">'+escJ(b[3])+'</div>';t.hidden=false};
+    box.querySelectorAll(".bdg.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");const ok=s?true:!!d.b[b[0]];
+    t.innerHTML='<div class="bt"><b class="bn">'+(s?ICO_FETE[s.k]:icoBadge(b[0]))+escJ(b[2])+'</b><span class="etat'+(ok?' ok':'')+'">'+(ok?'Gagné&nbsp;✓':'À&nbsp;gagner')+'</span></div><div class="bd">'+escJ(b[3])+'</div>';t.hidden=false};
   let val=dj?null:Math.round(m0?m0.max:15);
   const maj=()=>{$("jeuVal").textContent=val+"°"};
   if(!dj){$("jeuMoins").onclick=()=>{if(val>-15){val--;maj()}};$("jeuPlus").onclick=()=>{if(val<45){val++;maj()}};
