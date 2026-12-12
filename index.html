@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-lKo29mPEgjl+IP0AcWtVVZTmfztyIyn6zE3qsSVlmb8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-UnHsfIvJiSJj+ZKckjv2DwaQ2pJGRSCngkaVOdZDMVs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2453,7 +2453,15 @@ function defiDuJour(){
 // Résultat du défi : comme le jeu, seulement une fois la journée mesurée jusqu'à 20 h (aperçu : mesure inventée)
 function resultatDefi(D,g){
   if(FETE_URL&&(DEFI_URL==="resultat"||DEFI_URL==="brule")){const mes=Math.round((g.v-(DEFI_URL==="brule"?.3:1.4))*10)/10,ecart=Math.round(Math.abs(g.v-mes)*10)/10,v=VERDICTS.find(x=>ecart<=x[0]);return {mes,ecart,titre:v[1],pts:v[2],det:v[3]}}
-  if(FETE_URL)return null;return resultatJeu(D.cible,g)}
+  if(FETE_URL)return null;
+  // Résultat déjà vu une fois : le téléphone s'en souvient (les mesures du serveur peuvent manquer plus tard)
+  if(g.res)return g.res;
+  if(D.cible>jourISO(0))return null;   // jamais de résultat avant le jour J
+  let res=resultatJeu(D.cible,g);
+  // Journée passée sans aucune mesure pour cette station (panne) : défi non départagé, badge simple quand même
+  if(!res&&JEU&&JEU.tx&&D.cible<jourISO(0)&&!(JEU.tx[D.cible]||{})[g.st])res={annule:true,mes:null,ecart:0,titre:"",pts:0,det:""};
+  if(res){g.res=res;try{const e=jeuLire();if(e.defis&&e.defis[D.cible]&&e.defis[D.cible].v===g.v){e.defis[D.cible].res=res;jeuEcrire(e)}}catch(x){}}
+  return res}
 function imageDefi(D,g,res){
   const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   const gr=x.createLinearGradient(0,0,W*.3,H);gr.addColorStop(0,"#2E2470");gr.addColorStop(1,"#15123A");x.fillStyle=gr;x.fillRect(0,0,W,H);
@@ -2499,7 +2507,7 @@ function badgeDefiHTML(D,res){const br=!res.annule&&res.pts===10,ico=D.k==="noel
     :'<div class="nbadge or">Vous gagnez le <b>badge '+NOM_BADGE(D.k)+'&nbsp;'+ico+'</b><br><span>'+(D.k==="noel"?'La version brillante&nbsp;✨ récompense ceux qui brûlent&nbsp;: tentez-la au Défi du Nouvel An&nbsp;!':'La version brillante&nbsp;✨ récompense ceux qui brûlent. Merci d\'avoir joué, et bonne année&nbsp;!')+'</span></div>'}
 /* Badges de saison : gagnés en participant au défi, brillants pour « Vous brûlez ! », visibles du résultat jusqu'au 6 janvier */
 // Compte chaque badge de saison une seule fois par appareil (statistiques anonymes)
-function compterBadge(cible,k,br){try{const K=CLE+"-badges-comptes",o=JSON.parse(localStorage.getItem(K)||"{}");if(o[cible])return;o[cible]=1;localStorage.setItem(K,JSON.stringify(o));suivi("defi-"+k+"-badge");if(br)suivi("defi-"+k+"-brillant")}catch(e){}}
+function compterBadge(cible,k,br,an){try{const K=CLE+"-badges-comptes",o=JSON.parse(localStorage.getItem(K)||"{}");if(o[cible])return;o[cible]=1;localStorage.setItem(K,JSON.stringify(o));suivi("defi-"+k+"-badge");if(br)suivi("defi-"+k+"-brillant");if(an)suivi("defi-"+k+"-sans-mesure")}catch(e){}}
 function badgesSaison(d){
   const n=FETE_URL?defiMaintenant():new Date(),y=n.getFullYear(),m=n.getMonth()+1,j=n.getDate();
   if(!((m===12&&j>=25)||(m===1&&j<=6)))return [];
@@ -2508,7 +2516,7 @@ function badgesSaison(d){
     let g=df[cible];if(!g&&FETE_URL===k&&DEFI_URL)g={v:13,n:"",apercu:1};if(!g)continue;
     let res=null;try{res=resultatDefi({k,cible},g)}catch(e){}if(!res)continue;
     const br=!res.annule&&res.pts===10;
-    if(!g.apercu&&!FETE_URL)compterBadge(cible,k,br);
+    if(!g.apercu&&!FETE_URL)compterBadge(cible,k,br,!!res.annule);
     L.push({id:"f-"+k,k,br,nom:"Badge "+NOM_BADGE(k)+(br?" brillant":""),desc:(br?"Gagné avec « Vous brûlez ! » au ":"Gagné en participant au ")+(k==="noel"?"Défi de Noël":"Défi du Nouvel An")+". Visible jusqu'au 6 janvier."})}
   return L}
 function renderDefi(c,id){
