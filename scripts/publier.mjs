@@ -387,6 +387,21 @@ async function envoyerIG(IG, mediaType, fichier, legende) {
 }
 
 // ---------- Publication Facebook (Page) ----------
+// Couverture du Reel Facebook : l'accroche complète (1,5 s), comme sur Instagram. Facebook choisit sinon une image au hasard.
+// Sans conséquence si Facebook refuse : le Reel est déjà publié.
+async function couvertureFB(videoId, fichier) {
+  try {
+    const img = `${OUT}/couverture-fb.jpg`;
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", "1.5", "-i", fichier, "-frames:v", "1", "-q:v", "2", img], { timeout: 60000 });
+    const f = new FormData();
+    f.set("is_preferred", "true"); f.set("access_token", TOKEN);
+    f.set("source", new Blob([await readFile(img)], { type: "image/jpeg" }), "couverture.jpg");
+    const r = await fetch(`${G}/${videoId}/thumbnails`, { method: "POST", body: f });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error(masque(`Meta ${r.status} : ${(j.error && j.error.message) || "refus"}`));
+    log("  Couverture du Reel Facebook : accroche à 1,5 s.");
+  } catch (e) { log(`  ⚠️ Couverture du Reel Facebook non changée (${e.message}).`); }
+}
 async function envoyerReelFB(fichier, legende) {
   const d = await api(`/${PAGE_ID}/video_reels`, { methode: "POST", params: { upload_phase: "start" } });
   const octets = await readFile(fichier);
@@ -400,6 +415,7 @@ async function envoyerReelFB(fichier, legende) {
     if (st.publishing_phase && st.publishing_phase.status === "complete") break;
     if (st.video_status === "ready" && (!st.publishing_phase || st.publishing_phase.status !== "in_progress")) break;
   }
+  await couvertureFB(d.video_id, fichier);
   return `https://www.facebook.com/reel/${d.video_id}`;
 }
 async function envoyerPhotoFB(image, legende) {   // publication (image + texte) sur la Page
