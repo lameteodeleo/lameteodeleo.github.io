@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-isI0gL4fCiAi+oxBMB3TCtZK/e9fMEf4Lc/7YlPlsgg=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-6/7jBIzKhQUHISdeedQUd/dHzs+v8iLql7OwR1cpaRw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3313,7 +3313,10 @@ function titreDep(L,d){
   const autre=["orage","neige","pluie","mistral","vent","gel"].find(t=>ciel(t)!==base&&nb(t)>=N*.2||t==="gel"&&base==="soleil"&&nb(t)>=N*.3);
   if(!autre)return {titre:CIEL[base],court:CIEL[base],ico:base};
   const sec=new Set(L.filter(o=>o.m.type===autre).map(o=>(COMMUNES[idx(o.nom)]||{}).s));
-  const ou=autre==="gel"?"":[...sec].every(k=>["salon","arles","berre"].includes(k))?" à l'ouest":[...sec].every(k=>["mc","berre"].includes(k))?" sur le littoral":" par endroits";
+  // Des mots aussi précis que les prévisions : on nomme les secteurs concernés (1 ou 2), sinon « sur une grande partie du 13 »
+  const SUR={mc:"Marseille",aix:"le Pays d'Aix",berre:"l'Étang de Berre",salon:"Salon et les Alpilles",arles:"Arles et la Camargue"};
+  const ss=[...sec].filter(k=>SUR[k]);
+  const ou=autre==="gel"?"":ss.length&&ss.length<=2?" sur "+ss.map(k=>SUR[k]).join(" et "):ss.length?" sur une grande partie du 13":" près du 13";
   return {titre:CIEL[base]+", "+A_COTE[autre]+ou,court:CIEL[base],ico:base};
 }
 /* Bilan du département pour un jour donné */
@@ -3979,7 +3982,7 @@ async function creerReel(btn){
       else{const ls=hook.k.split("\n");let fs=110;x.font="800 "+fs+"px "+FD;while(ls.some(l=>x.measureText(l).width>W-140)&&fs>60){fs-=4;x.font="800 "+fs+"px "+FD}
         if(ls.some(l=>x.measureText(l).width>W-140)){x.font="800 "+fs+"px "+FD;const t=insec(ls.join(" ")).split(" ");ls.length=0;let l="";for(const w of t){const u=l?l+" "+w:w;if(x.measureText(u).width>W-140&&l){ls.push(l);l=w}else l=u}ls.push(l)}
         const lh=Math.round(fs*1.08), y0=1170+oy-(ls.length-1)*lh;ls.forEach((l,i)=>centre(l,y0+i*lh,"800 "+fs+"px "+FD,B.white))}
-      {const fl=ajuste(x,hook.lab,W-120,54,"800",FB);centre(hook.lab,1250+oy,"800 "+fl+"px "+FB,B.white)}
+      {const fl=ajuste(x,hook.lab,W-300,54,"800",FB);centre(hook.lab,1250+oy,"800 "+fl+"px "+FB,B.white)}
       if(!al&&R.vj){const t="⚠ "+R.vj,fs=ajuste(x,t,W-200,38,"800",FB),w=Math.min(W-140,x.measureText(t).width+60);x.fillStyle="#FFD43B";rr(x,(W-w)/2,1305+oy,w,72,36);x.fill();centre(t,1353+oy,"800 "+fs+"px "+FB,B.ink)}
       // Avec le bandeau de vigilance jaune, le bouton « 👇 » descend pour ne pas le recouvrir
       const dy=(!al&&R.vj)?(H2?60:130):0, b=1;
@@ -4006,7 +4009,7 @@ async function creerReel(btn){
     }else if(sc.type==="podium"){fond();titreSc(POD.titre,t);sousSc(jourTxt+" · "+POD.sous,t);
       x.save();x.globalAlpha=ease(t/.4);cIcon(x,hook.ico,W/2-75,535,150,true);x.restore();
       // Les marches montent l'une après l'autre : 3e, 2e, puis la 1re (le suspense dure jusqu'au bout)
-      const base=1500, cw=304, gap=18, x0=(W-3*cw-2*gap)/2, marches=[{r:2,col:2,h:300,dl:0},{r:1,col:0,h:420,dl:.4},{r:0,col:1,h:560,dl:.8}];
+      const base=1500, cw=268, gap=16, x0=(W-3*cw-2*gap)/2-30,   /* décalé à gauche : les boutons d'Instagram couvrent le bord droit */ marches=[{r:2,col:2,h:300,dl:0},{r:1,col:0,h:420,dl:.4},{r:0,col:1,h:560,dl:.8}];
       for(const mq of marches){const o=POD.L[mq.r], e=ease((t-mq.dl)/.45);if(e<=0)continue;
         const cx=x0+mq.col*(cw+gap), h=mq.h*e, top=base-h, prem=mq.r===0;
         x.save();x.fillStyle=prem?B.sun:"rgba(255,255,255,.16)";rr(x,cx,top,cw,h+40,28);x.fill();
@@ -4150,7 +4153,7 @@ function majLegende(){if(!LEG)return;const {R,al,c,m,J,dj}=LEG, fb=RESEAU==="fac
         if(F.k==="lancement")return "🎄 Le Défi de Noël est ouvert ! Quelle température fera-t-il chez vous le jour de Noël ? Faites votre pronostic dans l'appli, jusqu'au 24 décembre à minuit"+(fb?" : https://lameteodeleo.fr":" (lien en bio)")+".\n\n";
         if(F.k==="reveillon")return "🎄 Joyeux réveillon à tous ! Il ne reste que quelques heures pour participer au Défi de Noël : faites votre pronostic avant minuit, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio)")+".\n\n";
         if(F.k==="noel")return "🎄 Joyeux Noël à tous ! Le résultat du Défi de Noël vous attend ce soir, à partir de 20 h, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio)")+".\n\n";
-        return "🎄 J-"+F.j+" avant Noël · Défi de Noël : votre pronostic dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio)")+".\n\n"})()+quand+" dans le 13, de Marseille à Arles : "+(R.moment?R.moment.leg:R.titre.toLowerCase()+(R.vj&&/orage/i.test(R.vj)&&!/orage/i.test(R.titre)?", avec un risque d'orages":R.vj&&/pluie/i.test(R.vj)&&!/pluie/i.test(R.titre)?", avec de fortes pluies par endroits":""))+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+questionDuJour(H,R)+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous aussi vos photos du ciel du 13 en message.":new Date().getDay()===0?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags;
+        return "🎄 J-"+F.j+" avant Noël · Défi de Noël : votre pronostic dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio)")+".\n\n"})()+quand+" dans le 13, de Marseille à Arles : "+(R.moment?R.moment.leg:R.titre.toLowerCase()+(R.vj&&/orage/i.test(R.vj)&&!/orage/i.test(R.titre)?(/,/.test(R.titre)?" et":",")+" risque d'orages":R.vj&&/pluie/i.test(R.vj)&&!/pluie/i.test(R.titre)?", fortes pluies possibles":""))+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+questionDuJour(H,R)+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous aussi vos photos du ciel du 13 en message.":new Date().getDay()===0?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags;
 }
 /* Appel à photos, le dimanche : les règles sont dites clairement, l'envoi de la photo vaut accord */
 const APPEL_PHOTOS="📸 Le ciel du 13 vu par vous : envoyez-nous votre photo en message privé. Elle pourra être publiée sur notre page, avec votre prénom et votre commune. En l'envoyant, vous confirmez en être l'auteur et acceptez qu'elle soit publiée.";
