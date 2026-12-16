@@ -603,6 +603,19 @@ async function verifier(ok, qa) {
       if (res.stations < 5) { console.log(`Vérification du ${d} : trop peu de stations proches d'une commune (${res.stations}).`); continue; }
       res.corr = (V.corrPrev && V.corrPrev[d]) || {};   // le réglage appliqué ce jour-là (écart brut = écart mesuré − réglage)
       V.jours.push(res);
+      // Mode observation des minimales : réglage « selon la nuit » appris sur les jours précédents, comparé au réglage actuel. Rien n'est appliqué à l'appli.
+      try {
+        const avant = V.jours.filter(j => j.date < d).slice(-30); let nn = 0, A = 0, N = 0; const appris = {};
+        for (const [sec, S] of Object.entries(res.sect)) for (const cl of ["cc", "au"]) {
+          if (!S[cl] || !S[cl][0]) continue;
+          const v = avant.map(j => { const a = j.sect && j.sect[sec] && j.sect[sec][cl]; if (!a || !a[0]) return null; const c = (j.corr && j.corr[sec] && j.corr[sec][1]) || 0; return [a[0], a[1] / a[0] - c]; }).filter(Boolean);
+          const n = v.reduce((t, a) => t + a[0], 0), c0 = (res.corr[sec] && res.corr[sec][1]) || 0;
+          const C = v.length >= 4 && n >= 8 ? Math.max(-3, Math.min(3, -v.reduce((t, a) => t + a[0] * a[1], 0) / n)) : c0;
+          appris[sec + "-" + cl] = Math.round(C * 10) / 10;
+          const brut = S[cl][1] - S[cl][0] * c0; nn += S[cl][0]; A += Math.abs(S[cl][1]); N += Math.abs(brut + S[cl][0] * C);
+        }
+        if (nn) { res.obsMin = [nn, Math.round(A / nn * 10) / 10, Math.round(N / nn * 10) / 10]; console.log(`Minimales (observation) du ${d} : écart moyen réglage actuel ${res.obsMin[1]}° ; réglage selon la nuit ${res.obsMin[2]}° (${nn} stations) ; appris ${JSON.stringify(appris)}`); }
+      } catch (e) { console.warn("Minimales (observation) : " + e.message); }
       console.log(`Vérification du ${d} : ${res.stations} stations (${res.src.q} quotidiennes, ${res.src.h} horaires) ; max ${res.tx[1]}/${res.tx[0]} (écart ${res.tx[2]}°, biais ${res.tx[3]}°) ; min ${res.tn[1]}/${res.tn[0]} (biais ${res.tn[3]}°) ; ` +
         `heures ${res.hT[1]}/${res.hT[0]} (biais ${res.hT[3]}°) ; icône pluie jour ${res.icone[1]}/${res.icone[0]} heures ${res.hIcone[1]}/${res.hIcone[0]} (fausses alertes ${res.hIcone[2]}, oublis ${res.hIcone[3]}) ; ` +
         `rafales ${res.vent[1]}/${res.vent[0]} heures ${res.hRaf[1]}/${res.hRaf[0]} ; mistral prévu ${res.mistral[1]} observé ${res.mistral[2]} commun ${res.mistral[3]} ; calibration ${JSON.stringify(res.cal)}`);
