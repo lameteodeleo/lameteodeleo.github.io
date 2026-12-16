@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-+AjtoATBbLttZrrEFEiazm0rmuOsMjah1NBnKBPNZY4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-+47CyOeza1R3tgGSNVBVJDt2vBb6OO+TVCJfwWmFfRc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4487,7 +4487,7 @@ function vigilanceForteAuj(){try{const i=idx("Marseille");const v=i>=0?vigPour(C
 function textesBandeau(f,d){
   const j=d.getDate(),h=d.getHours(),an=d.getFullYear()+(d.getMonth()===11?1:0);
   // Le jour J : avant 20 h on annonce le résultat, après 20 h il est là
-  const res=h>=20?"Votre résultat est arrivé":"Résultat du défi ce\u00a0soir, après\u00a020\u00a0h";
+  const res=h>=20?"Le résultat du défi est arrivé":"Résultat du défi ce\u00a0soir, après\u00a020\u00a0h";
   if(f==="noel"){
     if(j===25)return ["JOYEUX NOËL !",res];
     if(j===24&&h>=17)return ["JOYEUX RÉVEILLON !","Pronostic jusqu'à minuit"];
