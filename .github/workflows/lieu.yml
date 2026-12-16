@@ -1,0 +1,24 @@
+# Recherche ponctuelle de l'identifiant d'un lieu (Marseille, Bouches-du-Rhône) pour l'ajouter aux Reels.
+# Lecture seule : rien n'est publié. La clé reste dans les secrets et n'apparaît jamais dans le journal.
+name: Recherche de lieu
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lieu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chercher le lieu
+        env:
+          T: ${{ secrets.META_PAGE_TOKEN }}
+        run: |
+          G=https://graph.facebook.com/v27.0
+          for q in "Marseille" "Bouches-du-Rhône" "Marseille, France"; do
+            echo "== pages/search : $q"
+            curl -s -G "$G/pages/search" --data-urlencode "q=$q" --data-urlencode "fields=id,name,location,link,verification_status" --data-urlencode "limit=8" --data-urlencode "access_token=$T" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(json.dumps(d,ensure_ascii=False)[:2500])'
+          done
+          echo "== search type=place"
+          curl -s -G "$G/search" --data-urlencode "type=place" --data-urlencode "q=Marseille" --data-urlencode "fields=id,name,location" --data-urlencode "access_token=$T" | head -c 1500; echo
+          for id in marseille VilledeMarseille 115204271830000; do echo "== $id"; curl -s -G "$G/$id" --data-urlencode "fields=id,name,location,link" --data-urlencode "access_token=$T" | head -c 600; echo; done
