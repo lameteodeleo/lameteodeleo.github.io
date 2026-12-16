@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-DX900gSdMPvLBPxFURRANl9HFeeNWwqrXRTh9WGQ6Xo=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-fjujXGLL2OgfvxkhVBsbpSlT7PVqpABxqwpNuPxlOWY=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1973,12 +1973,13 @@ const CICO={
  mer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 14c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>'
 };
 const CAT={soir:"Cette nuit",feu:"Risque d'incendie",pluie:"Dans les 2 heures",change:"À venir",nuit:"En fin de journée",tenue:"S'habiller",sortir:"Pour sortir",linge:"Linge",jardin:"Jardin",route:"Sur la route",sante:"Santé",alerte:"Vigilance",soleil:"Soleil",air:"Qualité de l'air",pollen:"Pollens",mer:"La mer"};
-/* Linge : heure où la pluie commence, de 7 h à minuit (cumul de l'heure écoulée : la valeur de 21 h = pluie de 20 h à 21 h).
+/* Linge : heure où la pluie commence, de 9 h à minuit (cumul de l'heure écoulée : la valeur de 21 h = pluie de 20 h à 21 h).
    Rien si la pluie tombe seulement avant 7 h : le linge étendu le matin ne risque rien. */
 function hPluieLinge(c){const r=DATA.par&&DATA.par[c.n];if(!r)return 0;const now=new Date().getHours(),L=[];
   ((r.h&&r.h[st.jour])||[]).forEach((e,i)=>{if(e)L.push([7+2*i,+e[5]||0,e[2]||0])});
   ((r.hs&&r.hs[st.jour])||[]).forEach((e,i)=>{if(e)L.push([22+i,+e[0]||0,e[1]||0])});
-  for(const[H,mm,pr]of L){if(st.jour===0&&H<=now)continue;if(mm>=0.2||pr>=60)return H-1}return 0}
+  for(const[H,mm,pr]of L){if(H<=9||(st.jour===0&&H<=now))continue;   // pluie avant 9 h : le linge n'est pas encore étendu
+    if(mm>=0.2||pr>=60)return H-1}return 0}
 function creneaux(c,m){
   let slots=[];
   if(enReel()){
@@ -2161,7 +2162,7 @@ function conseils(m,c,profondeur){
   if(!(st.jour===0&&hNow>=16)){
     const sec=slots.length?slots.every(x=>!mouille(x)&&x.prob<30):(m.prob<20&&m.pl<0.3);
     if(pluieJour) add("linge",st.jour===0?"Pluie prévue dans la journée : on étend à l'intérieur.":"Pluie prévue dans la journée : on étendra à l'intérieur.");
-    else if(sec&&hPluieLinge(c)>=11) add("linge","Étendez dehors, et rentrez le linge avant la pluie, prévue vers "+hPluieLinge(c)+"\u00a0h.");
+    else if(sec&&hPluieLinge(c)>=10) add("linge","Étendez dehors, et rentrez le linge avant la pluie, prévue vers "+hPluieLinge(c)+"\u00a0h.");
     else if(sec&&hPluieLinge(c)){}   // pluie dès le matin : trop tôt pour étendre, aucun conseil plutôt qu'un conseil douteux
     else if(sec&&m.raf>=35&&m.raf<70) add("linge","Étendez dehors : avec le vent, ça sèche vite. Pensez aux pinces.");
     else if(sec&&(m.max>=16||m.raf>=25)) add("linge","Étendez dehors : belle journée pour faire sécher.");
