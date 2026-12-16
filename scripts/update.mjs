@@ -104,6 +104,8 @@ const PARAMS_MF = new URLSearchParams({
 });
 // past_days = 1 : la veille aussi, pour dire dans l'app « 4° de moins qu'hier ». Les jours sont retrouvés par leur date, pas par leur rang.
 const JOURS_MF = 3;
+const SOIR = [22, 23, 24];
+const cleSoir = (date, hh) => { if (hh < 24) return date + "T" + hh + ":00"; const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10) + "T00:00"; };
 const HEURES = [7, 9, 11, 13, 15, 17, 19, 21];
 const r1 = v => v == null ? null : Math.round(v * 10) / 10;
 
@@ -161,6 +163,7 @@ function appliquerMF(x, p) {
       };
       for (const e of x.n24) maj(e[0], e, 1, 2, 4, 5, 6);
       x.d.forEach((J, k) => { if (k < JOURS_MF) HEURES.forEach((hh, i) => { const e = x.h[k][i]; if (e && e.length > 1) maj(J[0] + "T" + String(hh).padStart(2, "0") + ":00", e, 0, 1, 3, 4, 5); }); });
+      if (x.hs) x.d.forEach((J, k) => { if (k < JOURS_MF && x.hs[k]) SOIR.forEach((hh, i) => { const e = x.hs[k][i], kk = pos[cleSoir(J[0], hh)]; if (e && kk != null && h.precipitation && vu(h.precipitation[kk])) e[0] = r1(h.precipitation[kk]); }); });
     }
     x.mf = 1;
   } catch (e) { console.warn("Météo-France ignoré pour " + x.n + " : " + e.message); }
@@ -215,6 +218,8 @@ async function traiterLot(lot) {
         const i = debut + k;
         return [t, r1(h.temperature_2m[i]), h.weather_code[i], h.precipitation_probability[i], Math.round(h.wind_gusts_10m[i] ?? 0), h.wind_direction_10m[i], r1(h.precipitation[i] ?? 0)];
       });
+      // Soirée (21 h à minuit) : pluie de chaque heure, pour les conseils (linge…). [mm, probabilité] à 22 h, 23 h et 0 h (cumul de l'heure écoulée)
+      x.hs = d.time.map(date => SOIR.map(hh => { const k = pos[cleSoir(date, hh)]; return k == null ? null : [r1(h.precipitation[k] ?? 0), h.precipitation_probability[k] ?? null]; }));
       x.h = d.time.map(date => HEURES.map(hh => {
         const k = pos[date + "T" + String(hh).padStart(2, "0") + ":00"];
         return k == null ? [null] : [r1(h.temperature_2m[k]), h.weather_code[k], h.precipitation_probability[k], Math.round(h.wind_gusts_10m[k] ?? 0), h.wind_direction_10m[k], r1(h.precipitation[k] ?? 0)];
@@ -924,7 +929,7 @@ if (liste.some(x => !x.d)) {
     if (Date.now() - new Date(prec.maj).getTime() < 5 * 3600e3) {
       for (const x of liste) if (!x.d) {
         const a = prec.communes.find(c => c.n === x.n);
-        if (a && a.d) { x.cur = a.cur; x.d = a.d; x.h = a.h; x.n24 = a.n24; x.hier = a.hier; x.mf = 1; x.dejaRegle = 1; reprises++; }
+        if (a && a.d) { x.cur = a.cur; x.d = a.d; x.h = a.h; x.n24 = a.n24; x.hs = a.hs; x.hier = a.hier; x.mf = 1; x.dejaRegle = 1; reprises++; }
       }
     }
     console.log(`${reprises} commune(s) reprise(s) de la mise à jour précédente`);
@@ -1050,7 +1055,7 @@ await writeFile("site/data/meteo.json", JSON.stringify({
   mer: laMer,
   fiabilite,
   reglage: REGLAGE,
-  communes: ok.map(({ n, s, dep, cote, lat, lon, cur, d, h, n24, hier }) => ({ n, s, dep, cote, lat: r1x(lat), lon: r1x(lon), cur, d, h, n24, ...(hier ? { hier } : {}) }))
+  communes: ok.map(({ n, s, dep, cote, lat, lon, cur, d, h, n24, hs, hier }) => ({ n, s, dep, cote, lat: r1x(lat), lon: r1x(lon), cur, d, h, n24, ...(hs ? { hs } : {}), ...(hier ? { hier } : {}) }))
 }));
 function r1x(v) { return Math.round(v * 1000) / 1000; }
 // Copie tous les fichiers de l'app (tout sauf les outils et le dossier « site » lui-même)
