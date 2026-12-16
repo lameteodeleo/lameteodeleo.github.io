@@ -115,15 +115,18 @@ jobs:
         if: steps.creneau.outputs.go == 'true'
         with:
           node-version: 20
+      # Chaque installation a une limite de temps et jusqu'à 3 essais : un serveur lent ou en panne ne bloque plus le passage
       - name: Outils (Chrome, ffmpeg)
         if: steps.creneau.outputs.go == 'true'
+        timeout-minutes: 15
         run: |
-          npm install --no-save --no-audit --no-fund playwright-core@1.49.1
-          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          essai() { for n in 1 2 3; do timeout "$1" bash -c "$2" && return 0; echo "Essai $n raté, nouvel essai dans 15 s"; sleep 15; done; return 1; }
+          essai 180 "npm install --no-save --no-audit --no-fund playwright-core@1.49.1"
+          command -v ffmpeg >/dev/null || essai 300 "sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg"
           # Instruments pour la musique du Reel (banque de sons libre) ; en cas d'échec, le Reel part en silence
-          (sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1)) || echo "Instruments indisponibles"
+          essai 240 "sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1)" || echo "Instruments indisponibles"
           # Dictionnaire français pour la vérification d'orthographe (un échec ici ne bloque rien)
-          (sudo apt-get install -y -qq hunspell hunspell-fr whois >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq hunspell hunspell-fr whois >/dev/null 2>&1)) || echo "Dictionnaire indisponible"
+          essai 180 "sudo apt-get install -y -qq hunspell hunspell-fr whois >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq hunspell hunspell-fr whois >/dev/null 2>&1)" || echo "Dictionnaire indisponible"
           google-chrome --version
       # Le carnet : ce que le robot a déjà publié (jour, type, réseau), gardé d'un passage à l'autre pour éviter les doublons
       - name: Reprendre le carnet des publications
