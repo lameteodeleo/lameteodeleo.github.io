@@ -85,6 +85,8 @@ export function noterJour(d, P, Q, H, ciel, HEURES) {
     ajoute(res.tx, ex, 2); ajoute(res.tn, en, 2);
     const s = p[9] || "?"; const S = res.sect[s] || (res.sect[s] = { tx: [0, 0], tn: [0, 0] });
     S.tx[0]++; S.tx[1] += ex; S.tn[0]++; S.tn[1] += en;
+    // Mode observation (minimales) : la nuit est classée d'après la prévision de 7 h, ciel dégagé et vent faible (« cc ») ou non (« au »)
+    const h7 = p[8] && p[8][0]; if (h7 && h7[1] != null) { const cl = h7[1] <= 1 && (h7[3] ?? 99) < 25 ? "cc" : "au"; (S[cl] = S[cl] || [0, 0])[0]++; S[cl][1] += en; }
     const hp = parPoste.get(m.poste), rr = cumulJour(hp) ?? m.rr;
     if (rr != null) {
       res.pluie[0]++; res.pluie[1] += ((p[2] >= 1) === (rr >= 1)) ? 1 : 0;
