@@ -125,7 +125,17 @@ jobs:
           # Dictionnaire français pour la vérification d'orthographe (un échec ici ne bloque rien)
           (sudo apt-get install -y -qq hunspell hunspell-fr whois >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq hunspell hunspell-fr whois >/dev/null 2>&1)) || echo "Dictionnaire indisponible"
           google-chrome --version
+      # Le carnet : ce que le robot a déjà publié (jour, type, réseau), gardé d'un passage à l'autre pour éviter les doublons
+      - name: Reprendre le carnet des publications
+        if: steps.creneau.outputs.go == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: carnet
+          key: carnet-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: carnet-
       - name: Publier
+        id: publier
         if: steps.creneau.outputs.go == 'true'
         run: node scripts/publier.mjs
         env:
@@ -136,6 +146,13 @@ jobs:
           REEL_JOUR: ${{ inputs.jour_reel || 'demain' }}
           FORCER: ${{ inputs.forcer && 'oui' || 'non' }}
           ALERTE_SIMULEE: ${{ inputs.alerte_simulee }}
+      - name: Garder le carnet des publications
+        if: always() && steps.publier.outcome != 'skipped' && hashFiles('carnet/publications.json') != ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: carnet
+          key: carnet-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Prévenir Léo de l'alerte publiée (ticket GitHub = e-mail)
         if: always() && hashFiles('publication/alerte.txt') != ''
         env:

@@ -22,6 +22,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { composer, ambianceDe, genreDe, mastering } from "./compose.mjs";
 import { writeFileSync } from "node:fs";
+import { estNote, noter } from "./carnet.mjs";
 
 const SITE = process.env.SITE_URL || "https://lameteodeleo.fr/";
 const GV = "v27.0", G = `https://graph.facebook.com/${GV}`;
@@ -32,6 +33,7 @@ const CLE_SECRET = process.env.META_PAGE_TOKEN || "";
 let TOKEN = CLE_SECRET;
 const MODE = (process.env.MODE || "auto").trim();
 const RESEAUX = (process.env.RESEAUX || "instagram,facebook").split(",").map(s => s.trim()).filter(Boolean);
+const CARNET = "carnet/publications.json";   // ce que le robot a déjà publié (gardé d'un passage à l'autre)
 const OUT = "publication";
 const AGE_MAX_H = +(process.env.AGE_MAX_H || 3);
 
@@ -484,7 +486,10 @@ async function principal() {
   const nomType = type === "reel" ? "Reel" : "story";
   const aFaire = [];
   for (const r of RESEAUX) {
-    const deja = await dejaPublie(type, r, IG);
+    let deja = await dejaPublie(type, r, IG);
+    // Le réseau peut répondre « non » juste après une publication : le carnet du robot fait alors foi.
+    // Les contrôles de fin de créneau, eux, ne croient que le réseau.
+    if (deja !== true && !MODE.startsWith("controle") && estNote(CARNET, maintenant.jour, type, r)) { deja = true; log(`${r} : ne montre pas encore de ${nomType}, mais c'est noté dans le carnet du robot`); }
     log(`${r} : ${deja === true ? `${nomType} déjà publié aujourd'hui` : deja === false ? `pas encore de ${nomType} aujourd'hui` : "état inconnu"}`);
     if (deja !== true || ((MODE === "reel" || MODE === "story") && process.env.FORCER === "oui")) aFaire.push(r);   // forcer : seulement à la demande, jamais en automatique
   }
@@ -516,6 +521,7 @@ async function principal() {
         ? await envoyerIG(IG, type === "reel" ? "REELS" : "STORIES", p.fichier, p.legende)
         : type === "reel" ? await envoyerReelFB(p.fichier, p.legende) : await envoyerStoryFB(p.fichier, p.image);
       log(`✔ ${nomType} publié sur ${r} : ${lien}`);
+      try { noter(CARNET, maintenant.jour, type, r); } catch (e) { log(`  (carnet non mis à jour : ${e.message})`); }
     } catch (e) { echecs.push(`${r} : ${masque(e.message)}`); log(`✘ ${r} : ${masque(e.message)}`); }
   }
   if (echecs.length) throw new Error(`Publication incomplète. ${echecs.join(" ; ")}`);
