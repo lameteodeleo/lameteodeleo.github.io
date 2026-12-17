@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-fWMzFshHDOdLWaG6JCyHR2gw+HdOpzwp41Cse3n+jSc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-gnbJbxMFU8L6Is5NME7V+qCPj6TxPW3DNSv/iwhtleI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2910,12 +2910,14 @@ function chargerLeaflet(){
   return leafletPret;
 }
 const themeSombre=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+/* Carte de la pluie : la probabilité (« · 100 % ») seulement en zoomant ; en vue d'ensemble, la place va aux 6 villes */
+const pluieProbaCarte=()=>!!(LMAP&&LMAP.getZoom()>=10);
 function pillHTML(n,m,petit,dx,dy){
   const cls=!tempLike()?"":m.max<=10?"froid":m.max>=28?"chaud":"";
   const val=mapMode==="pluie"?(m.pl>=0.1?fr(m.pl>=10?Math.round(m.pl):m.pl)+" mm":"0 mm"):mapMode==="vent"?m.raf+" km/h":m.max+"°";
   // Carte du vent : une flèche qui montre où va le vent (plutôt que l'icône du temps, qui embrouillait)
   const ico=mapMode==="vent"?(m.deg!=null?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--brand);transform:rotate('+Math.round(m.deg+180)+'deg)"><path d="M12 20V4M6 10l6-6 6 6"/></svg>':ICONS.vent):ICONS[m.ico||m.type];
-  return '<div class="lpill'+(petit?" petit":"")+'" style="margin-left:'+(dx||0)+'px;margin-top:'+(dy||0)+'px">'+ico+'<span><span class="'+cls+'">'+val+'</span><small>'+(SHORT[n]||n)+(mapMode==="pluie"&&m.pl>=0.1&&m.prob?' · '+m.prob+' %':'')+'</small></span></div>';
+  return '<div class="lpill'+(petit?" petit":"")+'" style="margin-left:'+(dx||0)+'px;margin-top:'+(dy||0)+'px">'+ico+'<span><span class="'+cls+'">'+val+'</span><small>'+(SHORT[n]||n)+(mapMode==="pluie"&&m.pl>=0.1&&m.prob&&pluieProbaCarte()?' · '+m.prob+' %':'')+'</small></span></div>';
 }
 /* La carte en couleurs : chaque commune prend la couleur de sa température, de sa pluie ou de son vent */
 let mapMode="temp", LZONES=null;
@@ -2987,7 +2989,7 @@ function dessinerZones(){
   res.hidden=false;
   res.innerHTML=mapMode==="now"?(maxi.v===mini.v?cap(heureNow())+", <b>"+maxi.v+"°</b> partout.":cap(heureNow())+", le plus doux\u00a0: <b>"+maxi.nom+" ("+maxi.v+"°)</b>. Le plus froid\u00a0: <b>"+mini.nom+" ("+mini.v+"°)</b>."):
     mapMode==="temp"?(maxi.v===mini.v?quand+", <b>"+maxi.v+"°</b> au plus chaud partout.":quand+", le plus chaud\u00a0: <b>"+maxi.nom+" ("+maxi.v+"°)</b>. Le plus frais\u00a0: <b>"+mini.nom+" ("+mini.v+"°)</b>."):
-    mapMode==="pluie"?(maxi.v<0.3?quand+", <b>pas de pluie</b> prévue dans\u00a0le département.":quand+", le plus arrosé\u00a0: <b>"+maxi.nom+" ("+fr(maxi.v>=10?Math.round(maxi.v):maxi.v)+" mm)</b>."+(()=>{const sec=vals.filter(x=>x.v<0.3).length/vals.length;return sec>=.6?" La plupart des communes restent au sec.":sec>0?" Certaines communes restent au sec.":""})()):
+    mapMode==="pluie"?(maxi.v<0.3?quand+", <b>pas de pluie</b> prévue dans\u00a0le département.":quand+", le plus arrosé\u00a0: <b>"+maxi.nom+" ("+fr(maxi.v>=10?Math.round(maxi.v):maxi.v)+" mm)</b>."+(()=>{const n=vals.filter(x=>x.v<0.3).length;return n?" "+n+(n>1?" communes sur "+vals.length+" restent":" commune sur "+vals.length+" reste")+" au sec.":""})()):
     (maxi.v<30?quand+", <b>vent faible</b> partout.":quand+", les plus fortes rafales : <b>"+maxi.nom+" ("+maxi.v+"\u00a0km/h)</b>."+(()=>{const n=vals.length, faible=vals.filter(x=>x.v<30).length/n, fort=vals.filter(x=>x.v>=50).length/n;
       return fort>=.5?" Plus de la moitié des communes dépassent 50 km/h.":faible>=.9?" Ailleurs, le vent reste faible.":faible>=.6?" Ailleurs, vent faible à modéré.":" Le plus calme : "+mini.nom+" ("+mini.v+" km/h)."})());
   leg.hidden=false;
@@ -3040,7 +3042,7 @@ function dessinerMarqueurs(){
     if(LMAP.getZoom()<10&&PRIORITE.indexOf(n)>=6) return;   // vue d'ensemble : 6 villes du 13 au plus, pour rester lisible
     const petit=!prio;
     // Carte de la pluie : la 2e ligne est « Commune · 100 % », plus longue que le nom seul (sinon deux étiquettes se chevauchent)
-    const nom=SHORT[n]||n, lv=tempLike()?0:mapMode==="pluie"?5:8, nc=mapMode==="pluie"?nom.length+8:Math.max(nom.length,lv), cw=6,
+    const nom=SHORT[n]||n, lv=tempLike()?0:mapMode==="pluie"?5:8, nc=mapMode==="pluie"&&pluieProbaCarte()?nom.length+8:Math.max(nom.length,lv), cw=6,
       w=petit?28+Math.max(20,nc*(cw-1)):34+Math.max(24,nc*cw), h=petit?30:36;
     // Si l'étiquette dépasse du bord de la carte, on la décale vers l'intérieur
     // Les villes principales peuvent glisser un peu (au-dessus, en dessous, à côté) pour trouver une place libre
@@ -3865,8 +3867,8 @@ function podiumDe(J,hook,R){if(!PODIUM_ACTIF||!hook||hook.t==="alerte")return nu
   const T=L.map(o=>{const v=f(o.m),b=brut(o);return {nom:o.nom,v,b:b==null?v:b}}).filter(o=>isFinite(o.v)).sort((a,b)=>ordre*(a.v-b.v)||ordre*(a.b-b.b)||a.nom.localeCompare(b.nom,"fr"));
   if(T.length<3||(hook.t==="pluie"&&T[0].v<1))return null;
   if(T[3]&&T[0].v===T[3].v&&T[0].b===T[3].b)return null;   // égalité parfaite à plus de 3 en tête : pas de vrai podium, on garde le format complet
-  // Températures égales une fois arrondies : on affiche le dixième, pour que le classement se comprenne
-  const temp=u==="°", dixieme=temp&&T.slice(0,4).some((o,i,a)=>i&&o.v===a[i-1].v);
+  // Températures ou cumuls de pluie égaux une fois arrondis : on affiche le dixième, pour que le classement se comprenne
+  const temp=u==="°"||hook.t==="pluie", dixieme=temp&&T.slice(0,4).some((o,i,a)=>i&&o.v===a[i-1].v);
   P.L=T.slice(0,3).map(o=>({nom:o.nom,v:o.v,txt:(dixieme?fr((Math.round(o.b*10)/10).toFixed(1)):o.v)+u}));P.dixieme=dixieme;return P}
 /* Fêtes dans le Reel du soir : le 17, l'annonce ; le 18, le lancement du Défi de Noël ; du 19 au 23, le compte à rebours.
    Jamais en vigilance orange ou rouge. */
