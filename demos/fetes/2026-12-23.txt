@@ -1,0 +1,29 @@
+===== 2026-12-23 =====
+— 07:10 : l'appli se croit le 23/12/2026 07:10:03
+STORY — sourire du jour :
+  Marseille : À Marseille, il pleut sans arrêt. Les nappes phréatiques remplissent leur carnet de commandes.
+  Aix-en-Provence : Aix-en-Provence : il pleut. Le sac de courses est promu chapeau.
+  Arles : Pluie et rafales à 59 km/h à Arles. Le parapluie va vivre une aventure, mais elle sera courte.
+— 18:40 : l'appli se croit le 23/12/2026 18:40:02
+REEL — pastille : {"k":"rappel","j":2,"txt":"J-2 avant Noël"}
+REEL — légende instagram :
+  🎄 J-2 : faites votre pronostic pour le Défi de Noël, dans l'appli (lien en bio).
+  Jeudi 24 décembre dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+REEL — légende facebook :
+  🎄 J-2 : faites votre pronostic pour le Défi de Noël, dans l'appli : https://lameteodeleo.fr.
+  Jeudi 24 décembre dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+— 12:00 : l'appli se croit le 23/12/2026 12:00:02
+APPLI 12:00 — bandeau : SPÉCIAL FÊTES · J-2 Le Défi de Noël est ouvert ›
+APPLI 12:00 — défi : Le Défi de Noël J-2 Quelle sera la température maximale le jour de Noël à Aix‑en‑Provence ? − 15° + Je valide ! Modifiable jusqu'au 24 à minuit · résultat le 25 au soir
+APPLI 12:00 — pastille : Bonne fête Armand
+— 21:00 : l'appli se croit le 23/12/2026 21:00:02
+APPLI 21:00 — bandeau : SPÉCIAL FÊTES · J-2 Le Défi de Noël est ouvert ›
+APPLI 21:00 — défi : Le Défi de Noël J-2 Quelle sera la température maximale le jour de Noël à Aix‑en‑Provence ? − 15° + Je valide ! Modifiable jusqu'au 24 à minuit · résultat le 25 au soir
+APPLI 21:00 — pastille : Bonne fête Armand
+PARTAGE :
+  🎄 Défi de Noël : pour le 25 décembre à Aix-en-Provence, je parie sur 12°. Et vous ? Devinez la température maximale jusqu'au 24 à minuit : https://lameteodeleo.fr
+  (pas encore de résultat)

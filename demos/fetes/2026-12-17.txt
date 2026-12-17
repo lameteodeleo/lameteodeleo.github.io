@@ -1,0 +1,28 @@
+===== 2026-12-17 =====
+— 07:10 : l'appli se croit le 17/12/2026 07:10:03
+STORY — sourire du jour :
+  Marseille : Journée humide à Marseille. La soupe vient de gagner des points.
+  Aix-en-Provence : Aix-en-Provence : averses. Tout le monde a un parapluie, personne ne sait où.
+  Arles : Temps de pluie sur Arles. Les chaussures en toile resteront à la maison, c'est mieux pour elles.
+— 18:40 : l'appli se croit le 17/12/2026 18:40:02
+REEL — pastille : {"k":"annonce","txt":"Surprise demain"}
+REEL — légende instagram :
+  ✨ Demain, une surprise arrive sur La météo de Léo… Restez connectés !
+  Vendredi 18 décembre dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+REEL — légende facebook :
+  ✨ Demain, une surprise arrive sur La météo de Léo… Restez connectés !
+  Vendredi 18 décembre dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+— 12:00 : l'appli se croit le 17/12/2026 12:00:02
+APPLI 12:00 — bandeau : (aucun)
+APPLI 12:00 — défi : (aucun)
+APPLI 12:00 — pastille : Bonne fête Gaël
+— 21:00 : l'appli se croit le 17/12/2026 21:00:02
+APPLI 21:00 — bandeau : (aucun)
+APPLI 21:00 — défi : (aucun)
+APPLI 21:00 — pastille : Bonne fête Gaël
+PARTAGE :
+  (pas de défi ce jour)

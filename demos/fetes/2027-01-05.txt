@@ -1,0 +1,28 @@
+===== 2027-01-05 =====
+— 07:10 : l'appli se croit le 05/01/2027 07:10:03
+STORY — sourire du jour :
+  Marseille : 7,4 mm attendus sur Marseille. Le trajet du matin prend un petit air d'aventure.
+  Aix-en-Provence : À Aix-en-Provence, 4,3 mm attendus. Le parapluie retrouve enfin un sens à sa vie.
+  Arles : À Arles, la pluie arrive avec 59 km/h de vent. Elle tombe de travers : la capuche gagne par K.-O.
+— 18:40 : l'appli se croit le 05/01/2027 18:40:02
+REEL — pastille : null
+REEL — légende instagram :
+  Mercredi 6 janvier dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+  🥈 Marignane : 16,1°
+REEL — légende facebook :
+  Mercredi 6 janvier dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+  🥈 Marignane : 16,1°
+— 12:00 : l'appli se croit le 05/01/2027 12:00:02
+APPLI 12:00 — bandeau : (aucun)
+APPLI 12:00 — défi : (aucun)
+APPLI 12:00 — pastille : Bonne fête Édouard
+— 21:00 : l'appli se croit le 05/01/2027 21:00:02
+APPLI 21:00 — bandeau : (aucun)
+APPLI 21:00 — défi : (aucun)
+APPLI 21:00 — pastille : Bonne fête Édouard
+PARTAGE :
+  (pas de défi ce jour)

@@ -1,0 +1,28 @@
+===== 2027-01-06 =====
+— 07:10 : l'appli se croit le 06/01/2027 07:10:03
+STORY — sourire du jour :
+  Marseille : Marseille : averses. Tout le monde a un parapluie, personne ne sait où.
+  Aix-en-Provence : Pluie sur le Pays d'Aix. Les vignes et les oliviers en profitent pour faire le plein.
+  Arles : Camargue : pluie. Les rizières adressent leurs remerciements.
+— 18:40 : l'appli se croit le 06/01/2027 18:40:02
+REEL — pastille : null
+REEL — légende instagram :
+  Jeudi 7 janvier dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+  🥈 Marignane : 16,1°
+REEL — légende facebook :
+  Jeudi 7 janvier dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+  🥈 Marignane : 16,1°
+— 12:00 : l'appli se croit le 06/01/2027 12:00:02
+APPLI 12:00 — bandeau : (aucun)
+APPLI 12:00 — défi : (aucun)
+APPLI 12:00 — pastille : Bonne fête Mélaine
+— 21:00 : l'appli se croit le 06/01/2027 21:00:02
+APPLI 21:00 — bandeau : (aucun)
+APPLI 21:00 — défi : (aucun)
+APPLI 21:00 — pastille : Bonne fête Mélaine
+PARTAGE :
+  (pas de défi ce jour)

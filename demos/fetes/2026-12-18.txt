@@ -1,0 +1,29 @@
+===== 2026-12-18 =====
+— 07:10 : l'appli se croit le 18/12/2026 07:10:02
+STORY — sourire du jour :
+  Marseille : À Marseille, la pluie s'invite. Elle ne s'excuse pas, mais elle fait du bien aux sols.
+  Aix-en-Provence : Pluie sur le Pays d'Aix. La Sainte-Victoire s'est cachée, elle reviendra.
+  Arles : La météo d'Arles vous souhaite une belle journée. C'est tout. Parfois, ça suffit.
+— 18:40 : l'appli se croit le 18/12/2026 18:40:02
+REEL — pastille : {"k":"lancement","j":7,"txt":"J-7 avant Noël"}
+REEL — légende instagram :
+  🎄 Le Défi de Noël est ouvert ! Quelle sera la température maximale le 25 décembre près de chez vous ? Faites votre pronostic dans l'appli, jusqu'au 24 à minuit (lien en bio).
+  Samedi 19 décembre dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+REEL — légende facebook :
+  🎄 Le Défi de Noël est ouvert ! Quelle sera la température maximale le 25 décembre près de chez vous ? Faites votre pronostic dans l'appli, jusqu'au 24 à minuit : https://lameteodeleo.fr.
+  Samedi 19 décembre dans le 13, de Marseille à Arles : fortes pluies.
+  🏆 Le podium de la douceur (au plus doux de la journée)
+  🥇 Fos-sur-Mer : 16,4°
+— 12:00 : l'appli se croit le 18/12/2026 12:00:02
+APPLI 12:00 — bandeau : SPÉCIAL FÊTES · J-7 Le Défi de Noël est ouvert ›
+APPLI 12:00 — défi : Le Défi de Noël J-7 Quelle sera la température maximale le jour de Noël à Aix‑en‑Provence ? − 15° + Je valide ! Modifiable jusqu'au 24 à minuit · résultat le 25 au soir
+APPLI 12:00 — pastille : Bonne fête Gatien
+— 21:00 : l'appli se croit le 18/12/2026 21:00:02
+APPLI 21:00 — bandeau : SPÉCIAL FÊTES · J-7 Le Défi de Noël est ouvert ›
+APPLI 21:00 — défi : Le Défi de Noël J-7 Quelle sera la température maximale le jour de Noël à Aix‑en‑Provence ? − 15° + Je valide ! Modifiable jusqu'au 24 à minuit · résultat le 25 au soir
+APPLI 21:00 — pastille : Bonne fête Gatien
+PARTAGE :
+  🎄 Défi de Noël : pour le 25 décembre à Aix-en-Provence, je parie sur 12°. Et vous ? Devinez la température maximale jusqu'au 24 à minuit : https://lameteodeleo.fr
+  (pas encore de résultat)
