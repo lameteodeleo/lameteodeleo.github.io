@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-sWfgEASNdCDp63+FJ8mU7ns4Ca6us9UfBMJpa+EYhHE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-c5BIR073NSuxV6sg3S7RZMyal9FG0WwCuTMqrLajRyM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4513,6 +4513,10 @@ async function rafraichir(){
     ptr.classList.remove("charge");ptr.style.opacity=0;ptr.style.transform="";occupe=false});
   // Retour sur l'app après un moment : on recharge les prévisions
   // L'app restée ouverte depuis la veille repart sur la bonne journée (dates, « aujourd'hui », story du jour)
+  // Passage à minuit, appli ouverte sous les yeux : elle se recharge seule pour afficher le nouveau jour (défis, bandeau, prévisions).
+  // Le 1er janvier, on laisse d'abord passer la gerbe « Bonne année ! » (environ 6 secondes).
+  setInterval(()=>{const n=new Date();if(document.hidden||n.toDateString()===today.toDateString())return;
+    if(n.getMonth()===0&&n.getDate()===1&&n.getHours()===0&&n.getMinutes()===0&&n.getSeconds()<10)return;location.reload()},30000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&new Date().toDateString()!==today.toDateString()){location.reload();return}if(!document.hidden&&dernierChargement&&Date.now()-dernierChargement>20*6e4&&!document.body.classList.contains("boot"))rafraichir()});
 })();
 async function demarrer(){
