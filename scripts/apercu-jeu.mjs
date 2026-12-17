@@ -196,6 +196,7 @@ await b.close();
     p.on("pageerror", e => console.log("erreur page", e.message));
     await p.goto(SITE + "/?robot=apercu&commune=Aix-en-Provence&fete=" + f + "&defi=" + etat, { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
     const url = await p.evaluate(async () => { try { await document.fonts.ready } catch (e) {} const D = defiDuJour(); if (!D) return null; const g = { v: 12, n: "Aix-en-Provence" }; const res = resultatDefi(D, g); return imageDefi(D, g, res).toDataURL("image/png"); });
+    if (etat === "pari") { const c = await p.$("#defiSec"); if (c && await c.isVisible()) { await c.scrollIntoViewIfNeeded(); await c.screenshot({ path: `${OUT}/17-carte-${f}-pari.png` }); } }
     if (url) { const { writeFileSync } = await import("node:fs"); writeFileSync(`${OUT}/17-image-${f}-${etat}.png`, Buffer.from(url.split(",")[1], "base64")); } else console.log("image absente", f, etat);
     await p.close();
   }
