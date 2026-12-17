@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-ENUEfQa7/mr9L19mQxkjy0Bcy6ADJZ5+C1/bLH7rzbg=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-XdPDEIG1WC6oJsTfVxxI0yP0TVH8AR21D7Vw/MvpN7s=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1774,7 +1774,7 @@ const CALENDRIER={
  "11-11":["11 novembre à {v} : un jour de mémoire. La météo se fait discrète.","11 novembre à {v} : pensée pour celles et ceux d'hier. Couvrez-vous pour les cérémonies."],
  "12-21":["Plus court jour de l'année à {v}. Dès demain, on regagne des minutes de soleil.","Solstice d'hiver à {v} : la nuit est longue, mais c'est la dernière à gagner."],
  "12-24":["Réveillon à {v} : {max}° au plus chaud. Le Père Noël vérifie le mistral avant de partir.","24 décembre à {v} : treize desserts au menu, zéro reste prévu."],
- "12-25":["Joyeux Noël à {v} ! Si le traîneau tangue, c'est sûrement le mistral.","Noël à {v} : {max}° au plus chaud. Parfait pour une petite marche digestive."],
+ "12-25":["Joyeux Noël à {v} ! Si le traîneau tangue, c'est sûrement le mistral.","Joyeux Noël ! À {v}, {max}° au plus chaud : parfait pour une petite marche digestive."],
  "12-31":["Dernier jour de l'année à {v} : merci d'avoir suivi la météo avec le sourire. À l'année prochaine !","31 décembre à {v} : prévision pour minuit, des bises et des vœux. Fiabilité : excellente."]
 };
 // Journées hors du commun (hors vigilance, gérée à part et sans humour)
@@ -1911,7 +1911,11 @@ function motDuJour(c,m,jour,demain,dc=0){
   // Aujourd'hui, si le vent est déjà retombé (plus de rafales d'au moins 40 km/h d'ici ce soir) : on ne parle plus de mistral
   if(m&&jour===0&&!demain&&(m.type==="mistral"||m.type==="vent")){try{const H=enReel()&&prochainesHeures(c);
     if(H){const reste=H.filter(x=>!x.demain&&x.h<=20);if(reste.length&&reste.every(x=>x.raf<40)){const sol=reste.filter(x=>/soleil|lune/.test(x.type)).length>=reste.length/2;m={...m,type:sol?"soleil":"nuageux",raf:Math.max(...reste.map(x=>x.raf))}}}}catch(e){}}
-  return motBrut(c,m,jour,demain,dc);
+  // Le 25 décembre et le 1er janvier, le sourire souhaite toujours la fête (même un jour d'orage ou de temps extrême)
+  const t=motBrut(c,m,jour,demain,dc),d=dayDate(jour),md=(d.getMonth()+1)+"-"+d.getDate();
+  if(md==="12-25"&&!/Joyeux Noël/.test(t))return "Joyeux Noël ! "+t;
+  if(md==="1-1"&&!/Bonne année/.test(t))return "Bonne année ! "+t;
+  return t;
 }
 function motBrut(c,m,jour,demain,dc=0){
   // Le soir, on parle de demain : seulement des phrases sans « aujourd'hui », « ce matin »… pour rester juste
