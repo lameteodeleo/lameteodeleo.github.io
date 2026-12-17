@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-+4zWk2Nni2kn/0bx+JPZHVwHnkOpU7Md/zQK0bOPZrU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gn9K/xsWEt7DSOu9UR6P0wSha3ZOv1FxKi9/Jpwz9+o=' 'sha256-YdLk8AEoFfJpzxjeOsuivDZl6jw6CdOIOioanMQYCU0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2497,8 +2497,10 @@ function imageDefi(D,g,res){
 function emblemeFete(x,k,cx,cy){x.save();x.translate(cx,cy);x.fillStyle="#F3D27A";x.strokeStyle="#F3D27A";
   if(k==="noel"){x.beginPath();x.moveTo(0,-46);x.lineTo(-24,-18);x.lineTo(-12,-18);x.lineTo(-32,8);x.lineTo(-18,8);x.lineTo(-40,34);x.lineTo(40,34);x.lineTo(18,8);x.lineTo(32,8);x.lineTo(12,-18);x.lineTo(24,-18);x.closePath();x.fill();x.fillRect(-6,34,12,12);
     x.fillStyle="#2E2470";[[-10,-2],[12,18],[-16,24],[6,-14]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,3.6,0,7);x.fill()})}
-  else{x.lineWidth=7;x.lineCap="round";for(let i=0;i<8;i++){const a=i*Math.PI/4;x.beginPath();x.moveTo(Math.cos(a)*14,Math.sin(a)*14);x.lineTo(Math.cos(a)*40,Math.sin(a)*40);x.stroke()}
-    x.beginPath();x.arc(0,0,7,0,7);x.fill()}
+  else{   // le même feu d'artifice que dans l'appli (ICO_FETE.nouvelan) : la gerbe qui éclate et la traînée de la fusée
+    const e=3.9;x.scale(e,e);x.translate(-12,-12);x.lineCap="round";x.lineWidth=2.4;
+    x.stroke(new Path2D("M12 1.5v4M12 12.5v4M4.5 9h4M15.5 9h4M6.7 3.7l2.8 2.8M14.5 11.5l2.8 2.8M6.7 14.3l2.8-2.8M14.5 6.5l2.8-2.8"));
+    x.beginPath();x.arc(12,9,1.6,0,7);x.fill();x.lineWidth=2.6;x.stroke(new Path2D("M12 18.6v.01M12 22.2v.01"))}
   x.restore()}
 async function partagerDefi(D,g,res,bouton){
   suivi("defi-"+D.k+(res?"-resultat":"-pari")+"-partage");
