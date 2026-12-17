@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-zBiQ/9BxWJNe1xaYfR9vwSEBOBd0vgnuDbS/JcgER5o=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-92UWOIleWPXNhEwRUCGy7ZTuB36RqwTdknamShly18w=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3040,7 +3040,7 @@ function dessinerMarqueurs(){
     if(LMAP.getZoom()<10&&PRIORITE.indexOf(n)>=6) return;   // vue d'ensemble : 6 villes du 13 au plus, pour rester lisible
     const petit=!prio;
     // Carte de la pluie : la 2e ligne est « Commune · 100 % », plus longue que le nom seul (sinon deux étiquettes se chevauchent)
-    const nom=SHORT[n]||n, lv=tempLike()?0:mapMode==="pluie"?5:8, nc=mapMode==="pluie"?nom.length+8:Math.max(nom.length,lv), cw=mapMode==="pluie"?7:6,
+    const nom=SHORT[n]||n, lv=tempLike()?0:mapMode==="pluie"?5:8, nc=mapMode==="pluie"?nom.length+8:Math.max(nom.length,lv), cw=6,
       w=petit?28+Math.max(20,nc*(cw-1)):34+Math.max(24,nc*cw), h=petit?30:36;
     // Si l'étiquette dépasse du bord de la carte, on la décale vers l'intérieur
     // Les villes principales peuvent glisser un peu (au-dessus, en dessous, à côté) pour trouver une place libre
