@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-Opqdakbsqno4Y7aR76ilalvvMfr5mzHEoBH+OF9Mbrw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-zBiQ/9BxWJNe1xaYfR9vwSEBOBd0vgnuDbS/JcgER5o=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2230,8 +2230,9 @@ function renderPluie(c){
   let titre,sous;
   // Pas de pluie dans les 2 heures : on n'affiche rien, l'encadré n'apparaît que quand il a quelque chose à dire
   if(premier<0){box.hidden=true;return}
-  if(premier===0){const fin=n.findIndex(x=>x===0);titre="Pluie "+mots[n[0]]+" en ce moment"+(maxN>n[0]?", "+mots[maxN]+" par moments":"");sous=fin>0?"Fin prévue vers "+hm(P[fin].t):"Elle devrait durer au moins 2 heures"}
-  else{const dans=Math.max(5,Math.round((P[premier].t-Date.now())/6e4/5)*5);titre="Pluie vers "+hm(P[premier].t)+(maxN>=2?", "+mots[maxN]+" par moments":"");sous="Dans "+(dans<60?dans+" min":"environ "+(dans/60).toFixed(0).replace(".",",")+"\u00a0h")+" · au quart d'heure près"}
+  const iMax=n.indexOf(maxN), hp=d=>d.getHours()+"\u00a0h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):"");
+  if(premier===0){const fin=n.findIndex(x=>x===0);titre="Pluie "+mots[n[0]]+" en ce moment"+(maxN>n[0]?", "+mots[maxN]+" vers "+hp(P[iMax].t):"");sous=fin>0?"Fin prévue vers "+hm(P[fin].t):"Elle devrait durer au moins 2 heures"}
+  else{const dans=Math.max(5,Math.round((P[premier].t-Date.now())/6e4/5)*5);titre=maxN>=2&&iMax===premier?"Pluie "+mots[maxN]+" vers "+hp(P[premier].t):"Pluie vers "+hp(P[premier].t)+(maxN>=2?", "+mots[maxN]+" vers "+hp(P[iMax].t):"");sous="Dans "+(dans<60?dans+" min":"environ "+(dans/60).toFixed(0).replace(".",",")+"\u00a0h")+" · au quart d'heure près"}
   $("pdhTitre").textContent=titre;$("pdhSous").textContent=sous;
   $("pdhBars").innerHTML=n.map(x=>'<i class="l'+x+'"></i>').join("");
   box.classList.toggle("sec",premier<0);box.hidden=false;
@@ -2822,7 +2823,7 @@ function resumeSecteur(k,j){
   if(raf>=50) suite="rafales\u00a0"+raf+"\u00a0km/h";
   else if((type==="pluie"||type==="averses"||type==="orage")&&pl>=1) suite="jusqu'à "+Math.round(pl)+"\u00a0mm";
   else if(mn<=0) suite="gelée le matin";
-  else if(mnBas<=0) suite="gelée par endroits";
+  else if(mnBas<=0) suite="jusqu'à "+String(Math.round(mnBas)).replace("-","\u2212")+"°\u00a0le\u00a0matin";
   else if(raf<30) suite="vent faible";
   return {ico,mot,suite,mn,mx,n:L.length};
 }
@@ -3038,7 +3039,9 @@ function dessinerMarqueurs(){
     if(!prio&&LMAP.getZoom()<10) return;
     if(LMAP.getZoom()<10&&PRIORITE.indexOf(n)>=6) return;   // vue d'ensemble : 6 villes du 13 au plus, pour rester lisible
     const petit=!prio;
-    const nom=SHORT[n]||n, lv=tempLike()?0:mapMode==="pluie"?5:8, w=petit?28+Math.max(20,Math.max(nom.length,lv)*5):34+Math.max(24,Math.max(nom.length,lv)*6), h=petit?30:36;
+    // Carte de la pluie : la 2e ligne est « Commune · 100 % », plus longue que le nom seul (sinon deux étiquettes se chevauchent)
+    const nom=SHORT[n]||n, lv=tempLike()?0:mapMode==="pluie"?5:8, nc=mapMode==="pluie"?nom.length+8:Math.max(nom.length,lv), cw=mapMode==="pluie"?7:6,
+      w=petit?28+Math.max(20,nc*(cw-1)):34+Math.max(24,nc*cw), h=petit?30:36;
     // Si l'étiquette dépasse du bord de la carte, on la décale vers l'intérieur
     // Les villes principales peuvent glisser un peu (au-dessus, en dessous, à côté) pour trouver une place libre
     const essais=prio?[[0,0],[0,-h*.6],[0,h*.6],[w*.5,0],[-w*.5,0],[w*.45,-h*.5],[-w*.45,h*.5]]:[[0,0]];
@@ -3353,6 +3356,10 @@ function titreDep(L,d){
   const ou=autre==="gel"?"":ss.length&&ss.length<=2?" sur "+ss.map(k=>SUR[k]).join(" et "):ss.length?" sur une grande partie du 13":" près du 13";
   return {titre:CIEL[base]+", "+A_COTE[autre]+ou,court:CIEL[base],ico:base};
 }
+/* « sur Marseille et le Pays d'Aix », « sur une grande partie du 13 » ou « près du 13 » : les secteurs où se trouvent ces communes */
+function surSecteurs(noms){const SUR={mc:"Marseille",aix:"le Pays d'Aix",berre:"l'Étang de Berre",salon:"Salon et les Alpilles",arles:"Arles et la Camargue"};
+  const ss=[...new Set(noms.map(n=>(COMMUNES[idx(n)]||{}).s))].filter(k=>SUR[k]);
+  return ss.length&&ss.length<=2?" sur "+ss.map(k=>SUR[k]).join(" et "):ss.length?" sur une grande partie du 13":" près du 13"}
 /* Bilan du département pour un jour donné */
 /* Températures « typiques » d'un groupe de communes : la valeur du milieu, pour ne pas afficher l'écart entre
    la commune la plus chaude et la plus froide comme si c'était la journée de tout le monde */
@@ -3417,7 +3424,7 @@ function slideCover(j){
   x.fillStyle=B.white;x.font="800 104px "+FD;
   const nb=wrapText(x,titre,70,780,940,108,2);
   x.globalAlpha=.9;x.font="600 40px "+FB;
-  const sous=al?"Suivez les consignes officielles.":R.moment?R.moment.sous:(R.sec?"Et "+AUSSI[R.sec]+" par endroits.":"Sur tout le département.");
+  const sous=al?"Suivez les consignes officielles.":R.moment?R.moment.sous:(R.sec?"Et "+AUSSI[R.sec]+surSecteurs(R.L.filter(o=>o.m.type===R.sec).map(o=>o.nom))+".":"Sur tout le département.");
   x.fillText(sous,70,790+nb*108-28);x.globalAlpha=1;
   // Trois chiffres : le plus chaud, le vent, la pluie
   const cases=[["TEMPÉRATURE MAX",R.chaud.m.max+"°"],["RAFALES MAX",R.vent.m.raf+" km/h"],["PLUIE",R.pl.jour>=0.3?"jusqu'à "+mm(R.pl.jour):R.pl.nuit>=1?"la nuit seulement":"aucune"]];
@@ -3894,10 +3901,11 @@ async function creerReel(btn){
       if(hr&&hr[i]){t=hr[i].t;type=hr[i].type;ico=variante(hr[i].code,type,h>=cou);const e=DATA.par[c.n].h[J][i];if(e&&e[3]!=null)V.push(Math.round(e[3]))}
       else{const m=meteo(c,st.scen,J),ic=heures(m,J,st.scen);t=tAt(m,h);type=(ic&&ic[i])||m.type;ico=type}
       if(h>=cou){if(type==="soleil")type=ico="lune";else if(type==="nuageux"&&ico==="nuageux")type=ico="nuitNuageux"}
-      L.push({type,ico});T.push(t);if(PLU(type))Lp.push({type,ico})}
+      L.push({type,ico,s:c.s});T.push(t);if(PLU(type))Lp.push({type,ico,s:c.s})}
     const part=L.length?Lp.length/L.length:0, d=L.length?typeDominant(L):{dom:"nuageux",ico:"nuageux"}, dp=Lp.length?typeDominant(Lp):null;
     const ico=part>=.6&&dp?dp.ico:part>=.3?(dp&&dp.dom==="orage"?"orage":h>=cou?"pluie":"averses"):d.ico;
-    const lab=part>=.6?(dp&&dp.dom==="orage"?"Orages presque partout":dp&&dp.dom==="neige"?"Neige presque partout":"Pluie presque partout"):part>=.3?"Pluie par endroits":part>=.1?"Quelques averses":(LIB[d.ico]||LIB[d.dom]||"");
+    const lab=part>=.6?(dp&&dp.dom==="orage"?"Orages presque partout":dp&&dp.dom==="neige"?"Neige presque partout":"Pluie presque partout"):part>=.3?(()=>{const CO={mc:"Marseille",aix:"Aix",berre:"Berre",salon:"Salon",arles:"Arles"},k=Object.keys(CO).filter(x=>{const t=L.filter(o=>o.s===x).length;return t&&Lp.filter(o=>o.s===x).length>=t*.5});
+      return k.length&&k.length<=2?"Pluie sur "+k.map(x=>CO[x]).join(" et "):part>=.45?"Pluie sur la moitié du 13":"Pluie sur un tiers du 13"})():part>=.1?"Quelques averses":(LIB[d.ico]||LIB[d.dom]||"");
     // Les jours de vent : les rafales les plus fortes du créneau
     // Un jour de mistral, un créneau venté reste « Mistral » avec l'icône du vent, même si le soleil domine
     const raf=V.length?Math.max(...V):0, venteux=raf>=40&&!(part>=.3), mis=d.dom==="mistral"||R.dom==="mistral";
