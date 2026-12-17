@@ -125,7 +125,7 @@ await b.close();
     p.on("pageerror", e => console.log("erreur page", e.message));
     await p.goto(SITE + "/?robot=apercu&fete=aucune" + q, { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
     await p.click("#t-secteurs"); await p.waitForTimeout(2500);
-    for (const [j, m] of [["mapJ0", "now"], ["mapJ0", "temp"], ["mapJ1", "temp"]]) {
+    for (const [j, m] of [["mapJ0", "now"], ["mapJ0", "temp"], ["mapJ1", "temp"], ["mapJ0", "pluie"], ["mapJ1", "pluie"]]) {
       await p.click("#" + j); await p.waitForTimeout(500);
       const b = await p.$('#mapMode button[data-m="' + m + '"]'); if (b && await b.isVisible()) { await b.click(); await p.waitForTimeout(1500); } else { console.log("onglet absent", j, m); continue; }
       const leg = await p.evaluate(() => document.getElementById("mapLeg").innerText.replace(/\s+/g, " ").slice(0, 160));
@@ -201,4 +201,14 @@ await b.close();
     await p.close();
   }
   await b9.close();
+}
+// Story du matin : la ligne sous le titre (secteurs concernés)
+{
+  const b10 = await chromium.launch();
+  const p = await b10.newPage({ viewport: { width: 420, height: 900 }, timezoneId: "Europe/Paris", locale: "fr-FR" });
+  await p.goto(SITE + "/?robot=apercu&fete=aucune", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
+  const r = await p.evaluate(async () => { studioOuvert = true; route(); postJour = 0; postJourChoisi = Date.now(); await buildSlides(); STORY_AUTO = "instagram"; let b; try { b = slideStory().toDataURL("image/jpeg", .9).split(",")[1]; } finally { STORY_AUTO = null; } const R = bilanDep(0), R1 = bilanDep(1);
+    return { b, sec: [R.sec, R1.sec], l: [R, R1].map(x => x.sec ? "Et " + AUSSI[x.sec] + surSecteurs(x.L.filter(o => o.m.type === x.sec).map(o => o.nom)) + "." : "(pas de 2e temps)") }; });
+  const { writeFileSync } = await import("node:fs"); writeFileSync(`${OUT}/18-story.jpg`, Buffer.from(r.b, "base64")); console.log("story, ligne sous le titre (auj., demain) :", r.l.join(" | "));
+  await b10.close();
 }
