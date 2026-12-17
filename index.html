@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-gnbJbxMFU8L6Is5NME7V+qCPj6TxPW3DNSv/iwhtleI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-eUXga/Uu9x5FvPqukJisoyTUmZry+gB6mEJv3nwnYTI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2989,7 +2989,7 @@ function dessinerZones(){
   res.hidden=false;
   res.innerHTML=mapMode==="now"?(maxi.v===mini.v?cap(heureNow())+", <b>"+maxi.v+"°</b> partout.":cap(heureNow())+", le plus doux\u00a0: <b>"+maxi.nom+" ("+maxi.v+"°)</b>. Le plus froid\u00a0: <b>"+mini.nom+" ("+mini.v+"°)</b>."):
     mapMode==="temp"?(maxi.v===mini.v?quand+", <b>"+maxi.v+"°</b> au plus chaud partout.":quand+", le plus chaud\u00a0: <b>"+maxi.nom+" ("+maxi.v+"°)</b>. Le plus frais\u00a0: <b>"+mini.nom+" ("+mini.v+"°)</b>."):
-    mapMode==="pluie"?(maxi.v<0.3?quand+", <b>pas de pluie</b> prévue dans\u00a0le département.":quand+", le plus arrosé\u00a0: <b>"+maxi.nom+" ("+fr(maxi.v>=10?Math.round(maxi.v):maxi.v)+" mm)</b>."+(()=>{const n=vals.filter(x=>x.v<0.3).length;return n?" "+n+(n>1?" communes sur "+vals.length+" restent":" commune sur "+vals.length+" reste")+" au sec.":""})()):
+    mapMode==="pluie"?(maxi.v<0.3?quand+", <b>pas de pluie</b> prévue dans\u00a0le département.":quand+", le plus arrosé\u00a0: <b>"+maxi.nom+" ("+fr(maxi.v>=10?Math.round(maxi.v):maxi.v)+" mm)</b>."+(()=>{const n=vals.filter(x=>x.v<0.3).length;return n?" "+n+(n>1?"\u00a0communes sur\u00a0"+vals.length+" restent":"\u00a0commune sur\u00a0"+vals.length+" reste")+" au\u00a0sec.":""})()):
     (maxi.v<30?quand+", <b>vent faible</b> partout.":quand+", les plus fortes rafales : <b>"+maxi.nom+" ("+maxi.v+"\u00a0km/h)</b>."+(()=>{const n=vals.length, faible=vals.filter(x=>x.v<30).length/n, fort=vals.filter(x=>x.v>=50).length/n;
       return fort>=.5?" Plus de la moitié des communes dépassent 50 km/h.":faible>=.9?" Ailleurs, le vent reste faible.":faible>=.6?" Ailleurs, vent faible à modéré.":" Le plus calme : "+mini.nom+" ("+mini.v+" km/h)."})());
   leg.hidden=false;
