@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-eUXga/Uu9x5FvPqukJisoyTUmZry+gB6mEJv3nwnYTI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-p95/T7j0LNPdOfJRZVT1RqBxVdYwrLwK4uMt61jJnB0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1279,7 +1279,7 @@ const BANQUE={
   "{v} : pluie. Les fontaines ne sont plus les seules à couler.",
   "{v} : {pl} mm attendus. Deux corvées en moins : laver la voiture et arroser le jardin.",
   "{v} : pluie. Les Provençaux redécouvrent un objet rare : le parapluie.",
-  "{v} : temps humide. Les cheveux frisent sans y être invités.",
+  "{v} : pluie. Les cheveux frisent sans y être invités.",
   "{v} : pluie. Après vérification, c'est bien de l'eau.",
   "{v} : {pl} mm. Les terrasses font relâche.",
   "{v} : il pleut. Le programme tient en un mot : dedans.",
@@ -1299,7 +1299,7 @@ const BANQUE={
   "Il pleut sur {v}. Les oliviers et les potagers disent merci, chacun à leur façon.",
   "Pluie sur {v} : la voiture sera lavée, gratuitement et sans rendez-vous.",
   "À {v}, {pl} mm de pluie. Le chat a déjà annulé tous ses rendez-vous dehors.",
-  "Journée humide à {v}. La soupe vient de gagner des points.",
+  "Jour de pluie à {v}. La soupe vient de gagner des points.",
   "À {v}, la pluie s'invite. Elle ne s'excuse pas, mais elle fait du bien aux sols.",
   "Pluie à {v}. On remarque enfin à quel point la Provence est belle quand elle brille.",
   "À {v}, {pl} mm attendus. Le parapluie le plus proche est toujours celui qui est resté dans la voiture.",
@@ -1923,11 +1923,16 @@ function motDuJour(c,m,jour,demain,dc=0){
   if(m&&jour===0&&!demain&&(m.type==="mistral"||m.type==="vent")){try{const H=enReel()&&prochainesHeures(c);
     if(H){const reste=H.filter(x=>!x.demain&&x.h<=20);if(reste.length&&reste.every(x=>x.raf<40)){const sol=reste.filter(x=>/soleil|lune/.test(x.type)).length>=reste.length/2;m={...m,type:sol?"soleil":"nuageux",raf:Math.max(...reste.map(x=>x.raf))}}}}catch(e){}}
   // Le 25 décembre et le 1er janvier, le sourire souhaite toujours la fête (même un jour d'orage ou de temps extrême)
-  const t=motBrut(c,m,jour,demain,dc),d=dayDate(jour),md=(d.getMonth()+1)+"-"+d.getDate();
+  let t=motBrut(c,m,jour,demain,dc);const d=dayDate(jour),md=(d.getMonth()+1)+"-"+d.getDate();
+  // Un jour de vrai temps (pluie, orage, mistral…), le sourire en parle franchement : sinon on prend la variante suivante qui en parle.
+  // Les phrases des dates de fête (Noël, 1er janvier…) restent prioritaires.
+  const ccle=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"), r=m&&SOURIRE_MOTS[m.type];
+  if(r&&!(typeof CALENDRIER!=="undefined"&&CALENDRIER[ccle])&&!r.test(t)){for(let k=1;k<=12;k++){const u=motBrut(c,m,jour,demain,dc+k);if(r.test(u)){t=u;break}}}
   if(md==="12-25"&&!/Joyeux Noël/.test(t))return "Joyeux Noël ! "+t;
   if(md==="1-1"&&!/Bonne année/.test(t))return "Bonne année ! "+t;
   return t;
 }
+const SOURIRE_MOTS={mistral:/mistral|vent|souffl|rafale/i,vent:/vent|souffl|rafale/i,pluie:/pluie|pleu|pluv|parapluie|averse|flaque|mm|goutte|bott|essuie/i,orage:/orage|tonnerre|éclair/i,neige:/neige|flocon/i,gel:/gel|givr|froid|°/i,brouillard:/brouillard|brume|visibilit/i,chaleur:/chaud|chaleur|canicule|°/i};
 function motBrut(c,m,jour,demain,dc=0){
   // Le soir, on parle de demain : seulement des phrases sans « aujourd'hui », « ce matin »… pour rester juste
   const pasDemain=t=>!demain||!/aujourd'hui|ce matin|ce soir|cet après-midi|ce midi|demain|hier|maintenant|lendemain|du jour|en ce moment|ont choisi|a choisi|a gelé|a refusé|a mis/i.test(t);
@@ -3648,7 +3653,7 @@ function controleReel(legende){
   if(P.sourire&&P.sourire.length>170)A.push("sourire long ("+P.sourire.length+" caractères)");
   for(const d of [...new Set(DEBORDE)].slice(0,8))A.push("Reel : "+d);
   // Cohérence : le sourire parle du même temps que le Reel
-  if(P.sourire&&P.dom){const mots={mistral:/mistral|vent|souffl|rafale/i,vent:/vent|souffl|rafale/i,pluie:/pluie|pleu|parapluie|averse|flaque|mm/i,orage:/orage|tonnerre|éclair/i,neige:/neige|flocon/i,gel:/gel|givr|froid|°/i,brouillard:/brouillard|brume/i,chaleur:/chaud|chaleur|canicule|°/i};
+  if(P.sourire&&P.dom){const mots={mistral:/mistral|vent|souffl|rafale/i,vent:/vent|souffl|rafale/i,pluie:/pluie|pleu|pluv|parapluie|averse|flaque|mm/i,orage:/orage|tonnerre|éclair/i,neige:/neige|flocon/i,gel:/gel|givr|froid|°/i,brouillard:/brouillard|brume/i,chaleur:/chaud|chaleur|canicule|°/i};
     const r=mots[P.dom];if(r&&!r.test(P.sourire))A.push("le sourire ne parle pas du temps du jour ("+P.dom+") : « "+P.sourire.slice(0,70)+" »")}
   return {graves:G,avert:A};
 }
