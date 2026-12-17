@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-2sgXo9lWBcXxX7rIMYIWZKjxhyx2iKKYqNPWi5/+le0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-Opqdakbsqno4Y7aR76ilalvvMfr5mzHEoBH+OF9Mbrw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1718,7 +1718,14 @@ function prochainesHeures(c){
     const d=new Date(t), hh=d.getHours();let type=classer(codeFiable(code,prob,mm),raf,dir,temp,temp);
     // « Maint. » : le ciel à cette minute ; les heures suivantes : le ciel au début de l'heure affichée
     const nuit=estNuit(d,i===0?now.getHours()*60+now.getMinutes():hh*60);if(nuit) type=versNuit(type);
-    return {lbl:i===0?"Maint.":hh+"\u00a0h",h:hh,demain:d.getDate()!==now.getDate(),t:Math.round(temp),type,ico:variante(codeFiable(code,prob,mm),type,nuit),prob:prob==null?0:probAff(prob),raf:Math.round(raf||0),deg:dir};
+    let ico=variante(codeFiable(code,prob,mm),type,nuit);
+    // Les 2 prochaines heures : si la pluie au quart d'heure (plus fiable à très court terme) annonce de la pluie,
+    // l'heure par heure la montre aussi. On n'enlève jamais une pluie prévue (dans le doute, on prévient).
+    const lv=LIVE[c.n];if(lv&&lv.pluie&&!["pluie","orage","neige"].includes(type)){
+      const fin=i===0?now.getTime()+15*6e4:d.getTime(), deb=i===0?now.getTime()-15*6e4:d.getTime()-60*6e4;
+      const q=lv.pluie.filter(x=>x.t.getTime()>deb&&x.t.getTime()<=fin);
+      if(q.length&&q.length>=(i===0?1:3)){const mmQ=q.reduce((a,x)=>a+(x.mm||0),0);if(mmQ>=0.2||(i===0&&q.some(x=>x.mm>=0.05))){type="pluie";ico=mmQ<0.5?"bruine":"pluie"}}}
+    return {lbl:i===0?"Maint.":hh+"\u00a0h",h:hh,demain:d.getDate()!==now.getDate(),t:Math.round(temp),type,ico,prob:prob==null?0:probAff(prob),raf:Math.round(raf||0),deg:dir};
   });
 }
 function heures(m,jour,scenKey){
@@ -2353,10 +2360,14 @@ function resumeSlots(S,auj,rafJour){
   const apres={soleil:"soleil",nuageux:"éclaircies",couvert:"ciel gris",lune:"ciel dégagé",nuitNuageux:"nuages",mistral:"mistral",vent:"vent",brouillard:"brouillard"};
   const i=S.findIndex(pl), soir=auj&&new Date().getHours()>=18, fj=auj?(soir?"cette nuit":"jusqu'à ce soir"):"toute la journée";
   if(i<0)L.push(["Au sec",fj]);
-  else{let j=i;while(j+1<S.length&&pl(S[j+1]))j++;const fin=S[j+1], encore=fin&&S.slice(j+1).some(pl);
-    const k=S[i].type==="orage"?"Orages":S[i].type==="neige"?"Neige":"Pluie";
-    L.push([k,i===0?(encore?"par moments, "+fj:!fin?fj:"jusqu'à "+fin.h+" h, puis "+(apres[fin.ico]||apres[fin.type]||"temps sec"))
-      :(encore?"dès "+S[i].h+" h, par moments":fin?"de "+S[i].h+" h à "+fin.h+"\u00a0h":"dès "+S[i].h+"\u00a0h")])}
+  else{
+    // Les épisodes de pluie : [début, fin] (fin = première heure sèche, ou absente)
+    const ep=[];for(let a=i;a<S.length;a++){if(!pl(S[a]))continue;let b=a;while(b+1<S.length&&pl(S[b+1]))b++;ep.push([a,b+1<S.length?b+1:-1]);a=b}
+    const k=S.some(x=>x.type==="orage")?"Orages":S[i].type==="neige"?"Neige":"Pluie", H=x=>S[x].h+"\u00a0h";
+    const morceau=([a,b])=>a===0?(b<0?fj:"jusqu'à "+H(b)):(b<0?"dès "+H(a):"de "+S[a].h+" h à "+H(b));
+    if(ep.length>=3)L.push([k==="Pluie"?"Averses":k,i===0?fj:"dès "+H(i)]);   // la pluie va et vient : le mot exact, sans liste d'heures
+    else if(ep.length===2)L.push([k,morceau(ep[0])+", puis "+morceau(ep[1]).replace(/^dès /,"à partir de ")]);
+    else{const [a,b]=ep[0],fin=b<0?null:S[b];L.push([k,a===0&&fin?"jusqu'à "+H(b)+", puis "+(apres[fin.ico]||apres[fin.type]||"temps sec"):morceau(ep[0])])}}
   const r=rafJour!=null?rafJour:Math.max(0,...S.map(x=>x.raf||0)), km=S.findIndex(x=>x.type==="mistral");
   if(km>=0)L.push(["Mistral",(km>0?"dès "+S[km].h+" h, ":"")+(r>=30?"jusqu'à "+r+"\u00a0km/h":"modéré")]);
   else if(r>=50)L.push(["Rafales","jusqu'à "+r+" km/h"]);
