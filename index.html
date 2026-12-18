@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-1Y6zwxY1cyULsIqtUN+GJlRv8L2TPdjLWaC5YCx8Va8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-y+cmNp4j5Gd438Ot2NKODxLG/kHv1IJMFFED7Rr/DSc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2378,8 +2378,9 @@ function resumeSlots(S,auj,rafJour){
   else{
     // Les épisodes de pluie : [début, fin] (fin = première heure sèche, ou absente)
     const ep=[];for(let a=i;a<S.length;a++){if(!pl(S[a]))continue;let b=a;while(b+1<S.length&&pl(S[b+1]))b++;ep.push([a,b+1<S.length?b+1:-1]);a=b}
-    const k=S.some(x=>x.type==="orage")?"Orages":S[i].type==="neige"?"Neige":"Pluie", H=x=>S[x].h+"\u00a0h";
-    const morceau=([a,b])=>a===0?(b<0?fj:"jusqu'à "+H(b)):(b<0?"dès "+H(a):"de "+S[a].h+" h à "+H(b));
+    // La pluie affichée à « 16 h » est celle tombée entre 15 h et 16 h : elle commence donc vers 15 h (comme la pluie au quart d'heure)
+    const k=S.some(x=>x.type==="orage")?"Orages":S[i].type==="neige"?"Neige":"Pluie", hh=x=>(S[x].h+23)%24, H=x=>hh(x)+"\u00a0h";
+    const morceau=([a,b])=>a===0?(b<0?fj:"jusqu'à "+H(b)):(b<0?"dès "+H(a):"de "+hh(a)+" h à "+H(b));
     if(ep.length>=3)L.push([k==="Pluie"?"Averses":k,i===0?fj:"dès "+H(i)]);   // la pluie va et vient : le mot exact, sans liste d'heures
     else if(ep.length===2)L.push([k,morceau(ep[0])+", puis "+morceau(ep[1]).replace(/^dès /,"à partir de ")]);
     else{const [a,b]=ep[0],fin=b<0?null:S[b];L.push([k,a===0&&fin?"jusqu'à "+H(b)+", puis "+(apres[fin.ico]||apres[fin.type]||"temps sec"):morceau(ep[0])])}}
