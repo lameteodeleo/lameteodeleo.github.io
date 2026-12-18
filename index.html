@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-30JnXWBMqnF5rPBEgu52TQKMkd5HY4qoFiBtSlvW1og=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-o1MZTyBd6RPbKw7cD72jvxB+Gobd5zPCXkAUp6VLcf8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3408,7 +3408,7 @@ function bilanDep(j){
   if(enReel()&&!moment){let tot=0,mat=0,soir=0;for(const o of L){const r=DATA.par[o.nom],h=r&&r.h&&r.h[j];if(!h)continue;h.forEach((e,i)=>{const v=e&&e.length>5?+e[5]||0:0;tot+=v;if(i<=2)mat+=v;if(i>=5)soir+=v})}
     if(tot>=5)plQuand=soir>=tot*.65?"surtout en fin de journée":mat>=tot*.65?"surtout le matin":""}
   return {L,dom:d.dom,ico:td2&&td2.ico&&!moment?td2.ico:d.ico,sec:d.sec,moment,titre:moment?moment.titre:(td2?td2.titre:(TITRE[d.ico]||TITRE[d.dom]||LIB[d.dom])),titreCourt:td2?td2.court:null,min:Math.min(...M.map(m=>m.min)),tMax:mediane(M.map(m=>m.max)),tMin:mediane(M.map(m=>m.min)),frais:T[0],chaud:T[T.length-1],vent:R[R.length-1],pluie:P[P.length-1],pl:pluies(M),
-    nbPluie:M.filter(m=>!m.plNuit&&m.pl>=1).length,al:alerte13(M),vj:VJ_URL?"Vigilance jaune vent violent":enReel()?vigJaune13(j):null,vjH:enReel()&&!VJ_URL?vigJaune13H(j):"",plQuand};
+    nbPluie:M.filter(m=>!m.plNuit&&m.pl>=1).length,al:alerte13(M),vj:VJ_URL?"Vigilance jaune vent violent":enReel()?vigJaune13(j):null,vjH:enReel()&&!VJ_URL?(()=>{const h=vigJaune13H(j);return h&&h!=="en cours"?dayDate(j).toLocaleDateString("fr-FR",{weekday:"long"})+" "+h:h})():"",plQuand};
 }
 // Vigilance des Bouches-du-Rhône uniquement : les communes voisines (Var, Vaucluse…) ont leur propre bulletin
 function alerte13(M){const a=COMMUNES.map((c,i)=>c.dep==="13"?M[i].alert:null).filter(Boolean);return a.length?a.sort((x,y)=>(y.niveau||0)-(x.niveau||0))[0]:null}
