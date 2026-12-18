@@ -1,8 +1,0 @@
-name: test-bandeau
-on: workflow_dispatch
-jobs:
-  t:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: npm install --no-save --no-audit --no-fund playwright-core@1.49.1 && node scripts/test-bandeau.mjs
