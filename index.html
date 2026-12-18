@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-AbDIP8Ap5HKOg6rLGLXbpIsbbiV8ODn7juLyeMIhoGs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-rpAdRMNv7mB6UOy4/Xjh13dda+AaW+rx5XX+kzg0EZw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2704,8 +2704,9 @@ function render(){
   if(st.jour===0&&cur){
     const now=new Date();let tNow=classer(cur[2],cur[3],cur[4],cur[0],cur[0]);
     const nuitNow=estNuit(now,now.getHours()*60+now.getMinutes());if(nuitNow) tNow=versNuit(tNow);let iNow=variante(cur[2],tNow,nuitNow);
-    // L'instant présent suit la « pluie dans l'heure » de Météo-France (au quart d'heure, plus fiable que le modèle) : jamais « Pluie » en haut et « Pas de pluie » juste en dessous
-    {const vp=vif&&vif.pluie, t0=Date.now();if(vp){const ici=vp.filter(x=>Math.abs(x.t.getTime()-t0)<=20*6e4), mx=ici.length?Math.max(...ici.map(x=>x.mm)):null;
+    // L'instant présent suit la « pluie dans l'heure » de Météo-France (au quart d'heure, plus fiable que le modèle) : jamais « Pluie » en haut et « Pas de pluie » juste en dessous.
+    // Seul le quart d'heure en cours compte (± 10 min) : une pluie annoncée « dans 20 min » ne fait pas dire « il pleut » maintenant
+    {const vp=vif&&vif.pluie, t0=Date.now();if(vp){const ici=vp.filter(x=>Math.abs(x.t.getTime()-t0)<=10*6e4), mx=ici.length?Math.max(...ici.map(x=>x.mm)):null;
       if(mx!=null){if(tNow==="pluie"&&mx<0.05){tNow=nuitNow?"nuitNuageux":"nuageux";iNow="couvert"}
         else if(mx>=0.05&&!["pluie","orage","neige"].includes(tNow)){tNow="pluie";iNow=mx<0.25?"bruine":mx<1?"pluie":"pluieForte"}}}}
     $("tempLbl").textContent=quand?"Maintenant · "+quand.getHours()+" h "+String(quand.getMinutes()).padStart(2,"0"):"Maintenant · "+DATA.maj.getHours()+"\u00a0h";$("temp").textContent=Math.round(cur[0])+"°";
