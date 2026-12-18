@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-Xm7S4iMBZFMgUFmJ4soJEOeYdb6NnBpPI/+PEzgloE4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-AbDIP8Ap5HKOg6rLGLXbpIsbbiV8ODn7juLyeMIhoGs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2062,8 +2062,10 @@ function conseils(m,c,profondeur){
     if(m2){const sauve=st.jour;st.jour=1;let r;try{r=conseils(m2,c,1)}finally{st.jour=sauve}
       const soir=[];const ph=prochainesHeures(c);
       if(ph){const nuit=ph.filter(x=>!x.demain||x.h<7);// Même règle que les icônes heure par heure : on annonce la pluie à l'heure où l'icône de pluie apparaît
-        const pl=nuit.find(x=>["pluie","orage","neige"].includes(x.type));
-        if(pl) soir.push({cat:"soir",txt:"Pluie probable cette nuit, vers "+(pl.h===0?"minuit":pl.h+"\u00a0h")+" : rentrez le linge et ce qui craint l'eau.",warn:false});}
+        // Mêmes heures que le résumé du haut : la pluie notée « 21 h » tombe entre 20 h et 21 h
+        const P=x=>["pluie","orage","neige"].includes(x.type), hD=x=>{const h=(x.h+23)%24;return h===0?"minuit":h+"\u00a0h"}, i=nuit.findIndex(P);
+        if(i===0){const fin=nuit.find((x,k)=>k>0&&!P(x));soir.push({cat:"soir",txt:"Il pleut "+(fin?"jusqu'à "+hD(fin):"toute la soirée")+" : rentrez le linge et ce qui craint l'eau.",warn:false})}
+        else if(i>0) soir.push({cat:"soir",txt:"Pluie prévue vers "+hD(nuit[i])+" : rentrez le linge et ce qui craint l'eau.",warn:false});}
       return {liste:soir.concat(r.liste).slice(0,3),titre:soir.length?"Les conseils pour cette nuit et demain":"Les conseils pour demain"};
     }
   }
@@ -2831,7 +2833,8 @@ function resumeSecteur(k,j){
   const s=SECTEURS[k], L=s.c.map(n=>{const i=idx(n);return i<0?null:meteo(COMMUNES[i],st.scen,j)}).filter(Boolean);
   if(!L.length) return null;
   const compte=(f)=>{const o={};for(const m of L){const v=f(m);o[v]=(o[v]||0)+1}return Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0]};
-  const type=compte(m=>m.type), ico=compte(m=>m.ico||m.type);
+  // L'icône vient des communes du type dominant : l'icône et le mot disent toujours la même chose (pas d'icône de pluie avec « Éclaircies »)
+  const type=compte(m=>m.type), ico=(()=>{const o={};for(const m of L)if(m.type===type){const v=m.ico||m.type;o[v]=(o[v]||0)+1}return Object.entries(o).sort((a,b)=>b[1]-a[1])[0][0]})();
   // Température typique du secteur (la commune du milieu), comme dans la story : ce que vit la plupart des habitants
   const med=t=>{const a=t.slice().sort((x,y)=>x-y);return a[Math.floor(a.length/2)]};
   const mn=Math.round(med(L.map(m=>m.min))), mx=Math.round(med(L.map(m=>m.max))), mnBas=Math.min(...L.map(m=>m.min));
