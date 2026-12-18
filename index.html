@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-y+cmNp4j5Gd438Ot2NKODxLG/kHv1IJMFFED7Rr/DSc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-30JnXWBMqnF5rPBEgu52TQKMkd5HY4qoFiBtSlvW1og=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1723,8 +1723,9 @@ function prochainesHeures(c){
     // l'heure par heure la montre aussi. On n'enlève jamais une pluie prévue (dans le doute, on prévient).
     const lv=LIVE[c.n];if(lv&&lv.pluie&&!["pluie","orage","neige"].includes(type)){
       const fin=i===0?now.getTime()+15*6e4:d.getTime(), deb=i===0?now.getTime()-15*6e4:d.getTime()-60*6e4;
-      const q=lv.pluie.filter(x=>x.t.getTime()>deb&&x.t.getTime()<=fin);
-      if(q.length&&q.length>=(i===0?1:3)){const mmQ=q.reduce((a,x)=>a+(x.mm||0),0);if(mmQ>=0.2||(i===0&&q.some(x=>x.mm>=0.05))){type="pluie";ico=mmQ<0.5?"bruine":"pluie"}}}
+      const q=lv.pluie.filter(x=>x.t.getTime()>=deb&&x.t.getTime()<fin);   // l'heure « 16 h » = de 15 h à 16 h, comme la carte « Pluie vers 15 h »
+      // Même seuil que la carte « Pluie vers 15 h » (0,05 mm au quart d'heure) : les deux disent toujours la même chose
+      if(q.some(x=>(x.mm||0)>=0.05)){const mmQ=q.reduce((a,x)=>a+(x.mm||0),0);type="pluie";ico=mmQ<0.5?"bruine":"pluie"}}
     return {lbl:i===0?"Maint.":hh+"\u00a0h",h:hh,demain:d.getDate()!==now.getDate(),t:Math.round(temp),type,ico,prob:prob==null?0:probAff(prob),raf:Math.round(raf||0),deg:dir};
   });
 }
