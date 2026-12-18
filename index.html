@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-c5BIR073NSuxV6sg3S7RZMyal9FG0WwCuTMqrLajRyM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-+9Czb8f/y8Vjqm8szGIeFfIoJ6mX6jAwg2NzbFuM4e0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4612,7 +4612,14 @@ function appliquerFete(){
   const hero=$("hero");let de=hero.querySelector(".deco");if(f){if(!de){de=document.createElement("div");de.className="deco";de.setAttribute("aria-hidden","true");hero.prepend(de)}requestAnimationFrame(()=>{de.innerHTML=decoHero(f)})}else if(de)de.remove();
   // bandeau « Spécial fêtes » sous la grande carte
   let ba=$("bandeauFete");if(f){let dJ=new Date();try{if(FETE_URL)dJ=f==="noel"?new Date(dJ.getFullYear(),11,20,12):new Date(dJ.getFullYear(),11,28,12)}catch(e){}const [k,t]=textesBandeau(f,dJ);const html='<span class="tu">'+ICO_FETE[f]+'</span><span style="flex:1"><span class="k">'+k+'</span><b>'+t+'</b></span><span style="color:var(--muted);font-size:1.3rem" aria-hidden="true">›</span>';
-    if(!ba){hero.insertAdjacentHTML("afterend",'<a class="card bandeau-fete" id="bandeauFete" href="#defiSec"></a>');ba=$("bandeauFete")}ba.innerHTML=html}else if(ba)ba.remove();
+    if(!ba){hero.insertAdjacentHTML("afterend",'<a class="card bandeau-fete" id="bandeauFete" href="#meteo" role="button"></a>');ba=$("bandeauFete");
+      // Toucher le bandeau mène toujours au défi : on revient sur « Aujourd'hui » si besoin (le défi ne s'affiche que sur le jour même),
+      // puis on fait défiler jusqu'à la carte dès qu'elle est prête.
+      ba.addEventListener("click",e=>{e.preventDefault();if(st.jour!==0){st.jour=0;render()}
+        let n=0;const aller=()=>{const ds=$("defiSec"),js=$("jeuSec"),cible=ds&&!ds.hidden?ds:(n>=20&&js&&!js.hidden?js:null);
+          if(cible){cible.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});return}
+          if(++n<=20)setTimeout(aller,100)};requestAnimationFrame(aller)})}
+    ba.innerHTML=html}else if(ba)ba.remove();
   FETE_ETAT=f;
 }
 // Passage à minuit (31 → 1er) : si l'appli est ouverte, une gerbe dorée et « Bonne année ! », une seule fois
