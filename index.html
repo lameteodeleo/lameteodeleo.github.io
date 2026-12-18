@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-o1MZTyBd6RPbKw7cD72jvxB+Gobd5zPCXkAUp6VLcf8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-Xm7S4iMBZFMgUFmJ4soJEOeYdb6NnBpPI/+PEzgloE4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4120,7 +4120,14 @@ async function creerReel(btn){
     }else{fond(B.brand);
       // La fin pose une question simple : dire en commentaire le temps qu'il fait chez soi (sans promesse de réponse) (c'est ce qui fait réagir), puis le lien et l'abonnement
       drawMark(x,W/2,470,190,true);
-      if(POD){centre("Votre commune",720,"800 92px "+FD,B.white,ease(t/.3));centre("sur le podium ?",830,"800 92px "+FD,B.white,ease(t/.3));
+      // Pendant un défi (pronostics ouverts), la fin pousse vers le défi : c'est lui qui fait venir dans l'appli
+      const fd=FR&&["lancement","rappel","reveillon"].includes(FR.k)?"noel":FR&&["na-lancement","na-rappel","na-reveillon"].includes(FR.k)?"nouvelan":null;
+      if(POD&&fd){const l2=fd==="noel"?"pour Noël ?":"pour le Nouvel An ?";let f2=92;x.font="800 "+f2+"px "+FD;while(f2>64&&x.measureText(l2).width>W-120){f2-=4;x.font="800 "+f2+"px "+FD}
+        centre("Votre pronostic",720,"800 92px "+FD,B.white,ease(t/.3));centre(l2,830,"800 "+f2+"px "+FD,B.white,ease(t/.3));
+        centre("Jouez dans l'appli "+(fd==="noel"?"🎄":"🎆"),960,"800 60px "+FB,B.sun,ease((t-.15)/.3));
+        const b=ease((t-.35)/.35);x.globalAlpha=b;x.fillStyle=B.white;rr(x,220,1090,W-440,120,60);x.fill();x.globalAlpha=1;
+        centre(RESEAU==="facebook"?"lameteodeleo.fr":"Lien en bio",1168,"800 56px "+FB,B.brand,b);}
+      else if(POD){centre("Votre commune",720,"800 92px "+FD,B.white,ease(t/.3));centre("sur le podium ?",830,"800 92px "+FD,B.white,ease(t/.3));
         centre("Identifiez un ami 💬",960,"800 60px "+FB,B.sun,ease((t-.15)/.3));
         const b=ease((t-.35)/.35);x.globalAlpha=b;x.fillStyle=B.white;rr(x,220,1090,W-440,120,60);x.fill();x.globalAlpha=1;
         centre(RESEAU==="facebook"?"lameteodeleo.fr":"Lien en bio",1168,"800 56px "+FB,B.brand,b);}else{
