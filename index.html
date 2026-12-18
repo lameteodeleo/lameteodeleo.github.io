@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-+9Czb8f/y8Vjqm8szGIeFfIoJ6mX6jAwg2NzbFuM4e0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-1Y6zwxY1cyULsIqtUN+GJlRv8L2TPdjLWaC5YCx8Va8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2742,7 +2742,11 @@ function render(){
           if(D.length)(L=L||[]).push([new Date().getHours()<6?cap(dayDate(1).toLocaleDateString("fr-FR",{weekday:"long"})):"Demain",D.join(", ")])}
         // Par rapport à hier : seulement s'il reste de la place (3 lignes au plus) et quand l'écart se sent vraiment (5° ou plus sur la maximale)
         {const hi=DATA.par[c.n]&&DATA.par[c.n].hier;if((!L||L.length<3)&&hi&&hi[0]!=null){const dT=Math.round(m.max-hi[0]);if(Math.abs(dT)>=5)(L=L||[]).push([dT<0?"Plus frais":"Plus doux",Math.abs(dT)+"° de "+(dT<0?"moins":"plus")+" qu'hier"])}}}  // la nuit, « demain » prête à confusion : on écrit le jour
-      else if(hr){const S=hr.map((x,i)=>x&&{h:7+2*i,type:x.type,ico:variante(x.code,x.type,false)}).filter(Boolean);if(S.length>=4)L=resumeSlots(S,false,m.raf)}}}catch(e){L=null}
+      else if(hr){const S=hr.map((x,i)=>x&&{h:7+2*i,type:x.type,ico:variante(x.code,x.type,false)}).filter(Boolean);if(S.length>=4)L=resumeSlots(S,false,m.raf);
+        // Journée sèche mais pluie prévue sur le jour (la nuit) : on le dit, avec l'heure si elle tombe le soir, pour ne pas contredire « Pluie »
+        if(L&&L[0]&&L[0][0]==="Au sec"&&m.pl>=1){let hp=0;const hs=DATA.par[c.n]&&DATA.par[c.n].hs&&DATA.par[c.n].hs[st.jour];
+          if(hs)hs.forEach((e,i)=>{if(!hp&&e&&((+e[0]||0)>=0.2||(e[1]||0)>=60))hp=21+i});
+          L[0]=["Au sec","en journée, pluie "+(hp?"vers "+hp+"\u00a0h":"la nuit")]}}}}catch(e){L=null}
     if(L)L=L.slice(0,3);   // l'essentiel : 3 lignes au plus
     el.hidden=!(L&&L.length);if(L&&L.length)el.innerHTML=L.map(([k,v])=>{if(VENT_V&&/mistral|rafales|vent fort/i.test(k+" "+v)){const dem=!/^(Mistral|Rafales)$/.test(k);let d=null;try{d=dem?meteo(c,st.scen,st.jour+1).deg:(st.jour===0&&cur?cur[4]:m.deg)}catch(e){}
         const de=d==null?"":dirVentDe(d).replace("-","\u2011");if(de&&de!=="variable"){
