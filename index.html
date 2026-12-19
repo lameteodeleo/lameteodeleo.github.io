@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-ewQpYz5/5pz1KDa1qYp7mqmmUnsyhLes6Da+Xf/ddaM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-zHtxF4KGy2vMt8mUZLaWB0BECD20muh16PMb6yzEZVs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3904,14 +3904,15 @@ function podiumDe(J,hook,R){if(!PODIUM_ACTIF||!hook||hook.t==="alerte")return nu
   const temp=u==="°"||hook.t==="pluie", dixieme=temp&&T.slice(0,4).some((o,i,a)=>i&&o.v===a[i-1].v);
   P.L=T.slice(0,3).map(o=>({nom:o.nom,v:o.v,txt:(dixieme?fr((Math.round(o.b*10)/10).toFixed(1)):o.v)+u}));P.dixieme=dixieme;return P}
 /* Fêtes dans le Reel du soir : le 17, l'annonce ; le 18, le lancement du Défi de Noël ; du 19 au 23, le compte à rebours.
+   Le Reel montre demain : le compte à rebours part du jour affiché (Reel du 19 sur dimanche 20 : « J-5 avant Noël »).
    Jamais en vigilance orange ou rouge. */
 function feteReel(){const d=new Date();let md=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(REEL_FETE_URL)md=REEL_FETE_URL;
   if(md==="12-17")return {k:"annonce",txt:"Surprise demain"};
   if(md==="12-24")return {k:"reveillon",txt:"Joyeux réveillon"};
   if(md==="12-25")return {k:"noel",txt:"Joyeux Noël"};
-  if(md>="12-18"&&md<="12-23"){const j=25-(+md.slice(3));return {k:md==="12-18"?"lancement":"rappel",j,txt:"J-"+j+" avant Noël"}}
+  if(md>="12-18"&&md<="12-23"){const j=Math.max(1,25-(+md.slice(3))-SLIDES_J);return {k:md==="12-18"?"lancement":"rappel",j,txt:"J-"+j+" avant Noël"}}
   // Nouvel An : lancement le 26, décompte jusqu'au 30, réveillon le 31, bonne année le 1er
-  if(md>="12-26"&&md<="12-30"){const j=32-(+md.slice(3));return {k:md==="12-26"?"na-lancement":"na-rappel",j,txt:"J-"+j+" avant le Nouvel An"}}
+  if(md>="12-26"&&md<="12-30"){const j=Math.max(1,32-(+md.slice(3))-SLIDES_J);return {k:md==="12-26"?"na-lancement":"na-rappel",j,txt:"J-"+j+" avant le Nouvel An"}}
   if(md==="12-31")return {k:"na-reveillon",txt:"Bon réveillon"};
   if(md==="01-01"){const an=d.getMonth()===11?d.getFullYear()+1:d.getFullYear();return {k:"na-an",an,txt:"Bonne année "+an}}
   return null}
@@ -4248,10 +4249,10 @@ function majLegende(){if(!LEG)return;const {R,al,c,m,J,dj}=LEG, fb=RESEAU==="fac
         if(F.k==="reveillon")return "🎄 Joyeux réveillon à tous ! Il ne reste que quelques heures pour participer au Défi de Noël : faites votre pronostic avant minuit, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\n\n";
         if(F.k==="noel")return "🎄 Joyeux Noël à tous ! Le résultat du Défi de Noël vous attend ce soir, à partir de 20 h, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\n\n";
         if(F.k==="na-lancement")return "🎆 Le Défi du Nouvel An est ouvert ! Quelle sera la température maximale le 1er janvier près de chez vous ? Faites votre pronostic dans l'appli, jusqu'au 31 décembre à minuit"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\n\n";
-        if(F.k==="na-rappel")return "🎆 J-"+F.j+" : faites votre pronostic pour le Défi du Nouvel An, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\n\n";
+        if(F.k==="na-rappel")return "🎆 Défi du Nouvel An : votre pronostic jusqu'au 31 à minuit, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\n\n";
         if(F.k==="na-reveillon")return "🎆 Bon réveillon à tous ! Il ne reste que quelques heures pour participer au Défi du Nouvel An : faites votre pronostic avant minuit, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\n\n";
         if(F.k==="na-an")return "🎆 Bonne année "+F.an+" à tous ! Le résultat du Défi du Nouvel An vous attend ce soir, à partir de 20 h, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\nMerci de suivre La météo de Léo 💛\n\n";
-        return "🎄 J-"+F.j+" : faites votre pronostic pour le Défi de Noël, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\n\n"})()+quand+" dans le 13, de Marseille à Arles : "+(R.moment?R.moment.leg:(R.plQuand&&/^(journée de )?(pluie|orages)$/i.test(R.titre)?R.titre.toLowerCase().replace(/^journée de /,"")+" "+R.plQuand:R.titre.toLowerCase())+(R.vj&&/orage/i.test(R.vj)&&!/orage/i.test(R.titre)?(/,/.test(R.titre)?" et":",")+" risque d'orages":R.vj&&/pluie/i.test(R.vj)&&!/pluie/i.test(R.titre)?", fortes pluies possibles":""))+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+questionDuJour(H,R)+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous aussi vos photos du ciel du 13 en message.":new Date().getDay()===0?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags;
+        return "🎄 Défi de Noël : votre pronostic jusqu'au 24 à minuit, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\n\n"})()+quand+" dans le 13, de Marseille à Arles : "+(R.moment?R.moment.leg:(R.plQuand&&/^(journée de )?(pluie|orages)$/i.test(R.titre)?R.titre.toLowerCase().replace(/^journée de /,"")+" "+R.plQuand:R.titre.toLowerCase())+(R.vj&&/orage/i.test(R.vj)&&!/orage/i.test(R.titre)?(/,/.test(R.titre)?" et":",")+" risque d'orages":R.vj&&/pluie/i.test(R.vj)&&!/pluie/i.test(R.titre)?", fortes pluies possibles":""))+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+questionDuJour(H,R)+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous aussi vos photos du ciel du 13 en message.":new Date().getDay()===0?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags;
 }
 /* Appel à photos, le dimanche : les règles sont dites clairement, l'envoi de la photo vaut accord */
 const APPEL_PHOTOS="📸 Le ciel du 13 vu par vous : envoyez-nous votre photo en message privé. Elle pourra être publiée sur notre page, avec votre prénom et votre commune. En l'envoyant, vous confirmez en être l'auteur et acceptez qu'elle soit publiée.";
