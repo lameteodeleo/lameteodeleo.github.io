@@ -1,0 +1,12 @@
+name: lecture
+on: workflow_dispatch
+jobs:
+  l:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s https://lameteodeleo.fr/meteo.json -o m.json
+          node -e '
+          const M=require("./m.json");const C=M.communes||M.c||M;const L=Array.isArray(C)?C:Object.values(C);
+          for(const c of L){if(["Marseille","Aix-en-Provence","Lamanon","Eyguières","Saint-Martin-de-Crau","Arles"].includes(c.n)){console.log(c.n,"d1:",JSON.stringify(c.d&&c.d[1]),"h1:",JSON.stringify(c.h&&c.h[1]))}}
+          const pl=L.map(c=>c.d&&c.d[1]&&c.d[1][6]).filter(x=>x!=null);const ar=pl.filter(x=>x>=1);console.log("communes",pl.length,"arrosees>=1",ar.length,"moy",ar.reduce((a,b)=>a+b,0)/ar.length,"sec<1",pl.filter(x=>x<1).length);'
