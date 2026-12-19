@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -s https://lameteodeleo.fr/meteo.json -o m.json
+          curl -s https://lameteodeleo.fr/data/meteo.json -o m.json
           node -e '
           const M=require("./m.json");const C=M.communes||M.c||M;const L=Array.isArray(C)?C:Object.values(C);
           for(const c of L){if(["Marseille","Aix-en-Provence","Lamanon","Eyguières","Saint-Martin-de-Crau","Arles"].includes(c.n)){console.log(c.n,"d1:",JSON.stringify(c.d&&c.d[1]),"h1:",JSON.stringify(c.h&&c.h[1]))}}
