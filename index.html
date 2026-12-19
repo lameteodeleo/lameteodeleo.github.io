@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-rpAdRMNv7mB6UOy4/Xjh13dda+AaW+rx5XX+kzg0EZw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-3pyliJcnaEv4OLuM+f9YvgeECivN136f8Y1WQRBacXs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3617,7 +3617,9 @@ function slideStory(){
     const de=v.deg==null?"":dirVentDe(v.deg);return "Rafales"+(de&&de!=="variable"?" "+de:"")+" jusqu'à "+v.raf+" km/h"}catch(e){return null}})();
   const vj=!al&&RS.vj, deux=vj&&sv, y0=deux?600:vj||sv?540:480, pas=deux?103:vj||sv?112:120;
   if(sv){x.fillStyle=B.sun;x.font="700 36px "+FB;ajuste(x,sv,940,36,"700",FB);x.fillText(sv,70,deux?568:478)}
-  if(vj){x.font="800 32px "+FB;const t="⚠ "+vj,w=Math.min(940,x.measureText(t).width+56);x.fillStyle="#FFD43B";rr(x,70,450,w,62,31);x.fill();
+  // L'heure de la vigilance quand elle ne dure pas toute la journée (« dès 15 h », « jusqu'à 18 h »)
+  const vjh=(()=>{try{const h=vigJaune13H(J);return h&&h!=="en cours"&&h!=="toute la journée"?" "+h.replace(/^à partir de /,"dès "):""}catch(e){return ""}})();
+  if(vj){x.font="800 32px "+FB;const t="⚠ "+vj+vjh,w=Math.min(940,x.measureText(t).width+56);x.fillStyle="#FFD43B";rr(x,70,450,w,62,31);x.fill();
     x.fillStyle=B.ink;ajuste(x,t,w-56,32,"800",FB);x.fillText(t,98,492)}
   ORDRE.forEach((k,i)=>{
     const m=bilanSecteur(k,J), y=y0+i*pas;
@@ -3636,7 +3638,9 @@ function slideStory(){
   // Sous cette phrase, la place est libre pour l'autocollant « Lien » d'Instagram.
   // Story publiée par le robot : pas d'autocollant possible, le lien est écrit sur l'image.
   x.fillStyle=B.white;x.font="800 40px "+FD;x.textAlign="center";
-  if(STORY_AUTO){x.fillText("Chaque commune, heure par heure",540,1590);x.fillStyle=al?B.white:B.sun;x.font="800 44px "+FD;x.fillText(STORY_AUTO==="facebook"?"lameteodeleo.fr":"Lien en bio",540,1652)}
+  // Pendant les pronostics d'un défi des fêtes, la ligne du bas mène au défi (elle remplace la ligne habituelle)
+  const dfs=(()=>{try{const D=defiDuJour();return !al&&D&&isoJ(D.now)<=D.ferme?(D.k==="noel"?"🎄 Défi de Noël : votre pronostic":"🎆 Défi du Nouvel An : votre pronostic"):null}catch(e){return null}})();
+  if(STORY_AUTO){x.fillText(dfs||"Chaque commune, heure par heure",540,1590);x.fillStyle=al?B.white:B.sun;x.font="800 44px "+FD;x.fillText(STORY_AUTO==="facebook"?"lameteodeleo.fr":"Lien en bio",540,1652)}
   else x.fillText("Chaque commune, heure par heure ↓",540,1610);
   x.globalAlpha=.6;x.font="700 28px "+FB;x.fillText(PSEUDO,540,1860);x.textAlign="left";x.globalAlpha=1;
   return cv;

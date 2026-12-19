@@ -206,7 +206,7 @@ await b.close();
 {
   const b10 = await chromium.launch();
   const p = await b10.newPage({ viewport: { width: 420, height: 900 }, timezoneId: "Europe/Paris", locale: "fr-FR" });
-  await p.goto(SITE + "/?robot=apercu&fete=aucune", { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
+  await p.goto(SITE + "/?robot=apercu" + Date.now(), { waitUntil: "networkidle" }); await p.waitForTimeout(3000);
   const r = await p.evaluate(async () => { studioOuvert = true; route(); postJour = 0; postJourChoisi = Date.now(); await buildSlides(); STORY_AUTO = "instagram"; let b; try { b = slideStory().toDataURL("image/jpeg", .9).split(",")[1]; } finally { STORY_AUTO = null; } const R = bilanDep(0), R1 = bilanDep(1);
     return { b, sec: [R.sec, R1.sec], l: [R, R1].map(x => x.sec ? "Et " + AUSSI[x.sec] + surSecteurs(x.L.filter(o => o.m.type === x.sec).map(o => o.nom)) + "." : "(pas de 2e temps)") }; });
   const { writeFileSync } = await import("node:fs"); writeFileSync(`${OUT}/18-story.jpg`, Buffer.from(r.b, "base64")); console.log("story, ligne sous le titre (auj., demain) :", r.l.join(" | "));
