@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-3pyliJcnaEv4OLuM+f9YvgeECivN136f8Y1WQRBacXs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-ewQpYz5/5pz1KDa1qYp7mqmmUnsyhLes6Da+Xf/ddaM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2090,13 +2090,14 @@ function conseils(m,c,profondeur){
   // Pluie dans les 2 heures (prévision AROME au quart d'heure)
   const v=st.jour===0&&LIVE[c.n]&&LIVE[c.n].pluie;let finPluie=false;
   if(v){
-    const n=v.map(x=>x.mm>=0.05), hm=d=>d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0"), deb=n.indexOf(true);
+    const R=pluie2h(v), hm=R.hm, deb=R.deb, fin=R.fin;
     if(deb>0) add("pluie","Pluie attendue vers "+hm(v[deb].t)+" : si vous sortez, prenez un parapluie ou partez avant.");
-    else if(deb===0){const fin=n.indexOf(false);finPluie=true;
-      if(fin>0) add("pluie","Fin de la pluie prévue vers "+hm(v[fin].t)+" : si vous pouvez attendre, attendez.");
+    else if(deb===0){finPluie=true;
+      if(R.reprise>0) add("pluie","Accalmie de "+hm(v[fin].t)+" à "+hm(v[R.reprise].t)+" : le moment pour sortir.");
+      else if(fin>0) add("pluie","Fin de la pluie prévue vers "+hm(v[fin].t)+" : si vous pouvez attendre, attendez.");
       else add("pluie","Il pleut, et ça va durer au moins 2 heures : parapluie obligatoire.");
-      // La pluie s'arrête bientôt : on ne regarde plus que les heures d'après
-      if(fin>0&&slots.length) pluieJour=slots.filter(x=>x.h>hNow+1).some(mouille)}
+      // La pluie s'arrête bientôt, sans reprise dans les 2 heures : on ne regarde plus que les heures d'après
+      if(fin>0&&R.reprise<0&&slots.length) pluieJour=slots.filter(x=>x.h>hNow+1).some(mouille)}
   }
   // Été, vent et temps sec : le risque d'incendie est la priorité locale
   {const mo=dayDate(st.jour).getMonth()+1;if(mo>=6&&mo<=9&&m.raf>=40&&m.pl<1) add("feu","Vent et sécheresse : risque d'incendie élevé. Aucun feu ni mégot dehors, et vérifiez l'accès aux massifs avant une balade.",1)}
@@ -2239,6 +2240,10 @@ async function liveMaintenant(c,force){
   }catch(e){}finally{LIVEP[c.n]=false}
 }
 /* Pluie dans l'heure : 8 quarts d'heure, intensité en mm par quart d'heure */
+/* La pluie des 2 prochaines heures (Météo-France au quart d'heure) : une seule règle, lue par l'encadré et par le conseil.
+   deb = premier quart d'heure de pluie, fin = premier quart d'heure sec après, reprise = retour de la pluie (-1 si aucun). */
+function pluie2h(P){const n=P.map(x=>x.mm>=0.05), deb=n.indexOf(true), fin=deb<0?-1:n.indexOf(false,deb), reprise=fin<0?-1:n.indexOf(true,fin);
+  return {deb,fin,reprise,hm:d=>d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0")}}
 function renderPluie(c){
   const box=$("pdh"), v=LIVE[c.n];
   if(st.jour!==0||!v||!v.pluie){box.hidden=true;return}
@@ -2248,7 +2253,7 @@ function renderPluie(c){
   // Pas de pluie dans les 2 heures : on n'affiche rien, l'encadré n'apparaît que quand il a quelque chose à dire
   if(premier<0){box.hidden=true;return}
   const iMax=n.indexOf(maxN), hp=d=>d.getHours()+"\u00a0h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):"");
-  if(premier===0){const fin=n.findIndex(x=>x===0);titre="Pluie "+mots[n[0]]+" en ce moment"+(maxN>n[0]?", "+mots[maxN]+" vers "+hp(P[iMax].t):"");sous=fin>0?"Fin prévue vers "+hm(P[fin].t):"Elle devrait durer au moins 2 heures"}
+  if(premier===0){const R=pluie2h(P),fin=R.fin;titre="Pluie "+mots[n[0]]+" en ce moment"+(maxN>n[0]?", "+mots[maxN]+" vers "+hp(P[iMax].t):"");sous=R.reprise>0?"Accalmie de "+hm(P[fin].t)+" à "+hm(P[R.reprise].t):fin>0?"Fin prévue vers "+hm(P[fin].t):"Elle devrait durer au moins 2 heures"}
   else{const dans=Math.max(5,Math.round((P[premier].t-Date.now())/6e4/5)*5);titre=maxN>=2&&iMax===premier?"Pluie "+mots[maxN]+" vers "+hp(P[premier].t):"Pluie vers "+hp(P[premier].t)+(maxN>=2?", "+mots[maxN]+" vers "+hp(P[iMax].t):"");sous="Dans "+(dans<60?dans+" min":"environ "+(dans/60).toFixed(0).replace(".",",")+"\u00a0h")+" · au quart d'heure près"}
   $("pdhTitre").textContent=titre;$("pdhSous").textContent=sous;
   $("pdhBars").innerHTML=n.map(x=>'<i class="l'+x+'"></i>').join("");
