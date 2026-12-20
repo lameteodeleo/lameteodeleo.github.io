@@ -1,28 +1,28 @@
 ===== 2026-12-20 =====
 — 07:10 : l'appli se croit le 20/12/2026 07:10:02
 STORY — sourire du jour :
-  Marseille : Marseille : un peu de bruine, rien de plus. La capuche suffira.
+  Marseille : Dimanche sous la pluie à Marseille. Plaid, film et chocolat chaud : trois bonnes idées.
   Aix-en-Provence : Pays d'Aix : pluie. Les fontaines ne sont plus les seules à couler.
-  Arles : Arles, décembre : la météo et les treize desserts sont les deux sujets du mois.
+  Arles : Pluie sur Arles et la Camargue. Les chemins de terre se transforment vite en boue.
 — 18:40 : l'appli se croit le 20/12/2026 18:40:02
 REEL — pastille : {"k":"rappel","j":4,"txt":"J-4 avant Noël"}
 REEL — légende instagram :
   🎄 Défi de Noël : votre pronostic jusqu'au 24 à minuit, dans l'appli (lien en bio).
   Lundi 21 décembre dans le 13, de Marseille à Arles : journée de mistral.
   🏆 Le podium du mistral (rafales les plus fortes)
-  🥇 Le Rove : 63 km/h
+  🥇 Saint-Antonin-sur-Bayon : 61 km/h
 REEL — légende facebook :
   🎄 Défi de Noël : votre pronostic jusqu'au 24 à minuit, dans l'appli : https://lameteodeleo.fr
   Lundi 21 décembre dans le 13, de Marseille à Arles : journée de mistral.
   🏆 Le podium du mistral (rafales les plus fortes)
-  🥇 Le Rove : 63 km/h
+  🥇 Saint-Antonin-sur-Bayon : 61 km/h
 — 12:00 : l'appli se croit le 20/12/2026 12:00:02
 APPLI 12:00 — bandeau : SPÉCIAL FÊTES · J-5 Le Défi de Noël est ouvert ›
-APPLI 12:00 — défi : Le Défi de Noël J-5 Quelle sera la température maximale le jour de Noël à Aix‑en‑Provence ? − 14° + Je valide ! Modifiable jusqu'au 24 à minuit · résultat le 25 au soir
+APPLI 12:00 — défi : Le Défi de Noël J-5 Quelle sera la température maximale le jour de Noël à Aix‑en‑Provence ? − 13° + Je valide ! Modifiable jusqu'au 24 à minuit · résultat le 25 au soir
 APPLI 12:00 — pastille : Bonne fête Théophile
 — 21:00 : l'appli se croit le 20/12/2026 21:00:02
 APPLI 21:00 — bandeau : SPÉCIAL FÊTES · J-5 Le Défi de Noël est ouvert ›
-APPLI 21:00 — défi : Le Défi de Noël J-5 Quelle sera la température maximale le jour de Noël à Aix‑en‑Provence ? − 14° + Je valide ! Modifiable jusqu'au 24 à minuit · résultat le 25 au soir
+APPLI 21:00 — défi : Le Défi de Noël J-5 Quelle sera la température maximale le jour de Noël à Aix‑en‑Provence ? − 13° + Je valide ! Modifiable jusqu'au 24 à minuit · résultat le 25 au soir
 APPLI 21:00 — pastille : Bonne fête Théophile
 PARTAGE :
   🎄 Défi de Noël : pour le 25 décembre à Aix-en-Provence, je parie sur 12°. Et vous ? Devinez la température maximale jusqu'au 24 à minuit : https://lameteodeleo.fr
