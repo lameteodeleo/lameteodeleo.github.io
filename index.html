@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-rLswOid24BoVWiZb1xnitbBTKjmAeL2SLus5Iee2uwg=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-r0vClV0LAErEZZ/awFX71ETPR/BMPSh/FknL1shi5GI=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1929,7 +1929,9 @@ const CONTEXTE=[
 function motDuJour(c,m,jour,demain,dc=0){
   // Quelques gouttes seulement (icône « pluie faible ») : pas de blague de pluie, mais le sourire dit la bruine, pour rester juste.
   // Le 25 décembre et le 1er janvier gardent leur phrase de fête (sur un ciel nuageux).
-  if(m&&m.type==="pluie"&&m.ico==="bruine"){const d=dayDate(jour),cle=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  // Jamais un jour de vigilance orages ou pluie : là, le sourire parle franchement de la pluie
+  const vigEau=m&&(()=>{try{const v=vigPour(c,jour);return !!(v&&v.phen&&v.phen.some(p=>p.c>=2&&/orage|pluie|inond/i.test(p.nom)))}catch(e){return false}})();
+  if(m&&m.type==="pluie"&&m.ico==="bruine"&&!vigEau){const d=dayDate(jour),cle=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
     if(!(typeof CALENDRIER!=="undefined"&&CALENDRIER[cle]))return SOURIRE_BRUINE[(Math.floor(d.getTime()/864e5)+hash(c.n)+dc)%SOURIRE_BRUINE.length].replace("{v}",c.n);
     m={...m,type:"nuageux"}}
   // Aujourd'hui, si le vent est déjà retombé (plus de rafales d'au moins 40 km/h d'ici ce soir) : on ne parle plus de mistral
@@ -3407,8 +3409,10 @@ function bilanDep(j){
   const td2=titreDep(L,d);
   const par=f=>L.slice().sort((a,b)=>f(a.m)-f(b.m)), T=par(m=>m.max), R=par(m=>m.raf), P=par(m=>m.plNuit?0:m.pl);
   // Quand tombe la pluie ? D'après les heures (7 h à 21 h) des communes où il pleut
+  // Vigilance orages ou pluie sur le 13 : ses horaires officiels font foi, on n'annonce pas de moment (« en fin de journée »…) qui pourrait les contredire
+  const vigEau=enReel()&&(()=>{try{const a=alerte13(M);return /orage|pluie|inond/i.test((vigJaune13(j)||"")+" "+(a?(a.titre||"")+" "+(a.type||""):""))}catch(e){return false}})();
   let moment=null;
-  if(enReel()&&["pluie","orage"].includes(d.dom)){
+  if(enReel()&&!vigEau&&["pluie","orage"].includes(d.dom)){
     const P=k=>(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95, deb=[], fin=[];
     for(const o of L){const r=DATA.par[o.nom], h=r&&r.h&&r.h[j];if(!h)continue;
       const w=h.map((e,i)=>e&&P(e[1])?i:-1).filter(i=>i>=0);if(w.length){deb.push(w[0]);fin.push(w[w.length-1])}}
@@ -3418,7 +3422,7 @@ function bilanDep(j){
   }
   // Quand tombe l'essentiel de la pluie ? Cumuls des communes heure par heure (7 h à 21 h) : « surtout le matin » ou « surtout en fin de journée »
   let plQuand="";
-  if(enReel()&&!moment){let tot=0,mat=0,soir=0;for(const o of L){const r=DATA.par[o.nom],h=r&&r.h&&r.h[j];if(!h)continue;h.forEach((e,i)=>{const v=e&&e.length>5?+e[5]||0:0;tot+=v;if(i<=2)mat+=v;if(i>=5)soir+=v})}
+  if(enReel()&&!moment&&!vigEau){let tot=0,mat=0,soir=0;for(const o of L){const r=DATA.par[o.nom],h=r&&r.h&&r.h[j];if(!h)continue;h.forEach((e,i)=>{const v=e&&e.length>5?+e[5]||0:0;tot+=v;if(i<=2)mat+=v;if(i>=5)soir+=v})}
     if(tot>=5)plQuand=soir>=tot*.65?"surtout en fin de journée":mat>=tot*.65?"surtout le matin":""}
   return {L,dom:d.dom,ico:td2&&td2.ico&&!moment?td2.ico:d.ico,sec:d.sec,moment,titre:moment?moment.titre:(td2?td2.titre:(TITRE[d.ico]||TITRE[d.dom]||LIB[d.dom])),titreCourt:td2?td2.court:null,min:Math.min(...M.map(m=>m.min)),tMax:mediane(M.map(m=>m.max)),tMin:mediane(M.map(m=>m.min)),frais:T[0],chaud:T[T.length-1],vent:R[R.length-1],pluie:P[P.length-1],pl:pluies(M),
     nbPluie:M.filter(m=>!m.plNuit&&m.pl>=1).length,al:alerte13(M),vj:VJ_URL?"Vigilance jaune vent violent":enReel()?vigJaune13(j):null,vjH:enReel()&&!VJ_URL?(()=>{const h=vigJaune13H(j);return h&&h!=="en cours"?dayDate(j).toLocaleDateString("fr-FR",{weekday:"long"})+" "+h:h})():"",plQuand};
