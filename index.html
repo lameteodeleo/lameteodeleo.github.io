@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-zHtxF4KGy2vMt8mUZLaWB0BECD20muh16PMb6yzEZVs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-rLswOid24BoVWiZb1xnitbBTKjmAeL2SLus5Iee2uwg=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1927,8 +1927,11 @@ const CONTEXTE=[
   "Nuages pour le week-end à {v}. Lumière douce, idéale pour les photos sans ombre."]}
 ];
 function motDuJour(c,m,jour,demain,dc=0){
-  // Quelques gouttes seulement (icône « pluie faible ») : pas de blague de pluie, on reste sur un ciel nuageux
-  if(m&&m.type==="pluie"&&m.ico==="bruine")m={...m,type:"nuageux"};
+  // Quelques gouttes seulement (icône « pluie faible ») : pas de blague de pluie, mais le sourire dit la bruine, pour rester juste.
+  // Le 25 décembre et le 1er janvier gardent leur phrase de fête (sur un ciel nuageux).
+  if(m&&m.type==="pluie"&&m.ico==="bruine"){const d=dayDate(jour),cle=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if(!(typeof CALENDRIER!=="undefined"&&CALENDRIER[cle]))return SOURIRE_BRUINE[(Math.floor(d.getTime()/864e5)+hash(c.n)+dc)%SOURIRE_BRUINE.length].replace("{v}",c.n);
+    m={...m,type:"nuageux"}}
   // Aujourd'hui, si le vent est déjà retombé (plus de rafales d'au moins 40 km/h d'ici ce soir) : on ne parle plus de mistral
   if(m&&jour===0&&!demain&&(m.type==="mistral"||m.type==="vent")){try{const H=enReel()&&prochainesHeures(c);
     if(H){const reste=H.filter(x=>!x.demain&&x.h<=20);if(reste.length&&reste.every(x=>x.raf<40)){const sol=reste.filter(x=>/soleil|lune/.test(x.type)).length>=reste.length/2;m={...m,type:sol?"soleil":"nuageux",raf:Math.max(...reste.map(x=>x.raf))}}}}catch(e){}}
@@ -1942,6 +1945,7 @@ function motDuJour(c,m,jour,demain,dc=0){
   if(md==="1-1"&&!/Bonne année/.test(t))return "Bonne année ! "+t;
   return t;
 }
+const SOURIRE_BRUINE=["{v} : nuages et quelques gouttes. Rien qui mérite de rester à la maison.","{v} : un peu de bruine, rien de plus. La capuche suffira."];
 const SOURIRE_MOTS={mistral:/mistral|vent|souffl|rafale/i,vent:/vent|souffl|rafale/i,pluie:/pluie|pleu|pluv|parapluie|averse|flaque|mm|goutte|bott|essuie/i,orage:/orage|tonnerre|éclair/i,neige:/neige|flocon/i,gel:/gel|givr|froid|°/i,brouillard:/brouillard|brume|visibilit/i,chaleur:/chaud|chaleur|canicule|°/i};
 function motBrut(c,m,jour,demain,dc=0){
   // Le soir, on parle de demain : seulement des phrases sans « aujourd'hui », « ce matin »… pour rester juste
