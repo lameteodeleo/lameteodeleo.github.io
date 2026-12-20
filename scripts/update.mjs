@@ -147,7 +147,7 @@ function appliquerMF(x, p) {
       if (Math.abs(ex.max - J[2]) > 8 || Math.abs(ex.min - J[3]) > 8) return;
       J[2] = r1(ex.max); J[3] = r1(ex.min);
       if (vu(d.weather_code[k])) J[1] = d.weather_code[k];
-      if (vu(d.wind_gusts_10m_max[k])) J[4] = Math.round(d.wind_gusts_10m_max[k]);
+      if (vu(d.wind_gusts_10m_max[k])) { J[4] = Math.round(d.wind_gusts_10m_max[k]); J[12] = r1(d.wind_gusts_10m_max[k]); }
       if (vu(d.precipitation_sum[k])) J[6] = r1(d.precipitation_sum[k]);
     });
     if (h && h.time) {
@@ -211,6 +211,8 @@ async function traiterLot(lot) {
         const heures = [];
         for (let hh = 6; hh <= 20; hh++) { const i = pos[jour[0] + "T" + String(hh).padStart(2, "0") + ":00"]; if (i != null && (h.uv_index[i] ?? 0) >= 3) heures.push(hh); }
         jour.push(heures.length ? heures[0] : null, heures.length ? heures[heures.length - 1] + 1 : null);
+        // Rafale maximale au dixième (podium : départager les communes arrondies à la même valeur)
+        jour[12] = r1(d.wind_gusts_10m_max[k] ?? 0);
       });
       // Les 24 prochaines heures, à partir de l'heure en cours
       const debut = pos[(c.time || "").slice(0, 13) + ":00"];
@@ -315,6 +317,8 @@ function controler(liste, aujourdhui) {
         if (x.h && x.h[k]) for (const e of x.h[k]) if (e && nombre(e[3])) rafH.push(e[3]);
         if (x.n24) for (const e of x.n24) if (e[0].slice(0, 10) === date && nombre(e[4])) rafH.push(e[4]);
         if (rafH.length && Math.max(...rafH) > raf) { J[4] = Math.max(...rafH); corrections++; }
+        // Le dixième reste toujours cohérent avec la valeur arrondie affichée partout
+        if (J[12] == null || Math.round(J[12]) !== J[4]) J[12] = J[4];
       });
       if (!x.n24 || x.n24.length < 12) pb.push("moins de 12 heures à venir");
     }
