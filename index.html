@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-Igf1vAQsagBpBjtq/bmoetTfHKU2vFLQCmllzUG5kxE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-sHOiwHL4JeKwR3guaAi6rk8ajxL6mjks0j9sktoCvL4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3907,7 +3907,8 @@ function podiumDe(J,hook,R){if(!PODIUM_ACTIF||!hook||hook.t==="alerte")return nu
   const iB={froid:3,vent:12,pluie:6}[hook.t]??2, brut=o=>{try{const r=DATA&&DATA.par&&DATA.par[o.nom],d=r&&r.d&&r.d[J];return d&&d[iB]!=null&&isFinite(d[iB])?+d[iB]:null}catch(e){return null}};
   const T=L.map(o=>{const v=f(o.m),b=brut(o);return {nom:o.nom,v,b:b==null?v:b}}).filter(o=>isFinite(o.v)).sort((a,b)=>ordre*(a.v-b.v)||ordre*(a.b-b.b)||a.nom.localeCompare(b.nom,"fr"));
   if(T.length<3||(hook.t==="pluie"&&T[0].v<1))return null;
-  if(T[3]&&T[0].v===T[3].v&&T[0].b===T[3].b)return null;   // égalité parfaite à plus de 3 en tête : pas de vrai podium, on garde le format complet
+  // Égalité parfaite (même au dixième) sur le podium ou entre la 3e et la 4e place : le classement serait arbitraire, on garde le format complet
+  if(T.slice(0,4).some((o,i,a)=>i&&o.v===a[i-1].v&&o.b===a[i-1].b))return null;
   // Températures, cumuls de pluie ou rafales égaux une fois arrondis : on affiche le dixième, pour que le classement se comprenne
   const temp=u==="°"||hook.t==="pluie"||hook.t==="vent", dixieme=temp&&T.slice(0,4).some((o,i,a)=>i&&o.v===a[i-1].v);
   P.L=T.slice(0,3).map(o=>({nom:o.nom,v:o.v,txt:(dixieme?fr((Math.round(o.b*10)/10).toFixed(1)):o.v)+u}));P.dixieme=dixieme;return P}
