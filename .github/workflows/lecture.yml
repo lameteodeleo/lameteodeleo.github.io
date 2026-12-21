@@ -1,0 +1,13 @@
+name: lecture
+on: workflow_dispatch
+jobs:
+  l:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sf https://lameteodeleo.fr/data/meteo.json -o m.json || exit 0
+          node -e '
+          const M=require("./m.json");for(const k of Object.keys(M)){if(/vig|alert/i.test(k))console.log("CLE",k,JSON.stringify(M[k]).slice(0,800))}
+          const L=Array.isArray(M.communes)?M.communes:Object.values(M.communes||{});
+          for(const c of L){if(["Marseille","Aix-en-Provence","Arles","Allauch","Salon-de-Provence"].includes(c.n)){console.log("COM",c.n,JSON.stringify(c.d[1]),JSON.stringify(c.h[1].map(e=>e&&[e[1],e[2],e[5]])))}}
+          let tot=[0,0,0,0,0,0,0,0];for(const c of L){if(c.dep!=="13")continue;(c.h[1]||[]).forEach((e,i)=>{if(e)tot[i]+=e[5]||0})};console.log("CUMUL13 par creneau 7..21",tot.map(x=>Math.round(x)).join(" "))' || true
