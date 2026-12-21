@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-yCQawZiu+qf6ugWKrramcMtuWydJMAM9RKK1qBsIbl4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-fBJSZTKAz3/wOsM9XPHhApn4I7Hw1J5wMhSILaJW/lA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3418,7 +3418,14 @@ function bilanDep(j){
       const w=h.map((e,i)=>e&&P(e[1])?i:-1).filter(i=>i>=0);if(w.length){deb.push(w[0]);fin.push(w[w.length-1])}}
     if(deb.length>=L.length*.3){const hd=7+2*mediane(deb), hf=7+2*mediane(fin);
       moment=hd>=15?{titre:d.dom==="orage"?"Orages en fin de journée":"Pluie en fin de journée",sous:"Au sec jusqu'en début d'après-midi.",leg:"au sec le matin, pluie en fin de journée"}:
-        hf<=11?{titre:d.dom==="orage"?"Orages le matin":"Pluie le matin",sous:"Plus calme l'après-midi.",leg:"pluie le matin, plus calme l'après-midi"}:null}
+        hf<=11?{titre:d.dom==="orage"?"Orages le matin":"Pluie le matin",sous:"Plus calme l'après-midi.",leg:"pluie le matin, plus calme l'après-midi"}:null;
+      // Une bonne part de la pluie tombe avant 7 h (au moins un tiers du cumul et 2 mm, d'après les heures à venir) : on le dit
+      if(moment&&hf<=11){const nuit=[];
+        for(const o of L){const r=DATA.par[o.nom],dj=r&&r.d&&r.d[j],n=r&&r.n24;if(!dj||!n||!(dj[6]>=1))continue;
+          let mm=0,vu=0;for(const e of n)if(e&&e[0].slice(0,10)===dj[0]){const hh=+e[0].slice(11,13);if(hh>=1&&hh<=7){mm+=e[6]||0;vu++}}
+          if(vu>=7)nuit.push([mm,dj[6]])}
+        if(nuit.length>=L.length*.3&&mediane(nuit.map(x=>x[0]))>=2&&mediane(nuit.map(x=>x[0]/x[1]))>=1/3)
+          moment={titre:d.dom==="orage"?"Orages la nuit et le matin":"Pluie la nuit et le matin",sous:"Plus calme l'après-midi.",leg:"pluie la nuit et le matin, plus calme l'après-midi"}}}
   }
   // Quand tombe l'essentiel de la pluie ? Cumuls des communes heure par heure (7 h à 21 h) : « surtout le matin » ou « surtout en fin de journée »
   let plQuand="";
