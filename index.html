@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-fBJSZTKAz3/wOsM9XPHhApn4I7Hw1J5wMhSILaJW/lA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-IDhmWEO3t0E0kKiXrRcYfQ+2eTZkvrN9dYFr2weHybY=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3413,19 +3413,26 @@ function bilanDep(j){
   const vigEau=enReel()&&(()=>{try{const a=alerte13(M);return /orage|pluie|inond/i.test((vigJaune13(j)||"")+" "+(a?(a.titre||"")+" "+(a.type||""):""))}catch(e){return false}})();
   let moment=null;
   if(enReel()&&!vigEau&&["pluie","orage"].includes(d.dom)){
-    const P=k=>(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95, deb=[], fin=[];
+    // Seule la pluie qui compte : au moins 0,5 mm ou 60 % de chances (une bruine peu probable ne fait pas durer la journée)
+    const P=k=>(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95, compte=e=>e&&P(e[1])&&(+e[5]>=0.5||+e[2]>=60), deb=[], fin=[];
+    let retour=0; // communes où il pleut le matin, puis de nouveau à partir de 17 h après une coupure
     for(const o of L){const r=DATA.par[o.nom], h=r&&r.h&&r.h[j];if(!h)continue;
-      const w=h.map((e,i)=>e&&P(e[1])?i:-1).filter(i=>i>=0);if(w.length){deb.push(w[0]);fin.push(w[w.length-1])}}
+      let w=h.map((e,i)=>compte(e)?i:-1).filter(i=>i>=0);if(!w.length)continue;
+      const coupure=w.findIndex((i,k)=>k&&i-w[k-1]>2);
+      if(coupure>0&&w[coupure-1]<=2&&w[w.length-1]>=5){retour++;w=w.slice(0,coupure)}
+      deb.push(w[0]);fin.push(w[w.length-1])}
+    const soirSous=retour>=L.length/3?"Au sec l'après-midi, nouvelles pluies possibles le soir.":"Plus calme l'après-midi.",
+      soirLeg=retour>=L.length/3?"au sec l'après-midi, nouvelles pluies possibles le soir":"plus calme l'après-midi";
     if(deb.length>=L.length*.3){const hd=7+2*mediane(deb), hf=7+2*mediane(fin);
       moment=hd>=15?{titre:d.dom==="orage"?"Orages en fin de journée":"Pluie en fin de journée",sous:"Au sec jusqu'en début d'après-midi.",leg:"au sec le matin, pluie en fin de journée"}:
-        hf<=11?{titre:d.dom==="orage"?"Orages le matin":"Pluie le matin",sous:"Plus calme l'après-midi.",leg:"pluie le matin, plus calme l'après-midi"}:null;
+        hf<=11?{titre:d.dom==="orage"?"Orages le matin":"Pluie le matin",sous:soirSous,soir:retour>=L.length/3,leg:"pluie le matin, "+soirLeg}:null;
       // Une bonne part de la pluie tombe avant 7 h (au moins un tiers du cumul et 2 mm, d'après les heures à venir) : on le dit
       if(moment&&hf<=11){const nuit=[];
         for(const o of L){const r=DATA.par[o.nom],dj=r&&r.d&&r.d[j],n=r&&r.n24;if(!dj||!n||!(dj[6]>=1))continue;
           let mm=0,vu=0;for(const e of n)if(e&&e[0].slice(0,10)===dj[0]){const hh=+e[0].slice(11,13);if(hh>=1&&hh<=7){mm+=e[6]||0;vu++}}
           if(vu>=7)nuit.push([mm,dj[6]])}
         if(nuit.length>=L.length*.3&&mediane(nuit.map(x=>x[0]))>=2&&mediane(nuit.map(x=>x[0]/x[1]))>=1/3)
-          moment={titre:d.dom==="orage"?"Orages la nuit et le matin":"Pluie la nuit et le matin",sous:"Plus calme l'après-midi.",leg:"pluie la nuit et le matin, plus calme l'après-midi"}}}
+          moment={titre:d.dom==="orage"?"Orages la nuit et le matin":"Pluie la nuit et le matin",sous:soirSous,soir:retour>=L.length/3,leg:"pluie la nuit et le matin, "+soirLeg}}}
   }
   // Quand tombe l'essentiel de la pluie ? Cumuls des communes heure par heure (7 h à 21 h) : « surtout le matin » ou « surtout en fin de journée »
   let plQuand="";
@@ -3635,8 +3642,10 @@ function slideStory(){
   // Jours de vent fort : sa direction et ses rafales sous le titre (sous la pastille si la vigilance jaune concerne le vent ; jamais avec une alerte)
   const sv=(()=>{try{if(!STORYVENT_V||al||(RS.vj&&!(DEUX_V&&/vent/i.test(RS.vj))))return null;const v=RS.vent&&RS.vent.m;if(!v||!(v.raf>=60||/mistral|vent/.test(RS.ico+" "+RS.dom)))return null;
     const de=v.deg==null?"":dirVentDe(v.deg);return "Rafales"+(de&&de!=="variable"?" "+de:"")+" jusqu'à "+v.raf+" km/h"}catch(e){return null}})();
-  const vj=!al&&RS.vj, deux=vj&&sv, y0=deux?600:vj||sv?540:480, pas=deux?103:vj||sv?112:120;
-  if(sv){x.fillStyle=B.sun;x.font="700 36px "+FB;ajuste(x,sv,940,36,"700",FB);x.fillText(sv,70,deux?568:478)}
+  // Pluie le matin qui revient le soir : la story le dit aussi, sous le titre
+  const vj=!al&&RS.vj, sm=!al&&RS.moment&&RS.moment.soir?RS.moment.sous.replace(/\.$/,""):null;
+  const lignes=(sm?[vj?null:sv,sm]:[sv]).filter(Boolean), deux=(vj&&lignes.length)||lignes.length>1, y0=deux?600:vj||lignes.length?540:480, pas=deux?103:vj||lignes.length?112:120;
+  lignes.forEach((t,i)=>{x.fillStyle=B.sun;x.font="700 36px "+FB;ajuste(x,t,940,36,"700",FB);x.fillText(t,70,(vj?568:478)+i*52)});
   // L'heure de la vigilance quand elle ne dure pas toute la journée (« dès 15 h », « jusqu'à 18 h »)
   const vjh=(()=>{try{const h=vigJaune13H(J);return h&&h!=="en cours"&&h!=="toute la journée"?" "+h.replace(/^à partir de /,"dès "):""}catch(e){return ""}})();
   if(vj){x.font="800 32px "+FB;const t="⚠ "+vj+vjh,w=Math.min(940,x.measureText(t).width+56);x.fillStyle="#FFD43B";rr(x,70,450,w,62,31);x.fill();
