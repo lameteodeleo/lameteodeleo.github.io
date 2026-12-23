@@ -72,6 +72,7 @@ async function api(chemin, { methode = "GET", params = {}, corps = null, entetes
 
 // ---------- Déjà publié aujourd'hui ? ----------
 const PHOTO_ABONNE = /^📸 Le ciel du 13 vu par /;
+const LIGNE_SOIR = /^(?:❄️|💨|🌧️|🔥|🌤️|☁️) (.+?) : .+ du 13\.$/m;   // première ligne des légendes du soir : « ❄️ Venelles : −1,6° demain au réveil, le plus froid du 13. »
 async function dejaPublie(type, reseau, IG) {
   const auj = maintenant.jour;
   try {
@@ -80,7 +81,10 @@ async function dejaPublie(type, reseau, IG) {
       if (type === "reel") { const r = await api(`/${IG}/media`, { params: { fields: "media_product_type,timestamp,caption", limit: "10" } }); return (r.data || []).some(m => m.media_product_type === "REELS" && !PHOTO_ABONNE.test(m.caption || "") && jourParis(m.timestamp) === auj); }
       const r = await api(`/${IG}/stories`, { params: { fields: "timestamp", limit: "25" } }); return (r.data || []).some(m => jourParis(m.timestamp) === auj);
     }
-    if (type === "reel") { const r = await api(`/${PAGE_ID}/video_reels`, { params: { fields: "created_time,description", limit: "10" } }); return (r.data || []).some(m => m.created_time && !PHOTO_ABONNE.test(m.description || "") && jourParis(m.created_time) === auj); }
+    if (type === "reel") {   // le soir, Facebook reçoit une image (ou le Reel si l'image est impossible)
+      const p = await api(`/${PAGE_ID}/posts`, { params: { fields: "message,created_time", limit: "15" } });
+      if ((p.data || []).some(m => LIGNE_SOIR.test(m.message || "") && jourParis(m.created_time) === auj)) return true;
+      const r = await api(`/${PAGE_ID}/video_reels`, { params: { fields: "created_time,description", limit: "10" } }); return (r.data || []).some(m => m.created_time && !PHOTO_ABONNE.test(m.description || "") && jourParis(m.created_time) === auj); }
     const r = await api(`/${PAGE_ID}/stories`, { params: { limit: "25" } });
     return (r.data || []).some(m => { const t = m.creation_time ? (/^\d+$/.test(String(m.creation_time)) ? +m.creation_time * 1000 : m.creation_time) : null; return t && jourParis(t) === auj; });
   } catch (e) { log(`  (vérification « déjà publié » impossible sur ${reseau} : ${e.message})`); return null; }
@@ -88,15 +92,17 @@ async function dejaPublie(type, reseau, IG) {
 
 // ---------- Sujet du Reel publié hier soir (pour ne jamais répéter le même) ----------
 // On lit la légende du dernier Reel vraiment publié : c'est la seule source sûre (un recalcul pourrait donner un autre sujet).
-let HIER_PUB = null;
+let HIER_PUB = null, RECENTS = [];
 async function sujetVeille(IG) {
   try {
     const r = await api(`/${IG}/media`, { params: { fields: "media_product_type,timestamp,caption", limit: "10" } });
+    // Communes mises en avant ces derniers soirs (nouvelle première ligne, ou 🥇 des anciennes légendes) : le robot en choisit une autre
+    RECENTS = (r.data || []).filter(x => x.media_product_type === "REELS" && !PHOTO_ABONNE.test(x.caption || "") && jourParis(x.timestamp) !== maintenant.jour).map(x => ((x.caption || "").match(LIGNE_SOIR) || (x.caption || "").match(/🥇 (.+?) :/) || [])[1]).filter(Boolean).slice(0, 4);
     const hier = jourParis(Date.now() - 864e5);
     const m = (r.data || []).find(x => x.media_product_type === "REELS" && !PHOTO_ABONNE.test(x.caption || "") && jourParis(x.timestamp) === hier);
     if (!m) return null;
     const c = (m.caption || "").toLowerCase();
-    return /vigilance/.test(c) ? "alerte" : /podium du froid/.test(c) ? "froid" : /podium du (mistral|vent)/.test(c) ? "vent" : /podium de la pluie/.test(c) ? "pluie" : /podium de la chaleur/.test(c) ? "chaud" : /podium de la douceur/.test(c) ? "temp" : null;
+    return /vigilance/.test(c) ? "alerte" : /podium du froid|au réveil, (?:le|parmi les) plus froids? du 13/.test(c) ? "froid" : /podium du (mistral|vent)|km\/h de rafales.* du 13/.test(c) ? "vent" : /podium de la pluie|mm de pluie.* du 13/.test(c) ? "pluie" : /podium de la chaleur|🔥 .* du 13/.test(c) ? "chaud" : /podium de la douceur|(?:🌤️|☁️) .* du 13/.test(c) ? "temp" : null;
   } catch (e) { log(`  (sujet du Reel d'hier illisible : ${e.message})`); return null; }
 }
 
@@ -284,7 +290,7 @@ async function fabriquer(type) {
     const erreurs = []; page.on("pageerror", e => erreurs.push(e.message));
     await page.route("**/cloud.umami.is/**", r => r.abort());          // le robot ne compte pas comme un visiteur
     await page.route("**/api-gateway.umami.dev/**", r => r.abort());
-    await page.goto(SITE + "?robot=" + Date.now() + (process.env.REEL_FORMAT === "podium" ? "&podium=1" : "") + (type === "reel" && HIER_PUB && process.env.REEL_JOUR !== "aujourdhui" ? "&hier=" + HIER_PUB : "") + (process.env.REEL_URL_EXTRA || ""), { waitUntil: "load", timeout: 60000 });
+    await page.goto(SITE + "?robot=" + Date.now() + (process.env.REEL_FORMAT === "podium" ? "&podium=1" : "") + (type === "reel" && HIER_PUB && process.env.REEL_JOUR !== "aujourdhui" ? "&hier=" + HIER_PUB : "") + (type === "reel" && RECENTS.length ? "&recents=" + encodeURIComponent(RECENTS.join("|")) : "") + (process.env.REEL_URL_EXTRA || ""), { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(() => !document.body.classList.contains("boot"), null, { timeout: 30000 });
     const etat = await page.evaluate(() => ({ reel: enReel(), maj: DATA && DATA.maj ? DATA.maj.toISOString() : null }));
     if (!etat.reel || !etat.maj) throw new Error("Les prévisions réelles ne sont pas chargées : publication annulée (jamais de chiffres de démonstration).");
@@ -319,16 +325,20 @@ async function fabriquer(type) {
         res[reseau] = { video: brut, legende, plan };
       }
     }
-    // Aperçu de l'image du soir (à l'essai) : enregistrée à côté du Reel
-    if (/nouveau=1/.test(process.env.REEL_URL_EXTRA || "")) { const b = await page.evaluate(() => { const c = imageSoir(REEL_PLAN.J); return c && c.toDataURL("image/jpeg", .92).split(",")[1]; }); if (b) await writeFile(`${OUT}/image-soir.jpg`, Buffer.from(b, "base64")); else log("Pas d'image du soir aujourd'hui (vigilance ou classement impossible)."); }
+    // Image du soir pour Facebook, à la place du Reel (si elle est impossible, vigilance par exemple, le Reel part comme avant)
+    if (type === "reel" && res.facebook) {
+      const im = await page.evaluate(() => { if (!SOIR_V) return null; const c = imageSoir(REEL_PLAN.J), S = REEL_PLAN.soir; return c && S && { b: c.toDataURL("image/jpeg", .93).split(",")[1], nom: S.nom, txt: S.txt, decor: S.decor, ciel: S.ciel, mot: S.mot }; });
+      if (im && im.b.length > 60000 && LIGNE_SOIR.test(res.facebook.legende) && !/undefined|NaN|null/.test(im.nom + im.txt + im.mot)) { await writeFile(`${OUT}/image-soir.jpg`, Buffer.from(im.b, "base64")); res.facebook.photo = `${OUT}/image-soir.jpg`; log(`Image du soir : ${im.nom}, ${im.txt}, décor ${im.decor}, ciel ${im.ciel}, « ${im.mot.replace("\n", " ")} »`); }
+      else log("Pas d'image du soir : Facebook reçoit le Reel.");
+    }
     if (/ambiances=1/.test(process.env.REEL_URL_EXTRA || "")) { const A = await page.evaluate(() => {   // aperçu seulement : valeurs d'exemple, jamais publiées
       const S = [["froid","froid","Venelles","-1,6°",3,14],["vent","vent","Saint-Rémy-de-Provence","92 km/h",7,13],["pluie","pluie","Istres","24 mm",9,13],["chaud","chaud","Arles","38°",22,35],["temp","temp","Cassis","21°",9,19],["temp","gris","Aubagne","14°",7,12]], o = {};
-      for (const [ty, ciel, nom, txt, a, b] of S) for (const reel of [0, 1]) { const c = document.createElement("canvas"); c.width = 1080; c.height = reel ? 1920 : 1350; afficheSoir(c.getContext("2d"), { reel, ty, ciel, nom, txt, mot: SOIR_LEO[ty][0], date: reel ? "DEMAIN" : "Demain · Exemple", ligne: reel ? "" : `En moyenne dans le 13 : ${a}° le matin, ${b}° l'après-midi`, t: .8 }); o[ciel + (reel ? "-reel" : "-image")] = c.toDataURL("image/jpeg", .92).split(",")[1]; }
+      for (const [ty, ciel, nom, txt, a, b] of S) for (const reel of [0, 1]) { const c = document.createElement("canvas"); c.width = 1080; c.height = reel ? 1920 : 1350; afficheSoir(c.getContext("2d"), { reel, souffle: ty === "vent", ty, ciel, nom, txt, mot: (SOIR_LEO[ty].find(e => e[2]) || SOIR_LEO[ty][0])[1], date: reel ? "DEMAIN" : "Demain · Exemple", ligne: reel ? "" : `En moyenne dans le 13 : ${a}° le matin, ${b}° l'après-midi`, t: .8 }); o[ciel + (reel ? "-reel" : "-image")] = c.toDataURL("image/jpeg", .92).split(",")[1]; }
       return o; }); for (const k in A) await writeFile(`${OUT}/ambiance-${k}.jpg`, Buffer.from(A[k], "base64")); 
       // Film de démonstration : les six décors animés, 2 s chacun à 20 images par seconde
       await mkdir(`${OUT}/anim`, { recursive: true });
       const D = [["froid","froid","Venelles","-1,6°"],["vent","vent","Saint-Rémy-de-Provence","92 km/h"],["temp","temp","Cassis","21°"],["pluie","pluie","Istres","24 mm"],["chaud","chaud","Arles","38°"],["temp","gris","Aubagne","14°"]];
-      for (let n = 0; n < D.length * 40; n++) { const f = await page.evaluate(([d, i]) => { const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; const t = i / 20; afficheSoir(c.getContext("2d"), { reel: 1, ty: d[0], ciel: d[1], nom: d[2], txt: d[3], mot: SOIR_LEO[d[0]][d[1] === "gris" ? 2 : 0], date: "DEMAIN", t, z: 1 + .14 * Math.pow(1 - Math.min(1, t / .35), 3) }); return c.toDataURL("image/jpeg", .9).split(",")[1]; }, [D[Math.floor(n / 40)], n % 40]); await writeFile(`${OUT}/anim/${String(n).padStart(4, "0")}.jpg`, Buffer.from(f, "base64")); } }
+      for (let n = 0; n < D.length * 40; n++) { const f = await page.evaluate(([d, i]) => { const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; const t = i / 20; afficheSoir(c.getContext("2d"), { reel: 1, souffle: d[0] === "vent", ty: d[0], ciel: d[1], nom: d[2], txt: d[3], mot: SOIR_LEO[d[0]][0][1], date: "DEMAIN", t, z: 1 + .14 * Math.pow(1 - Math.min(1, t / .35), 3) }); return c.toDataURL("image/jpeg", .9).split(",")[1]; }, [D[Math.floor(n / 40)], n % 40]); await writeFile(`${OUT}/anim/${String(n).padStart(4, "0")}.jpg`, Buffer.from(f, "base64")); } }
     if (erreurs.length) log("Avertissements de la page : " + erreurs.slice(0, 3).join(" | "));
     return res;
   } finally { await nav.close(); }
@@ -431,7 +441,7 @@ async function envoyerReelFB(fichier, legende) {
 async function envoyerPhotoFB(image, legende) {   // publication (image + texte) sur la Page
   const f = new FormData();
   f.set("published", "true"); f.set("message", legende); f.set("access_token", TOKEN);
-  f.set("source", new Blob([await readFile(image)], { type: "image/jpeg" }), "alerte.jpg");
+  f.set("source", new Blob([await readFile(image)], { type: "image/jpeg" }), "meteo.jpg");
   const r = await fetch(`${G}/${PAGE_ID}/photos`, { method: "POST", body: f });
   const j = await r.json();
   if (!r.ok || j.error) throw new Error(masque(`Meta ${r.status} : ${(j.error && j.error.message) || "publication impossible"}`));
@@ -532,7 +542,7 @@ async function principal() {
   for (const r of (MODE === "test" ? RESEAUX : aFaire)) {
     const m = media[r];
     prets[r] = type === "reel"
-      ? { fichier: preparerVideo(m.video, `${OUT}/reel-${r}.mp4`, m.plan), legende: m.legende }
+      ? { fichier: preparerVideo(m.video, `${OUT}/reel-${r}.mp4`, m.plan), legende: m.legende, photo: m.photo }
       : { fichier: videoDepuisImage(m.image, `${OUT}/story-${r}.mp4`, 7, m.plan), image: m.image, legende: "" };
     log(`${r} prêt : ${prets[r].fichier} (${decrire(prets[r].fichier)})`);
     if (prets[r].legende) log(`Légende ${r} :\n${prets[r].legende}\n`);
@@ -545,7 +555,7 @@ async function principal() {
       const p = prets[r];
       const lien = r === "instagram"
         ? await envoyerIG(IG, type === "reel" ? "REELS" : "STORIES", p.fichier, p.legende)
-        : type === "reel" ? await envoyerReelFB(p.fichier, p.legende) : await envoyerStoryFB(p.fichier, p.image);
+        : type === "reel" ? (p.photo ? await envoyerPhotoFB(p.photo, p.legende) : await envoyerReelFB(p.fichier, p.legende)) : await envoyerStoryFB(p.fichier, p.image);
       log(`✔ ${nomType} publié sur ${r} : ${lien}`);
       try { noter(CARNET, maintenant.jour, type, r); } catch (e) { log(`  (carnet non mis à jour : ${e.message})`); }
     } catch (e) { echecs.push(`${r} : ${masque(e.message)}`); log(`✘ ${r} : ${masque(e.message)}`); }
