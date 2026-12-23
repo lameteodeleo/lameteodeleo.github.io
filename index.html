@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-IfWBH49izFxJ8ZXVJQgJEh+8bFkdNjWRnYl8cxgmfLk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-myZdwBldgkCs1vUa9No2+XBRvg1RU0FcZb6iyWHX60Y=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3948,9 +3948,9 @@ function paysage(x,W,H,ty,t,base,souffle,decor){
   const g=x.createLinearGradient(0,0,0,Y+E*.45);P.ciel.forEach((c,i)=>g.addColorStop([0,.42,.82,1][i],c));x.fillStyle=g;x.fillRect(0,0,W,H);
   // Voile derrière les mots, posé sous le soleil et la montagne : le texte reste lisible, le paysage garde son éclat
   const vo=x.createLinearGradient(0,0,0,Y),kv=PAYS_VOILE[ty];vo.addColorStop(0,`rgba(${kv},.42)`);vo.addColorStop(.75,`rgba(${kv},.36)`);vo.addColorStop(1,`rgba(${kv},0)`);x.fillStyle=vo;x.fillRect(0,0,W,Y);
-  if(P.astre){const [a,b,s,c,al]=P.astre,cx=W*a,cy=Y+E*b;const h=x.createRadialGradient(cx,cy,0,cx,cy,s*7);h.addColorStop(0,c);h.addColorStop(.12,c+"99");h.addColorStop(1,c+"00");x.globalAlpha=al;x.fillStyle=h;x.fillRect(0,0,W,H);x.globalAlpha=1;x.fillStyle=c;x.beginPath();x.arc(cx,cy,s,0,7);x.fill()}
+  if(P.astre){const [a,b,s,c,al]=P.astre,cx=W*a,cy=Y+E*b+(t==null?0:46*(1-Math.min(1,t/3)));const h=x.createRadialGradient(cx,cy,0,cx,cy,s*7);h.addColorStop(0,c);h.addColorStop(.12,c+"99");h.addColorStop(1,c+"00");x.globalAlpha=al;x.fillStyle=h;x.fillRect(0,0,W,H);x.globalAlpha=1;x.fillStyle=c;x.beginPath();x.arc(cx,cy,s,0,7);x.fill()}
   if(ty==="pluie"||ty==="gris"){for(let i=0;i<9;i++){const a=(rnd()*1.3-.15)*W,b=rnd()*H*.1-20,k=150+rnd()*130;const n=x.createRadialGradient(a,b,0,a,b,k*1.7);n.addColorStop(0,ty==="gris"?"rgba(70,90,116,.45)":"rgba(24,36,54,.6)");n.addColorStop(1,ty==="gris"?"rgba(70,90,116,0)":"rgba(24,36,54,0)");x.fillStyle=n;x.fillRect(0,0,W,H)}}
-  if(ty==="temp"||ty==="vent"){x.fillStyle=ty==="vent"?"rgba(255,255,255,.55)":"rgba(255,255,255,.5)";[[.12,.05,1],[.55,-.01,.7]].forEach(([a,b,k])=>{const cx=W*a+(t||0)*(ty==="vent"?60:8),cy=Y+E*b;x.beginPath();x.ellipse(cx,cy,150*k,9*k,0,0,7);x.ellipse(cx+70*k,cy-15*k,95*k,7*k,0,0,7);x.fill()})}
+  if(ty==="temp"||ty==="vent"){x.fillStyle=ty==="vent"?"rgba(255,255,255,.55)":"rgba(255,255,255,.5)";[[.12,.05,1],[.55,-.01,.7]].forEach(([a,b,k])=>{const cx=W*a+(t||0)*(ty==="vent"?60:22),cy=Y+E*b;x.beginPath();x.ellipse(cx,cy,150*k,9*k,0,0,7);x.ellipse(cx+70*k,cy-15*k,95*k,7*k,0,0,7);x.fill()})}
   const top=Y+E*.06,bas=Y+E*.52;
   const col=(y0,am,ph,c,c2)=>{x.beginPath();x.moveTo(0,H);for(let a=0;a<=W;a+=12)x.lineTo(a,y0+am*Math.sin(a/W*5+ph)+am*.4*Math.sin(a/W*11+ph*2));x.lineTo(W,H);x.closePath();const k=x.createLinearGradient(0,y0-am,0,y0+E*.3);k.addColorStop(0,c);k.addColorStop(1,c2||c);x.fillStyle=k;x.fill()};
   const yc=(y0,am,ph,a)=>y0+am*Math.sin(a/W*5+ph)+am*.4*Math.sin(a/W*11+ph*2);
@@ -4021,6 +4021,8 @@ function paysage(x,W,H,ty,t,base,souffle,decor){
     col(bas+6,16,.4,P.plans[1]);village(W*.70,yc(bas+6,16,.4,W*.70)+8);mil([.06,.10,.135,.44,.47,.90],[.27,.58]);
     devant();pin(W*.90,g3(W*.90)+20,E*.40,P.arbre);cypres(W*.045,g3(W*.045)+20,E*.30,P.arbre);cypres(W*.115,g3(W*.115)+20,E*.23,P.arbre);
   }
+  if(!mistral&&ty!=="pluie"){x.save();x.strokeStyle=P.arbre;x.lineCap="round";x.lineJoin="round";x.globalAlpha=.75;[[.44,.07,1],[.50,.035,.8],[.55,.085,.7]].forEach(([a,b,k],i)=>{const X=a*W+(t||0)*58,Z=Y+E*b-Math.sin((t||0)*1.3+i)*8,w=17*k,f=7*k*(t==null?1:Math.sin(t*9+i*1.4));x.lineWidth=3.4*k;x.beginPath();x.moveTo(X-w,Z-f);x.quadraticCurveTo(X-w*.4,Z-f*.9-3,X,Z);x.quadraticCurveTo(X+w*.4,Z-f*.9-3,X+w,Z-f);x.stroke()});x.restore()}
+  if(ty==="froid"||ty==="gris"){[[.18,.43,360,20],[.66,.40,430,17],[.98,.47,330,20]].forEach(([a,b,l,h],i)=>{const X=a*W+(t||0)*(i%2?-34:40),Z=Y+E*b;x.save();x.translate(X,Z);x.scale(1,h/l);const n=x.createRadialGradient(0,0,0,0,0,l);n.addColorStop(0,"rgba(255,255,255,.42)");n.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=n;x.beginPath();x.arc(0,0,l,0,7);x.fill();x.restore()})}
   x.save();x.lineCap="round";
   if(ty==="pluie"){for(let i=0;i<150;i++){const a=rnd()*W*1.1,b0=rnd()*H,l=26+rnd()*36,b=(b0+(t||0)*1300)%(H+80)-40;x.strokeStyle="rgba(222,236,250,"+(.16+rnd()*.26)+")";x.lineWidth=2+rnd()*1.6;x.beginPath();x.moveTo(a,b);x.lineTo(a-l*.2,b+l);x.stroke()}}
   if(mistral){x.strokeStyle="rgba(255,255,255,.62)";[[.04,.13,250],[.50,.05,230],[.16,.36,330],[.56,.42,220]].forEach(([a,b,l],i)=>{const X=((a*W+(t||0)*420)%(W+l))-(t?l*.3:0),y=Y+E*b;x.lineWidth=5;x.beginPath();x.moveTo(X,y);x.bezierCurveTo(X+l*.4,y-16,X+l*.7,y+12,X+l,y-6);if(i%2===0)x.bezierCurveTo(X+l+52,y-20,X+l+42,y-66,X+l+8,y-56);x.stroke()});
@@ -4042,8 +4044,8 @@ const decorDe=nom=>{const c=COMMUNES.find(c=>c.n===nom),k=c?c.s:"aix";
 // Le ciel dessiné suit le ciel prévu : jamais de soleil si la journée est couverte
 const soirCiel=(ty,ico)=>ty!=="pluie"&&ty!=="chaud"&&/couvert|pluie|averses|bruine|orage|brouillard|neige/i.test(ico||"")?"gris":ty;
 /* Une commune, un chiffre, une phrase. o : {ty,ciel,nom,txt,mot,date,ligne,t,z} ; reel : 1080 × 1920, sinon 1080 × 1350 */
-function afficheSoir(x,o){const W=1080,re=!!o.reel,H=re?1920:1350,Y=re?[.145,.227,.352,.402]:[.092,.187,.347,.407];
-  paysage(x,W,H,o.ciel,o.t||0,H*(re?.415:.44),o.ty==="vent",decorDe(o.nom));
+function afficheSoir(x,o){const W=1080,re=!!o.reel,H=re?1920:1350,Y=re?[.168,.246,.366,.411]:[.092,.187,.347,.407];
+  paysage(x,W,H,o.ciel,re?o.t||0:null,H*(re?.415:.44),o.ty==="vent",decorDe(o.nom));
   const c=(s,y,max,ta,po,pol,col,k)=>{ajuste(x,s,max,ta,po,pol);x.save();x.translate(W/2,y);x.scale(k||1,k||1);x.fillStyle=col;x.textAlign="center";x.shadowColor=`rgba(${PAYS_VOILE[o.ciel]},.55)`;x.shadowBlur=22;x.fillText(s,0,0);x.restore();x.textAlign="left"};
   c(o.date,H*Y[0],W-160,re?54:44,"800",FB,"#FFE08A");
   c(o.nom,H*Y[1],W-110,re?150:128,"800",FD,"#fff",o.z);
@@ -4165,7 +4167,8 @@ async function creerReel(btn){
   const halo=(g,cx,cy,r,col)=>{const h=g.createRadialGradient(cx,cy,0,cx,cy,r);h.addColorStop(0,col);h.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=h;g.fillRect(0,0,W,H)};
   // Fond pré-dessiné une seule fois par couleur : les halos coûtent cher à recalculer 30 fois par seconde
   const fondCache={};
-  const fond=c=>{const k=(c||"")+"|"+(al?al.niveau:0);let im=fondCache[k];if(!im){im=fondCache[k]=document.createElement("canvas");im.width=W;im.height=H;fondBrut(im.getContext("2d"),c)}x.drawImage(im,0,0);if(c!==B.sun)animMeteo();scintille(c===B.sun)};
+  const fond=c=>{if(SOIR_V&&POD&&!al&&!c){const ty=soirType(hook),ci=soirCiel(ty,R.ico||R.dom);paysage(x,W,H,ci,tG,H*.415,ty==="vent",decorDe(POD.L[0].nom));const v=x.createLinearGradient(0,0,0,H);v.addColorStop(0,"rgba(16,14,48,.42)");v.addColorStop(.35,"rgba(16,14,48,.62)");v.addColorStop(1,"rgba(16,14,48,.55)");x.fillStyle=v;x.fillRect(0,0,W,H);return}
+    const k=(c||"")+"|"+(al?al.niveau:0);let im=fondCache[k];if(!im){im=fondCache[k]=document.createElement("canvas");im.width=W;im.height=H;fondBrut(im.getContext("2d"),c)}x.drawImage(im,0,0);if(c!==B.sun)animMeteo();scintille(c===B.sun)};
   // Petites lumières qui scintillent en haut et en bas à chaque image : les bords bougent, Facebook n'y voit pas de bordure
   const SCI=Array.from({length:30},(_,i)=>{const f=v=>v-Math.floor(v);const haut=i<10;return {x:f(Math.sin(i*91.7)*9137.1)*W,y:haut?f(Math.sin(i*17.3)*4211.7)*H*.11:H*(.86+f(Math.sin(i*33.1)*7731.3)*.14),r:8+(i*7%14),p:i*1.7}});
   const scintille=sun=>{x.save();x.globalCompositeOperation="lighter";for(const o of SCI){const a=.35+.35*Math.sin(tG*2.1+o.p);if(a<=.02)continue;const h=x.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);h.addColorStop(0,sun?"rgba(255,255,255,"+a*.5+")":"rgba(255,210,120,"+a*.45+")");h.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=h;x.fillRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2)}x.restore()};
@@ -4253,7 +4256,7 @@ async function creerReel(btn){
         if(fort){x.fillStyle=B.sun;x.font="800 28px "+FB;x.fillText(picLab,400,y+100)}
         x.fillStyle=B.white;x.font="800 60px "+FB;x.textAlign="right";x.fillText(o.t+"°",W-160,y+80);x.textAlign="left";x.restore()});
     }else if(sc.type==="podium"){fond();titreSc(POD.titre,t);sousSc(jourTxt+" · "+POD.sous,t);
-      x.save();x.globalAlpha=ease(t/.4);cIcon(x,hook.ico,W/2-75,535,150,true);x.restore();
+      x.save();x.globalAlpha=ease(t/.4);cIcon(x,SOIR_V&&hook.t==="froid"?"flocon":hook.ico,W/2-75,535,150,true);x.restore();
       // Les marches montent l'une après l'autre : 3e, 2e, puis la 1re (le suspense dure jusqu'au bout)
       const base=1500, cw=268, gap=16, x0=(W-3*cw-2*gap)/2-30,   /* décalé à gauche : les boutons d'Instagram couvrent le bord droit */ marches=[{r:2,col:2,h:300,dl:0},{r:1,col:0,h:420,dl:.4},{r:0,col:1,h:560,dl:.8}];
       for(const mq of marches){const o=POD.L[mq.r], e=ease((t-mq.dl)/.45);if(e<=0)continue;
