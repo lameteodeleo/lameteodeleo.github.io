@@ -33,8 +33,8 @@ jobs:
         run: |
           debut=$(date +%s)
           story_fait=""; reel_fait=""
-          age_meteo() {   # minutes depuis le dernier lancement de la mise à jour météo (quelle qu'en soit l'origine)
-            t=$(gh run list -R "$REPO" -w meteo.yml -L 1 --json createdAt --jq '.[0].createdAt' 2>/dev/null || true)
+          age_meteo() {   # minutes depuis la dernière vraie mise à jour météo (une modification de l'app, « push », reprend les prévisions en ligne : elle ne compte pas)
+            t=$(gh run list -R "$REPO" -w meteo.yml -L 40 --json createdAt,event --jq '[.[] | select(.event != "push")][0].createdAt // empty' 2>/dev/null || true)
             [ -z "$t" ] && { echo 9999; return; }
             echo $(( ( $(date +%s) - $(date -d "$t" +%s) ) / 60 ))
           }
