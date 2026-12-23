@@ -38,6 +38,7 @@ jobs:
           UMAMI_SHARE_URL: ${{ secrets.UMAMI_SHARE_URL }}
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           TEST_MESURES: ${{ inputs.test_mesures }}
+          EVENEMENT: ${{ github.event_name }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

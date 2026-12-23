@@ -845,7 +845,7 @@ function page({ titre, desc, url, corps }) {
 async function pagesCommunes(ok, vig) {
   let ANEC = {};
   try { ANEC = JSON.parse(await (await import("node:fs/promises")).readFile("scripts/anecdotes-communes.json", "utf8")); } catch (e) { console.warn("Anecdotes des communes illisibles : " + e.message); }
-  const maj = new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).replace(":", "\u00a0h\u00a0").replace(/(\d) (?=[a-zéû])/g, "$1\u00a0");
+  const maj = DATE_DONNEES.toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).replace(":", "\u00a0h\u00a0").replace(/(\d) (?=[a-zéû])/g, "$1\u00a0");
   const jourTxt = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const urls = [`${SITE}/`, `${SITE}/meteo/`];
   for (const x of ok) {
@@ -923,7 +923,23 @@ ${ANEC[x.n] && ANEC[x.n].length ? `<h2>Le saviez-vous ?</h2>${ANEC[x.n].slice(0,
 
 // 5. Construction du site
 const liste = await communes();
-await previsions(liste);
+// Heure réelle des prévisions affichées (et non celle de la mise en ligne)
+let DATE_DONNEES = new Date();
+const jourParis = d => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+const reprendre = (x, a) => { x.cur = a.cur; x.d = a.d; x.h = a.h; x.n24 = a.n24; x.hs = a.hs; x.hier = a.hier; x.mf = 1; x.dejaRegle = 1; };
+// Simple modification de l'app (push) : on garde les prévisions déjà en ligne si elles ont moins de 2 h 30 et datent d'aujourd'hui,
+// sans rien redemander à Open-Meteo (quota journalier). Les mises à jour programmées, elles, les renouvellent.
+let REPRIS = null;
+if (process.env.EVENEMENT === "push") try {
+  const prec = await lireSite("/data/meteo.json", 2), quand = new Date(prec.maj);
+  const par = new Map(prec.communes.map(c => [c.n, c]));
+  if (Date.now() - quand.getTime() < 2.5 * 3600e3 && jourParis(quand) === jourParis(new Date()) && liste.every(x => par.get(x.n)?.d)) {
+    for (const x of liste) reprendre(x, par.get(x.n));
+    REPRIS = prec; DATE_DONNEES = quand;
+    console.log(`Modification de l'app : prévisions déjà en ligne conservées (${prec.maj}), aucune demande à Open-Meteo`);
+  }
+} catch (e) { console.warn("Prévisions en ligne illisibles (" + e.message + ") : nouvelle demande à Open-Meteo."); }
+if (!REPRIS) await previsions(liste);
 // Communes restées sans prévisions : on reprend celles de la mise à jour précédente si elle a moins de 5 heures,
 // plutôt que de faire disparaître la commune de l'app. Le contrôle qualité les vérifie comme les autres.
 let reprises = 0;
@@ -933,9 +949,10 @@ if (liste.some(x => !x.d)) {
     if (Date.now() - new Date(prec.maj).getTime() < 5 * 3600e3) {
       for (const x of liste) if (!x.d) {
         const a = prec.communes.find(c => c.n === x.n);
-        if (a && a.d) { x.cur = a.cur; x.d = a.d; x.h = a.h; x.n24 = a.n24; x.hs = a.hs; x.hier = a.hier; x.mf = 1; x.dejaRegle = 1; reprises++; }
+        if (a && a.d) { reprendre(x, a); reprises++; }
       }
     }
+    if (reprises) DATE_DONNEES = new Date(prec.maj);
     console.log(`${reprises} commune(s) reprise(s) de la mise à jour précédente`);
   } catch (e) { console.warn("Reprise de la mise à jour précédente impossible : " + e.message); }
 }
@@ -957,6 +974,8 @@ try {
     (REGLAGE[sec] = REGLAGE[sec] || [0, 0])[i] = Math.round(Math.max(-2.5, Math.min(2.5, -m)) * 10) / 10;
   }
 } catch (e) { console.warn("Réglage automatique : historique illisible (" + e.message + "), prévisions brutes."); }
+// Prévisions reprises : elles portent déjà leur réglage, c'est celui-là qu'on garde en mémoire
+if (REPRIS) { for (const k of Object.keys(REGLAGE)) delete REGLAGE[k]; Object.assign(REGLAGE, REPRIS.reglage || {}); }
 try {
   // Poids de la journée : 0 vers 7 h (moment de la minimale), 1 vers 15 h (moment de la maximale)
   const poids = hh => { const t = ((hh - 7) % 24 + 24) % 24; return t <= 8 ? (1 - Math.cos(Math.PI * t / 8)) / 2 : (1 + Math.cos(Math.PI * (t - 8) / 16)) / 2; };
@@ -995,7 +1014,7 @@ function cielDesHeures(H) {
   return { code: m <= 0.25 && !v.some(c => c >= 3) ? 1 : m <= 0.65 ? 2 : 3, brume: H.slice(0, 3).filter(e => e && (e[1] === 45 || e[1] === 48)).length };
 }
 let cielsAjustes = 0; const passages = {}, exemple = [];
-for (const x of liste) if (x.d && x.h) x.d.forEach((D, k) => {
+for (const x of liste) if (x.d && x.h && !x.dejaRegle) x.d.forEach((D, k) => {
   const H = x.h[k]; if (!H) return;
   const lib = ciel(D[1], D[7], D[6]), SEC = ["Ensoleillé", "Éclaircies", "Nuageux", "Brouillard"];
   if (!SEC.includes(lib)) return;
@@ -1013,8 +1032,8 @@ console.log(`Contrôle qualité : ${ok.length}/${liste.length} communes validée
 for (const r of bilan.rejets) console.warn(`  écartée : ${r.n} (${r.pb.join(" ; ")})`);
 console.log(`Météo-France appliqué à ${ok.filter(x => x.mf).length}/${ok.length} communes`);
 if (liste.length - ok.length > 12) throw new Error(`Contrôle qualité : ${ok.length} communes validées sur ${liste.length} (${bilan.rejets.length} écartées, ${liste.length - recues.length} sans prévisions). Rien n'est publié, la version précédente reste en ligne.`);
-const qualiteAir = await bonus("Qualité de l'air", () => air(ok));
-const laMer = await bonus("Mer", mer);
+const qualiteAir = REPRIS ? REPRIS.air : await bonus("Qualité de l'air", () => air(ok));
+const laMer = REPRIS ? REPRIS.mer : await bonus("Mer", mer);
 // Département de chaque commune (code INSEE), pour lui associer la bonne vigilance
 for (const x of ok) x.dep = x.dep || (x.code ? String(x.code).slice(0, 2) : x.s !== "voisins" ? "13" : ((VOISINS.find(v => norm(v[0]) === norm(x.n)) || [])[1] || "84"));
 // Communes au bord de la mer : elles reçoivent aussi la vigilance du littoral
@@ -1049,7 +1068,7 @@ const fiabilite = await bonus("Vérification", () => verifier(ok, qualiteAir));
 await bonus("Jeu", () => jeu(ok));
 await bonus("Suivi", suiviCreateur);
 await writeFile("site/data/meteo.json", JSON.stringify({
-  maj: new Date().toISOString(),
+  maj: DATE_DONNEES.toISOString(),
   source: "Open-Meteo (CC BY 4.0) : modèles Météo-France AROME et ARPEGE, complétés par le modèle global",
   mf: ok.filter(x => x.mf).length,
   qualite: { validees: ok.length, total: liste.length, ajustees: bilan.corrections, reprises, ecartees: bilan.rejets.map(r => r.n) },
@@ -1067,4 +1086,4 @@ const EXCLUS = new Set([".git", ".github", "scripts", "site", "node_modules", "R
 for (const f of await readdir(".")) if (!EXCLUS.has(f)) await cp(f, "site/" + f, { recursive: true });
 const nbPages = await bonus("Pages des communes", () => pagesCommunes(ok, vig));
 if (nbPages) console.log(`Pages pour Google : ${nbPages} adresses dans le plan du site`);
-console.log(`Site prêt : ${ok.length} communes, mis à jour le ${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`);
+console.log(`Site prêt : ${ok.length} communes, prévisions du ${DATE_DONNEES.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`);
