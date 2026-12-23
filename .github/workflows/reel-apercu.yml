@@ -37,6 +37,7 @@ jobs:
           ffmpeg -loglevel error -y -i "$V" -vf "fps=1,scale=270:480,tile=10x1:padding=6:color=white" -frames:v 1 demos/reel/planche.jpg
           ffmpeg -loglevel error -y -ss 1 -i "$V" -frames:v 1 demos/reel/image-1s.png
           cp publication/image-soir.jpg demos/reel/ 2>/dev/null || true
+          cp publication/ambiance-*.jpg demos/reel/ 2>/dev/null || true
           ffmpeg -loglevel error -y -ss 0.05 -i "$V" -frames:v 1 demos/reel/image-0s.png
           ffmpeg -loglevel error -y -ss 7 -i "$V" -frames:v 1 demos/reel/image-7s.png
           cp "$V" demos/reel/reel.mp4

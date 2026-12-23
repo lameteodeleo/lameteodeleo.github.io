@@ -321,6 +321,10 @@ async function fabriquer(type) {
     }
     // Aperçu de l'image du soir (à l'essai) : enregistrée à côté du Reel
     if (/nouveau=1/.test(process.env.REEL_URL_EXTRA || "")) { const b = await page.evaluate(() => { const c = imageSoir(REEL_PLAN.J); return c && c.toDataURL("image/jpeg", .92).split(",")[1]; }); if (b) await writeFile(`${OUT}/image-soir.jpg`, Buffer.from(b, "base64")); else log("Pas d'image du soir aujourd'hui (vigilance ou classement impossible)."); }
+    if (/ambiances=1/.test(process.env.REEL_URL_EXTRA || "")) { const A = await page.evaluate(() => {   // aperçu seulement : valeurs d'exemple, jamais publiées
+      const S = [["froid","froid","Venelles","-1,6°",3,14],["vent","vent","Saint-Rémy-de-Provence","92 km/h",7,13],["pluie","pluie","Istres","24 mm",9,13],["chaud","chaud","Arles","38°",22,35],["temp","temp","Cassis","21°",9,19],["temp","gris","Aubagne","14°",7,12]], o = {};
+      for (const [ty, ciel, nom, txt, a, b] of S) for (const reel of [0, 1]) { const c = document.createElement("canvas"); c.width = 1080; c.height = reel ? 1920 : 1350; afficheSoir(c.getContext("2d"), { reel, ty, ciel, nom, txt, mot: SOIR_LEO[ty][0], date: reel ? "DEMAIN" : "Demain · Exemple", ligne: reel ? "" : `En moyenne dans le 13 : ${a}° le matin, ${b}° l'après-midi`, t: .8 }); o[ciel + (reel ? "-reel" : "-image")] = c.toDataURL("image/jpeg", .92).split(",")[1]; }
+      return o; }); for (const k in A) await writeFile(`${OUT}/ambiance-${k}.jpg`, Buffer.from(A[k], "base64")); }
     if (erreurs.length) log("Avertissements de la page : " + erreurs.slice(0, 3).join(" | "));
     return res;
   } finally { await nav.close(); }
