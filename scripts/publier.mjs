@@ -324,7 +324,11 @@ async function fabriquer(type) {
     if (/ambiances=1/.test(process.env.REEL_URL_EXTRA || "")) { const A = await page.evaluate(() => {   // aperçu seulement : valeurs d'exemple, jamais publiées
       const S = [["froid","froid","Venelles","-1,6°",3,14],["vent","vent","Saint-Rémy-de-Provence","92 km/h",7,13],["pluie","pluie","Istres","24 mm",9,13],["chaud","chaud","Arles","38°",22,35],["temp","temp","Cassis","21°",9,19],["temp","gris","Aubagne","14°",7,12]], o = {};
       for (const [ty, ciel, nom, txt, a, b] of S) for (const reel of [0, 1]) { const c = document.createElement("canvas"); c.width = 1080; c.height = reel ? 1920 : 1350; afficheSoir(c.getContext("2d"), { reel, ty, ciel, nom, txt, mot: SOIR_LEO[ty][0], date: reel ? "DEMAIN" : "Demain · Exemple", ligne: reel ? "" : `En moyenne dans le 13 : ${a}° le matin, ${b}° l'après-midi`, t: .8 }); o[ciel + (reel ? "-reel" : "-image")] = c.toDataURL("image/jpeg", .92).split(",")[1]; }
-      return o; }); for (const k in A) await writeFile(`${OUT}/ambiance-${k}.jpg`, Buffer.from(A[k], "base64")); }
+      return o; }); for (const k in A) await writeFile(`${OUT}/ambiance-${k}.jpg`, Buffer.from(A[k], "base64")); 
+      // Film de démonstration : les six décors animés, 2 s chacun à 20 images par seconde
+      await mkdir(`${OUT}/anim`, { recursive: true });
+      const D = [["froid","froid","Venelles","-1,6°"],["vent","vent","Saint-Rémy-de-Provence","92 km/h"],["temp","temp","Cassis","21°"],["pluie","pluie","Istres","24 mm"],["chaud","chaud","Arles","38°"],["temp","gris","Aubagne","14°"]];
+      for (let n = 0; n < D.length * 40; n++) { const f = await page.evaluate(([d, i]) => { const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; const t = i / 20; afficheSoir(c.getContext("2d"), { reel: 1, ty: d[0], ciel: d[1], nom: d[2], txt: d[3], mot: SOIR_LEO[d[0]][d[1] === "gris" ? 2 : 0], date: "DEMAIN", t, z: 1 + .14 * Math.pow(1 - Math.min(1, t / .35), 3) }); return c.toDataURL("image/jpeg", .9).split(",")[1]; }, [D[Math.floor(n / 40)], n % 40]); await writeFile(`${OUT}/anim/${String(n).padStart(4, "0")}.jpg`, Buffer.from(f, "base64")); } }
     if (erreurs.length) log("Avertissements de la page : " + erreurs.slice(0, 3).join(" | "));
     return res;
   } finally { await nav.close(); }

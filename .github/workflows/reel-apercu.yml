@@ -38,6 +38,7 @@ jobs:
           ffmpeg -loglevel error -y -ss 1 -i "$V" -frames:v 1 demos/reel/image-1s.png
           cp publication/image-soir.jpg demos/reel/ 2>/dev/null || true
           cp publication/ambiance-*.jpg demos/reel/ 2>/dev/null || true
+          if [ -d publication/anim ]; then ffmpeg -loglevel error -y -framerate 20 -i publication/anim/%04d.jpg -vf scale=720:-2 -c:v libx264 -crf 21 -pix_fmt yuv420p -movflags +faststart demos/reel/decors.mp4; fi
           ffmpeg -loglevel error -y -ss 0.05 -i "$V" -frames:v 1 demos/reel/image-0s.png
           ffmpeg -loglevel error -y -ss 7 -i "$V" -frames:v 1 demos/reel/image-7s.png
           cp "$V" demos/reel/reel.mp4
