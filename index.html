@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-IDhmWEO3t0E0kKiXrRcYfQ+2eTZkvrN9dYFr2weHybY=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-0MyXCEqH8OfATTWhBV+WGikqxiPMKEQRdKC6uL1jh4A=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1812,7 +1812,7 @@ function typoNoeuds(racine){if(!racine)return;const w=document.createTreeWalker(
 if(TYPO_V)(()=>{document.documentElement.classList.add("typo");let attente=false;const lance=()=>{if(attente)return;attente=true;requestAnimationFrame(()=>{attente=false;try{typoNoeuds(document.body)}catch(e){}})};
   const go=()=>{lance();try{new MutationObserver(lance).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}};
   if(document.body)go();else document.addEventListener("DOMContentLoaded",go)})();
-const insec=t=>String(t).replace(/« /g,"«\u00a0").replace(/ (»|:|;|!|\?|%)/g,"\u00a0$1").replace(/(\d) (?=(m|mm|cm|km\/h|km|h|°)(?![\wÀ-ÿ]))/g,"$1\u00a0");
+const insec=t=>String(t).replace(/« /g,"«\u00a0").replace(/ (»|:|;|!|\?|%)/g,"\u00a0$1").replace(/(\d) (?=(m|mm|cm|km\/h|km|h|°)(?![\wÀ-ÿ]))/g,"$1\u00a0").replace(/(\d|1er) (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)(?![\wÀ-ÿ]))/g,"$1\u00a0");
 /* Pour l'affichage : un petit mot reste collé au suivant, et un nom composé (Aix-en-Provence, week-end) ne se coupe pas au trait d'union */
 const beau=t=>{let x=insec(t);for(let i=0;i<2;i++)x=x.replace(/(^|[\s\u00a0])([A-Za-zÀ-ÿ]{1,2}|une|les|des|aux|[JjDdLl][’']\S{1,3}) /g,"$1$2\u00a0");return x.replace(/(\d) (?=[a-zà-ÿ])/g,"$1\u00a0").replace(/([A-Za-zÀ-ÿ])-(?=[A-Za-zÀ-ÿ])/g,"$1\u2011")};
 const brut=t=>String(t).replace(/\u2011/g,"-").replace(/\u00a0/g," ").replace(/\n/g," ");
@@ -2019,7 +2019,8 @@ function hPluieLinge(c){const r=DATA.par&&DATA.par[c.n];if(!r)return 0;const now
 function creneaux(c,m){
   let slots=[];
   if(enReel()){
-    if(st.jour===0){const p=prochainesHeures(c);if(p)slots=p.filter(x=>!x.demain).map(x=>({h:x.h,t:x.t,type:x.type,prob:x.prob,raf:x.raf}))}
+    if(st.jour===0){const p=prochainesHeures(c);if(p)slots=p.filter(x=>!x.demain).map(x=>({h:x.h,t:x.t,type:x.type,prob:x.prob,raf:x.raf}));
+      const vif=LIVE[c.n], cur=vif&&vif.t>DATA.maj?vif.cur:DATA.par[c.n].cur;if(cur){const x=slots.find(x=>x.h===new Date().getHours());if(x)x.t=Math.round(cur[0])}}
     else{const r=heuresReelles(c,st.jour);if(r)slots=r.map((x,i)=>x&&{h:7+i*2,t:x.t,type:x.type,prob:x.prob,raf:0}).filter(Boolean)}
   }
   if(!slots.length) slots=heures(m,st.jour,st.scen).map((ic,i)=>({h:7+i*2,t:tAt(m,7+i*2),type:ic,prob:(ic==="pluie"||ic==="orage"||ic==="neige")?75:5,raf:(ic==="mistral"||ic==="vent")?m.raf:15}));
@@ -2046,7 +2047,7 @@ function raisonSortie(c,m,b){
     else if(av.some(vt)&&!ap.some(vt)) r.push("quand le vent se calme");
     else if(av.some(vt)&&ap.some(vt)) r.push("au calme");
   }
-  if(r.length<2&&J.length>=3&&ap.every(x=>x.t<b.t)&&av.every(x=>x.t<=b.t)&&m.max<=16) r.push("au plus doux de la journée");   // seulement si c'est vraiment l'heure la plus douce qui reste
+  if(r.length<2&&J.length>=3&&ap.every(x=>x.t<b.t)&&av.every(x=>x.t<=b.t)&&m.max<=16&&b.t>=m.max-1) r.push("au plus doux de la journée");   // seulement si c'est vraiment l'heure la plus douce qui reste
   return r.length?", "+r.join(" et "):"";
 }
 function meilleurCreneau(c,m){
@@ -2388,7 +2389,7 @@ function resumeSlots(S,auj,rafJour){
   const pl=x=>x&&["pluie","orage","neige"].includes(x.type), L=[];
   const apres={soleil:"soleil",nuageux:"éclaircies",couvert:"ciel gris",lune:"ciel dégagé",nuitNuageux:"nuages",mistral:"mistral",vent:"vent",brouillard:"brouillard"};
   const i=S.findIndex(pl), soir=auj&&new Date().getHours()>=18, fj=auj?(soir?"cette nuit":"jusqu'à ce soir"):"toute la journée";
-  if(i<0)L.push(["Au sec",fj]);
+  if(i<0)L.push(["Au sec",auj&&!soir?"aujourd'hui":fj]);
   else{
     // Les épisodes de pluie : [début, fin] (fin = première heure sèche, ou absente)
     const ep=[];for(let a=i;a<S.length;a++){if(!pl(S[a]))continue;let b=a;while(b+1<S.length&&pl(S[b+1]))b++;ep.push([a,b+1<S.length?b+1:-1]);a=b}
@@ -2600,7 +2601,7 @@ function renderDefi(c,id){
       '<div style="text-align:center"><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Partager mon résultat</button></div>';
     d.bf=d.bf||{};if(!d.bf[D.cible]&&!g.apercu){d.bf[D.cible]=auj;jeuEcrire(d);suivi("defi-"+D.k+"-resultat")}}
   else if(g&&!ouvert){h+='<div class="pari">'+(D.k==="noel"?"Joyeux Noël&nbsp;! ":"Bonne année&nbsp;! ")+'Votre pronostic&nbsp;: <b>'+g.v+'°</b> à '+escJ(g.n)+'<br><span class="r">Le résultat tombe ce soir, après 20&nbsp;h</span></div>'}
-  else if(g&&!DEFI_EDIT){h+='<div class="pari">Votre pronostic&nbsp;: <b>'+g.v+'°</b> '+D.le+' à '+escJ(g.n)+'<br><span class="r">Résultat '+D.lec+'&nbsp;au&nbsp;soir · modifiable jusqu\'au '+D.limc+'&nbsp;à&nbsp;minuit</span></div>'+
+  else if(g&&!DEFI_EDIT){h+='<div class="pari">Votre pronostic&nbsp;: <b>'+g.v+'°</b> '+D.le+' à '+escJ(g.n)+'<br><span class="r">Résultat '+D.lec+'&nbsp;au&nbsp;soir · modifiable jusqu\'au&nbsp;'+D.limc+'&nbsp;à&nbsp;minuit</span></div>'+
       '<div class="dbtn"><button type="button" class="partage" id="defiModif">Modifier</button><button type="button" class="partage" id="defiPartage">'+BTN_PARTAGE+'Inviter mes proches</button></div>'}
   else if(ouvert){
     // Chiffre de départ neutre (la max du jour), comme le jeu de tous les jours : jamais la prévision du jour J
@@ -2852,7 +2853,7 @@ function resumeSecteur(k,j){
   const mn=Math.round(med(L.map(m=>m.min))), mx=Math.round(med(L.map(m=>m.max))), mnBas=Math.min(...L.map(m=>m.min));
   const raf=L.map(m=>m.raf||0).sort((a,b)=>a-b)[Math.floor(L.length*.9)]||0;   // 9 communes sur 10 sont sous cette rafale : pas un seul point isolé
   const pl=Math.max(...L.map(m=>m.pl||0));
-  let mot=SEC_MOT[type]||LIB[ico]||"";
+  let mot=(type==="gel"||type==="nuageux"?SEC_MOT[ico]:SEC_MOT[type])||LIB[ico]||"";
   // La force du vent se lit dans le chiffre des rafales : pas de « fort » en plus (la ligne tient sur les petits téléphones)
   let suite="";
   if(raf>=50) suite="rafales\u00a0"+raf+"\u00a0km/h";
@@ -3381,10 +3382,10 @@ const A_COTE={orage:"orages",neige:"neige",pluie:"pluie",mistral:"mistral",vent:
 function titreDep(L,d){
   const N=L.length, nb=t=>L.filter(o=>o.m.type===t).length;
   if(!N||nb(d.dom)>=N*.5)return null;                                  // un temps majoritaire : le titre habituel
-  const ciel=t=>t==="gel"?"soleil":t, cpt={};L.forEach(o=>{const k=ciel(o.m.type);cpt[k]=(cpt[k]||0)+1});
+  const ciel=m=>m.type==="gel"||m.type==="nuageux"?m.ico||(m.type==="gel"?"soleil":m.type):m.type, cpt={};L.forEach(o=>{const k=ciel(o.m);cpt[k]=(cpt[k]||0)+1});
   const [base,nbase]=Object.entries(cpt).sort((a,b)=>b[1]-a[1])[0];
   if(nbase<N*.4||!CIEL[base])return null;
-  const autre=["orage","neige","pluie","mistral","vent","gel"].find(t=>ciel(t)!==base&&nb(t)>=N*.2||t==="gel"&&base==="soleil"&&nb(t)>=N*.3);
+  const autre=["orage","neige","pluie","mistral","vent","gel"].find(t=>t==="gel"?nb(t)>=N*(base==="soleil"?.3:.2):t!==base&&nb(t)>=N*.2&&!(t==="nuageux"&&base==="couvert"));
   if(!autre)return {titre:CIEL[base],court:CIEL[base],ico:base};
   const sec=new Set(L.filter(o=>o.m.type===autre).map(o=>(COMMUNES[idx(o.nom)]||{}).s));
   // Des mots aussi précis que les prévisions : on nomme les secteurs concernés (1 ou 2), sinon « sur une grande partie du 13 »
@@ -4638,7 +4639,7 @@ function decoHero(f){
   const hb=hero.getBoundingClientRect(),mb=main.getBoundingClientRect(),t=$("temp"),ic=$("heroIco");
   const g=t?Math.max(t.getBoundingClientRect().right,$("cond").getBoundingClientRect().right)-hb.left+8:hb.width*.45,dr=ic?ic.getBoundingClientRect().left-hb.left-8:hb.width*.65;
   const top=mb.top-hb.top,ht=mb.height,lw=Math.max(0,dr-g);let o='<div class="zone" style="left:'+g+'px;top:'+top+'px;width:'+lw+'px;height:'+ht+'px;--h:'+(ht+28)+'px">';
-  const n=lw<30?0:f==="noel"?9:10;
+  const n=lw<30||f==="noel"?0:10;   // à Noël, pas de flocons sur la carte : on croirait qu'il neige (le ciel du haut suffit)
   for(let i=0;i<n;i++){const x=Math.round(r()*Math.max(1,lw-12)),dur=(6+r()*5).toFixed(1),del=(-r()*10).toFixed(1);
     if(f==="noel"){const cr=i===2||i===6,s=cr?13+Math.round(r()*3):4+Math.round(r()*4);o+='<span class="fl" style="left:'+x+'px;animation-duration:'+dur+'s;animation-delay:'+del+'s">'+(cr?'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" style="opacity:.8"><g stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"><g id="fb'+i+'"><path d="M12 2v20M12 5.5l-2.6-2.6M12 5.5l2.6-2.6M12 18.5l-2.6 2.6M12 18.5l2.6 2.6"/></g><use href="#fb'+i+'" transform="rotate(60 12 12)"/><use href="#fb'+i+'" transform="rotate(-60 12 12)"/></g></svg>':'<i style="display:block;width:'+s+'px;height:'+s+'px;border-radius:50%;background:#fff;opacity:.75;filter:blur(.5px)"></i>')+'</span>'}
     else{const c=[OR,"#fff","#DCD6FF",OR,"#F6D98B"][i%5],et=i%3===0,s=et?12:5+Math.round(r()*2);o+='<span class="cf" style="left:'+x+'px;top:-12px;animation-duration:'+dur+'s;animation-delay:'+del+'s">'+(et?'<svg width="12" height="12" viewBox="0 0 20 20"><path d="M10 0Q10 10 20 10Q10 10 10 20Q10 10 0 10Q10 10 10 0Z" fill="'+c+'"/></svg>':'<i style="display:block;width:'+s+'px;height:'+s+'px;border-radius:50%;background:'+c+'"></i>')+'</span>'}}
@@ -4660,7 +4661,7 @@ function appliquerFete(){
   let ci=$("cielFete");if(f){if(!ci){const r=alea(21);let s="";for(let i=0;i<34;i++)s+='<i style="left:'+(1+r()*97).toFixed(1)+'%;top:'+(2+r()*80).toFixed(0)+'px;opacity:'+[.2,.35,.55][i%3]+'"></i>';document.body.insertAdjacentHTML("afterbegin",'<div id="cielFete" aria-hidden="true">'+s+'</div>')}}else if(ci)ci.remove();
   let fx=$("feuxFete");if(f==="nouvelan"){if(!fx){const feu=(cx,cy,R,c,n)=>{let o='<g>';for(let i=0;i<n;i++){const a=2*Math.PI*i/n;o+='<line x1="'+(cx+Math.cos(a)*R*.35).toFixed(1)+'" y1="'+(cy+Math.sin(a)*R*.35).toFixed(1)+'" x2="'+(cx+Math.cos(a)*R).toFixed(1)+'" y2="'+(cy+Math.sin(a)*R).toFixed(1)+'" stroke="'+c+'" stroke-width="1.6" stroke-linecap="round"/><circle cx="'+(cx+Math.cos(a)*(R+4)).toFixed(1)+'" cy="'+(cy+Math.sin(a)*(R+4)).toFixed(1)+'" r="1.3" fill="'+c+'"/>'}return o+'</g>'};
       const sombre=themeSombre();document.body.insertAdjacentHTML("afterbegin",'<svg id="feuxFete" viewBox="0 0 200 110" aria-hidden="true">'+feu(150,30,17,sombre?OR:"#C9952B",12)+feu(108,62,10,sombre?"#DCD6FF":"#8F88B8",10)+feu(62,20,9,sombre?"#F6D98B":"#E0B43F",9)+'</svg>')}}else if(fx)fx.remove();
-  // grande carte : liseré doré, flocons ou confettis, petites étoiles
+  // grande carte : liseré doré, petites étoiles (et confettis au Nouvel An)
   const hero=$("hero");let de=hero.querySelector(".deco");if(f){if(!de){de=document.createElement("div");de.className="deco";de.setAttribute("aria-hidden","true");hero.prepend(de)}requestAnimationFrame(()=>{de.innerHTML=decoHero(f)})}else if(de)de.remove();
   // bandeau « Spécial fêtes » sous la grande carte
   let ba=$("bandeauFete");if(f){let dJ=new Date();try{if(FETE_URL)dJ=f==="noel"?new Date(dJ.getFullYear(),11,20,12):new Date(dJ.getFullYear(),11,28,12)}catch(e){}const [k,t]=textesBandeau(f,dJ);const html='<span class="tu">'+ICO_FETE[f]+'</span><span style="flex:1"><span class="k">'+k+'</span><b>'+t+'</b></span><span style="color:var(--muted);font-size:1.3rem" aria-hidden="true">›</span>';
