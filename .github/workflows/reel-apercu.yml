@@ -21,8 +21,10 @@ jobs:
           node-version: 20
       - name: Outils
         run: |
-          npm install --no-save --no-audit --no-fund playwright-core@1.49.1
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1 || echo "Instruments indisponibles"
+          essai() { for n in 1 2 3; do timeout "$1" bash -c "$2" && return 0; echo "Essai $n raté, nouvel essai"; sleep 5; done; return 1; }
+          essai 90 "npm install --no-save --no-audit --no-fund playwright-core@1.49.1"
+          command -v ffmpeg >/dev/null || essai 150 "sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg"
+          essai 100 "sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1)" || echo "Instruments indisponibles"
       - name: Fabriquer le Reel sans le publier
         env:
           FABRIQUER_SEUL: "1"
