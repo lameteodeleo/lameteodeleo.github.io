@@ -319,6 +319,8 @@ async function fabriquer(type) {
         res[reseau] = { video: brut, legende, plan };
       }
     }
+    // Aperçu de l'image du soir (à l'essai) : enregistrée à côté du Reel
+    if (/nouveau=1/.test(process.env.REEL_URL_EXTRA || "")) { const b = await page.evaluate(() => { const c = imageSoir(REEL_PLAN.J); return c && c.toDataURL("image/jpeg", .92).split(",")[1]; }); if (b) await writeFile(`${OUT}/image-soir.jpg`, Buffer.from(b, "base64")); else log("Pas d'image du soir aujourd'hui (vigilance ou classement impossible)."); }
     if (erreurs.length) log("Avertissements de la page : " + erreurs.slice(0, 3).join(" | "));
     return res;
   } finally { await nav.close(); }
