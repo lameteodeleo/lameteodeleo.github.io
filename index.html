@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-xVLXkM5wzILKjC0oOwymimdaOA1Ckx9X4V5bXKtx2j4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-zsTHefzOIacrt85ap7WVLkZ3pi/0uirGIGIf3Q3YHDY=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3937,7 +3937,7 @@ const SOIR_MOT={vent:"de rafales : le plus fort du 13",pluie:"de pluie : le plus
 /* Le mot de Léo : une humeur, jamais une information inventée */
 const SOIR_LEO={vent:["Moi, je rentre tout ce qui pourrait s'envoler.","Si un chapeau passe devant chez vous, c'est peut-être le mien.","J'ai prévenu mes cheveux : ils n'auront pas le dernier mot."],
   pluie:["Je laisse mon parapluie près de la porte.","Mes chaussures préférées restent à l'abri.","Pour moi, ce sera capuche sans hésiter."],
-  froid:["Je sors les gants avant de les chercher partout.","Chez moi, la boisson chaude passe en priorité.","Mon écharpe reprend du service."],
+  froid:["Je prépare mes gants dès ce soir.","Chez moi, la boisson chaude passe en priorité.","Mon écharpe reprend du service."],
   chaud:["Je remplis ma gourde avant de sortir.","Moi, je vise l'ombre dès que possible."],
   temp:["Je me garde un petit moment dehors.","Une balade me tente bien. Et vous ?","Je vous souhaite une belle journée, où que vous soyez."]};
 const soirType=h=>SOIR_FOND[h.t]?h.t:"temp";
@@ -3952,7 +3952,7 @@ function imageSoir(J){
   x.save();x.lineCap="round";x.strokeStyle="rgba(255,255,255,.16)";x.fillStyle="rgba(255,255,255,.55)";
   if(t==="pluie"){x.lineWidth=4;for(let i=0;i<80;i++){const a=rnd()*W,b=rnd()*H;x.beginPath();x.moveTo(a,b);x.lineTo(a-10,b+50);x.stroke()}}
   else if(t==="vent"){x.lineWidth=6;for(let i=0;i<22;i++){const a=rnd()*W,b=rnd()*H,l=80+rnd()*180;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+l*.6,b-24,a+l,b);x.stroke()}}
-  else if(t==="froid"){x.lineWidth=2.5;x.strokeStyle="rgba(200,230,255,.45)";for(let i=0;i<60;i++){const a=rnd()*W,b=rnd()*H,q=5+rnd()*9;x.beginPath();x.moveTo(a-q,b);x.lineTo(a+q,b);x.moveTo(a,b-q);x.lineTo(a,b+q);x.stroke()}}
+  else if(t==="froid"){x.lineWidth=2.5;x.strokeStyle="rgba(200,230,255,.45)";for(let i=0;i<34;i++){const a=i%2?14+rnd()*40:W-14-rnd()*40,b=rnd()*H,q=4+rnd()*8;x.beginPath();x.moveTo(a-q,b);x.lineTo(a+q,b);x.moveTo(a,b-q);x.lineTo(a,b+q);x.stroke()}}
   else{const s=x.createRadialGradient(W*.82,H*.16,0,W*.82,H*.16,520);s.addColorStop(0,"rgba(255,205,80,.75)");s.addColorStop(1,"rgba(255,205,80,0)");x.fillStyle=s;x.fillRect(0,0,W,H)}
   x.restore();
   drawMark(x,105,96,70,true);logoCanvas(x,160,112,44,B.white,B.sun);
@@ -3967,7 +3967,7 @@ function imageSoir(J){
   // Le reste du 13 en trois repères (valeurs du milieu des communes, comme le Reel)
   const M=COMMUNES.filter(c=>c.dep==="13").map(c=>meteo(c,st.scen,J)),med=f=>Math.round(mediane(M.map(f)));
   const mou=M.filter(m=>!m.plNuit&&m.pl>=1).length/M.length;
-  centre("L'essentiel dans le 13",1040,900,36,"800",FB,B.sun);
+  centre("L’essentiel dans le 13",1040,900,36,"800",FB,B.sun);
   [["Matin",med(m=>m.min)+"°"],["Après-midi",med(m=>m.max)+"°"],["Rafales",med(m=>m.raf)+" km/h"],["Pluie",mou>=.5?"Oui":mou>=.1?"Par secteurs":"Non"]].forEach(([k,v],i)=>{const X=70+i*240;x.fillStyle="rgba(255,255,255,.12)";rr(x,X,1070,220,140,26);x.fill();
     x.textAlign="center";x.fillStyle="rgba(255,255,255,.75)";x.font="700 28px "+FB;x.fillText(k,X+110,1115);const fs=ajuste(x,v,200,46,"800",FB);x.fillStyle=B.white;x.fillText(v,X+110,1178);x.textAlign="left"});
   centre("Et chez vous ? Votre commune sur lameteodeleo.fr",1290,960,34,"800",FB,B.white);
