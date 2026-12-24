@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-mVW89zanZomqXUrmxzm0aUReh5+zSlhy1h/z/cqekLY=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-hrQXyOR0CNLjp2O2VdOGjwLBIdyCtyj6gJ4majdzV50=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -165,7 +165,7 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .mot{background:var(--sun);color:var(--sun-ink);border-radius:20px 20px 20px 6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .mot .k{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
 .nw{white-space:nowrap}.days-note,.tile .d{text-wrap:balance}p,li,small,.sub,.tip{text-wrap:pretty}h1,h2,h3,summary{text-wrap:balance}
-.mot p{margin:0;font-family:var(--f-display);font-weight:600;font-size:1.12rem;line-height:1.38;text-wrap:pretty;white-space:pre-line}
+.mot p{margin:0;font-family:var(--f-display);font-weight:700;font-size:1.12rem;line-height:1.38;text-wrap:pretty;white-space:pre-line}
 .mot .acts{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mot .suivre a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .mot small{font-size:.75rem;opacity:.7}
@@ -2778,7 +2778,9 @@ function render(){
           if(hs)hs.forEach((e,i)=>{if(!hp&&e&&((+e[0]||0)>=0.2||(e[1]||0)>=60))hp=21+i});
           L[0]=["Au sec","en journée, pluie "+(hp?"vers "+hp+"\u00a0h":"la nuit")]}}}}catch(e){L=null}
     if(L)L=L.slice(0,3);   // l'essentiel : 3 lignes au plus
-    el.hidden=!(L&&L.length);if(L&&L.length)el.innerHTML=L.map(([k,v])=>{if(VENT_V&&/mistral|rafales|vent fort/i.test(k+" "+v)){const dem=!/^(Mistral|Rafales)$/.test(k);let d=null;try{d=dem?meteo(c,st.scen,st.jour+1).deg:(st.jour===0&&cur?cur[4]:m.deg)}catch(e){}
+    el.hidden=!(L&&L.length);if(L&&L.length)el.innerHTML=L.map(([k,v])=>{if(VENT_V&&/mistral|rafales|vent fort/i.test(k+" "+v)){const dem=!/^(Mistral|Rafales)$/.test(k);let d=null;try{d=dem?meteo(c,st.scen,st.jour+1).deg:(st.jour===0&&prochaines?(()=>{
+          // Direction au plus fort des rafales annoncées, pas celle du vent encore faible du moment
+          const H=prochaines.filter((x,i)=>i&&!x.demain&&x.deg!=null&&(k!=="Mistral"||x.type==="mistral")).sort((a,b)=>b.raf-a.raf)[0];return H?H.deg:m.deg})():m.deg)}catch(e){}
         const de=d==null?"":dirVentDe(d).replace("-","\u2011");if(de&&de!=="variable"){
           if(k==="Mistral")v=de+", "+v.replace(/^dès (\d+) h, /,"dès $1 h, ");
           else if(k==="Rafales"){k="Vent "+de;}
@@ -2869,7 +2871,7 @@ function resumeSecteur(k,j){
   let mot=(type==="gel"||type==="nuageux"?SEC_MOT[ico]:SEC_MOT[type])||LIB[ico]||"";
   // La force du vent se lit dans le chiffre des rafales : pas de « fort » en plus (la ligne tient sur les petits téléphones)
   let suite="";
-  if(raf>=50) suite="rafales\u00a0"+raf+"\u00a0km/h";
+  if(raf>=50){suite="rafales\u00a0"+raf+"\u00a0km/h";mot={"Ciel couvert":"Couvert","Grand soleil":"Soleil"}[mot]||mot}   // mot court : la ligne tient en entier
   else if((type==="pluie"||type==="averses"||type==="orage")&&pl>=1) suite="jusqu'à "+Math.round(pl)+"\u00a0mm";
   else if(mn<=0) suite="gelée le matin";
   else if(mnBas<=0) suite="jusqu'à "+String(Math.round(mnBas)).replace("-","\u2212")+"°\u00a0le\u00a0matin";
