@@ -921,6 +921,18 @@ ${ANEC[x.n] && ANEC[x.n].length ? `<h2>Le saviez-vous ?</h2>${ANEC[x.n].slice(0,
   return urls.length;
 }
 
+// Adresses courtes des partages : /sourire/aubagne et /defi/aubagne#12-25 (12° pour le 25 du mois). Elles ouvrent l'app sur la bonne commune.
+function pageCourte(type, n) {
+  const sl = slug(n), app = `/?commune=${sl}`;
+  const js = type === "sourire" ? `location.replace("/?de=sourire&commune=${sl}")`
+    : `(()=>{const m=location.hash.match(/^#(-?\\d{1,2})-(\\d{2})$/);let u="${app}";if(m){for(const k of [1,0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-10,-11,-12,-13,-14,-15,-16,-17,-18,-19,-20,-21,-22,-23,-24,-25,-26,-27]){const d=new Date();d.setHours(12);d.setDate(d.getDate()+k);if(d.getDate()===+m[2]){u="/?jeu="+m[1]+"&chez=${sl}&jour="+d.toLocaleDateString("sv-SE");break}}}location.replace(u)})()`;
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>La météo de Léo</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#110F26"><meta property="og:title" content="La météo de Léo"><meta property="og:description" content="La météo des Bouches-du-Rhône, commune par commune, avec le sourire."><meta property="og:site_name" content="La météo de Léo"><meta property="og:image" content="${SITE}/icons/partage-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><style>html{background:#110F26}a{color:#F4C430;font:700 18px system-ui;display:block;text-align:center;margin-top:40vh}</style><script>${js}</script></head><body><noscript><a href="${app}">Ouvrir La météo de Léo</a></noscript></body></html>`;
+}
+async function pagesCourtes(L) {
+  for (const type of ["defi", "sourire"]) { await mkdir(`site/${type}`, { recursive: true }); for (const x of L) await writeFile(`site/${type}/${slug(x.n)}.html`, pageCourte(type, x.n)); }
+  console.log(`Adresses courtes des partages : ${L.length} communes`);
+}
+
 // 5. Construction du site
 const liste = await communes();
 // Heure réelle des prévisions affichées (et non celle de la mise en ligne)
@@ -1084,6 +1096,7 @@ function r1x(v) { return Math.round(v * 1000) / 1000; }
 // Copie tous les fichiers de l'app (tout sauf les outils et le dossier « site » lui-même)
 const EXCLUS = new Set([".git", ".github", "scripts", "site", "node_modules", "README.md", "demos", "photos"]);   // demos et photos : outils internes, jamais en ligne (les photos des abonnés restent privées jusqu'à leur publication)
 for (const f of await readdir(".")) if (!EXCLUS.has(f)) await cp(f, "site/" + f, { recursive: true });
+await bonus("Adresses courtes des partages", () => pagesCourtes(liste));
 const nbPages = await bonus("Pages des communes", () => pagesCommunes(ok, vig));
 if (nbPages) console.log(`Pages pour Google : ${nbPages} adresses dans le plan du site`);
 console.log(`Site prêt : ${ok.length} communes, prévisions du ${DATE_DONNEES.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`);
