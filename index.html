@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-+rn2mF48UsHTaQFD/qlKa8fw6iJih2JiS9NWcTvrGhM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-VAUVFVj8gs7RmFRfzYvetcUWhNeZczh3K0LAHs+k3y4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3336,10 +3336,10 @@ async function envoyer(cv,nom,t,u,bouton){
   if(navigator.share){try{await navigator.share({text:t,url:u});return true}catch(e){if(e&&e.name==="AbortError")return false}}
   copyText(t+" "+u,bouton,"Copié !");return true}
 async function defierProche(g,j,bouton){try{await document.fonts.ready}catch(e){}
-  const u="https://lameteodeleo.fr/?jeu="+g.v+"&chez="+pourLien(communeDefi(g))+"&jour="+j,t="Demain à "+g.n+", mon pronostic est de "+g.v+"° au plus chaud. Et vous ? À vous de jouer :";
+  const u="https://lameteodeleo.fr/defi/"+pourLien(communeDefi(g))+"#"+g.v+"-"+j.slice(8),t="Demain à "+g.n+", mon pronostic est de "+g.v+"° au plus chaud. Et vous ? À vous de jouer :";
   if(await envoyer(await imageDefier(g),"defi-meteo.jpg",t,u,bouton))suivi("defi-proche-envoi")}
 async function envoyerSourire(bouton){try{await document.fonts.ready}catch(e){}const n=COMMUNES[st.c].n;
-  if(await envoyer(await imageSourire(),"sourire-du-jour.jpg",brut($("mot").textContent).trim()+"\n\nLa météo de votre commune, avec le sourire :","https://lameteodeleo.fr/?de=sourire&commune="+pourLien(n),bouton))suivi("sourire-envoi")}
+  if(await envoyer(await imageSourire(),"sourire-du-jour.jpg",brut($("mot").textContent).trim()+"\n\nLa météo de votre commune, avec le sourire :","https://lameteodeleo.fr/sourire/"+pourLien(n),bouton))suivi("sourire-envoi")}
 if(BOUCLE_V){$("share").textContent="Envoyer ce sourire";$("share").addEventListener("pointerdown",()=>{try{const n=COMMUNES[st.c],jr=/demain/i.test($("motK").textContent)?1:st.jour,m=meteo(n,st.scen,jr);fondPartage(cielSourire(m,m.ico||m.type,n.n,jr),decorDe(n.n))}catch(e){}})}
 /* Partager sa météo en image : une carte prête à envoyer (commune, temps du jour, résumé, sourire, adresse de l'app).
    C'est ainsi que l'app se fait connaître. Sans partage d'images possible, on partage le texte ; sinon, on le copie. */
