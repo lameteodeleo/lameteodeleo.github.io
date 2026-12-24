@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-xB+u4KoYMaV2Z8h33EwG7GXJAA6hl+oSL3MGq/MhGSU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-5VvFdmmh8q5Wvfbu1g8qU7tpRypNOUKVUoOVlYK3guU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2557,7 +2557,7 @@ async function partagerDefi(D,g,res,bouton){
   // Message envoyé aux proches : pari = invitation à jouer (avec la règle et la date limite) ; résultat = suite logique (le défi est fermé)
   const noel=D.k==="noel",tt=(noel?"🎄 ":"🎆 ")+D.titre.replace(/^Le /,""),suite=noel?" Prochain défi : le Nouvel An !":" Le jeu « Chaud ou froid\u00a0? » continue chaque jour : à votre tour !";
   const t=res?tt+" : j'avais dit "+g.v+"°"+(res.annule||res.mes==null?" à "+g.n+".":", il a fait "+fr(res.mes)+"° à "+g.n+".")+suite
-    :tt+" : pour "+D.le+" à "+g.n+", je parie sur "+g.v+"°. Et vous ? Devinez la température maximale jusqu'au "+(noel?D.limc:D.lim)+" à minuit :",u="https://lameteodeleo.fr";
+    :tt+" : pour "+D.le+" à "+g.n+", mon pronostic est de "+g.v+"°. Et vous ? Devinez la température maximale jusqu'au "+(noel?D.limc:D.lim)+" à minuit :",u="https://lameteodeleo.fr";
   try{try{await document.fonts.ready}catch(e){}const blob=await new Promise(r=>imageDefi(D,g,res).toBlob(r,"image/png"));
     const f=new File([blob],D.k==="noel"?"defi-de-noel.png":"defi-du-nouvel-an.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t+" "+u});return}}catch(e){if(e&&e.name==="AbortError")return}
   if(navigator.share){try{await navigator.share({text:t,url:u});return}catch(e){if(e&&e.name==="AbortError")return}}
@@ -3652,6 +3652,7 @@ function storyDecor(cv,x,J,RS){
   const W=1080,H=1920,{ty,decor,d,vj,sv,sm,titre,souffle,secteurs,txt}=storyPlan(J,RS);
   const Y=970+(vj&&(sm||sv)?56:0);
   paysage(x,W,H,ty,null,Y,souffle,decor);
+  {const k=PAYS_VOILE[ty],h=x.createLinearGradient(0,150,0,620);h.addColorStop(0,`rgba(${k},0)`);h.addColorStop(.22,`rgba(${k},.55)`);h.addColorStop(.7,`rgba(${k},.5)`);h.addColorStop(1,`rgba(${k},0)`);x.fillStyle=h;x.fillRect(0,150,W,470)}   // date et titre lisibles même sous un ciel clair
   const kv=PAYS_VOILE[ty],ks=rvb(PAYS[ty].arbre).map(v=>Math.round(v*.72)).join(),v=x.createLinearGradient(0,1430,0,H);v.addColorStop(0,`rgba(${ks},0)`);v.addColorStop(.24,`rgba(${ks},.52)`);v.addColorStop(1,`rgba(${ks},.7)`);x.fillStyle=v;x.fillRect(0,1430,W,H-1430);
   const c=(t,y,max,ta,po,pol,col)=>{ajuste(x,t,max,ta,po,pol);x.fillStyle=col;x.textAlign="center";x.shadowColor=`rgba(${kv},.75)`;x.shadowBlur=22;x.fillText(t,W/2,y);x.shadowBlur=0;x.textAlign="left"};
   c("Aujourd'hui · "+cap(fmt(d)),300,W-140,42,"800",FB,"#FFE08A");
