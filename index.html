@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-aYvddWvK2oqCKF6X63XVB1R5gaJOAB2eYBlrcZxJ2FA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-zxnXBOjBjNH0W6v0yZqF/ryVOO+ZKxNm9OsKit0YwB4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4163,7 +4163,7 @@ function paysage(x,W,H,ty,t,base,souffle,decor){
   x.drawImage(D.avant,0,0);D.devant.forEach(arbre);
   x.save();x.lineCap="round";
   if(ty==="pluie")for(let i=0;i<190;i++){const a=rnd()*W*1.1,b0=rnd()*H,z=rnd(),l=22+z*46,b=(b0+T*(900+700*z))%(H+80)-40;x.strokeStyle="rgba(222,236,250,"+(.10+z*.28)+")";x.lineWidth=1.2+z*2;x.beginPath();x.moveTo(a,b);x.lineTo(a-l*.2,b+l);x.stroke()}
-  if(mistral){[[.04,.10,250],[.50,.02,230],[.16,.34,330],[.56,.42,220]].forEach(([a,b,l],i)=>{const X=((a*W+T*420)%(W+l))-(t?l*.3:0),y=Y+E*b,g=x.createLinearGradient(X,0,X+l,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.7,"rgba(255,255,255,.7)");g.addColorStop(1,"rgba(255,255,255,.7)");x.strokeStyle=g;x.lineWidth=4;x.beginPath();x.moveTo(X,y);x.bezierCurveTo(X+l*.4,y-16,X+l*.7,y+12,X+l,y-6);if(i%2===0)x.bezierCurveTo(X+l+46,y-18,X+l+38,y-58,X+l+8,y-50);x.stroke()});
+  if(mistral){(OUV13?[[.04,.30,250],[.50,.22,230],[.16,.40,330],[.56,.50,220]]:[[.04,.10,250],[.50,.02,230],[.16,.34,330],[.56,.42,220]]).forEach(([a,b,l],i)=>{const X=((a*W+T*420)%(W+l))-(t?l*.3:0),y=Y+E*b,g=x.createLinearGradient(X,0,X+l,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.7,"rgba(255,255,255,.7)");g.addColorStop(1,"rgba(255,255,255,.7)");x.strokeStyle=g;x.lineWidth=4;x.beginPath();x.moveTo(X,y);x.bezierCurveTo(X+l*.4,y-16,X+l*.7,y+12,X+l,y-6);if(i%2===0)x.bezierCurveTo(X+l+46,y-18,X+l+38,y-58,X+l+8,y-50);x.stroke()});
     for(let i=0;i<11;i++){const a=(rnd()*W+T*380)%W,b=Y+E*(.1+rnd()*.6);x.save();x.translate(a,b);x.rotate(rnd()*6+T*4);x.fillStyle=i%2?"#C98B3A":"#8FA04A";x.beginPath();x.ellipse(0,0,10,4,0,0,7);x.fill();x.restore()}}
   x.restore();
 }
@@ -4187,27 +4187,29 @@ const soirCiel=(ty,ico)=>ty!=="pluie"&&ty!=="chaud"&&/couvert|pluie|averses|brui
 /* Ouverture sur tout le 13 : le temps du département, son chiffre le plus fort, les moyennes et la vigilance jaune (?ouv13=1 pour voir avant, ?ouv13=0 pour l'ancienne) */
 let OUV13=(()=>{try{const q=new URLSearchParams(location.search).get("ouv13");return q?q==="1":false}catch(e){return false}})();
 const vigCourte=R=>R.vj?"⚠\u00a0 "+R.vj.replace(/^Vigilance jaune /,"Vigilance jaune · ")+((m=>m?" dès "+m[1]+"\u00a0h":"")((R.vjH||"").match(/à partir de (\d+)\sh/))):"";
+const VOILE13={froid:"12,24,66",vent:"6,34,84",pluie:"14,22,38",chaud:"84,20,12",temp:"14,40,88",gris:"18,28,48"};
 function affiche13(x,o,c,re,H){const W=1080,k0=re?1:.70;let y=re?300:o.vig?46:62;
   if(o.vig){const hb=re?84:70,fb=ajuste(x,o.vig,W-200,re?46:40,"800",FB),w=x.measureText(o.vig).width+72;x.fillStyle="#FFD43B";rr(x,(W-w)/2,y,w,hb,hb/2);x.fill();x.fillStyle="#2A2005";x.textAlign="center";x.fillText(o.vig,W/2,y+hb/2+fb*.35);x.textAlign="left";y+=hb+(re?16:8)}
-  const v=o.vig?0:re?20:14;y+=(re?62:50)+v;c(o.date,y,W-160,re?54:44,"800",FB,"#FFE08A");
+  const v=o.vig?0:re?20:14;y+=(re?62:50)+v;c(o.date,y,W-160,re?54:44,"800",FB,"#fff");
   // Titre : une ligne, ou deux si elle deviendrait trop petite
   const T0=re?132:112;x.font="800 "+T0+"px "+FD;let L=[o.titre];if(x.measureText(o.titre).width>(W-110)*1.35){const m=[...o.titre].map((ch,i)=>ch===" "?i:-1).filter(i=>i>0).sort((a,b)=>Math.abs(a-o.titre.length/2)-Math.abs(b-o.titre.length/2))[0];if(m)L=[o.titre.slice(0,m),o.titre.slice(m+1)]}
   let ft=L.length>1?T0*.74:T0;for(const l of L)ft=Math.min(ft,ajuste(x,l,W-110,ft,"800",FD));y+=ft*(re?1.02:.98)+v*.6;L.forEach((l,i)=>{if(i)y+=ft*1.05;c(l,y,W-110,ft,"800",FD,"#fff",o.z)});
   y+=(re?80:62)+v*.4;c(o.lien,y,W-150,re?56:46,"800",FB,"#fff");
-  const fn=(re?264:216)*(L.length>1?.88:1);y+=fn*.86+v*.4;c(o.txt.replace("-","\u2212"),y,W-110,fn,"800",FB,"#fff",o.z);
-  y+=(re?92:70)+v*.4;c("En moyenne : "+moins(o.min)+"° le matin, "+moins(o.max)+"° l'après-midi",y,W-130,re?48:42,"800",FB,"#fff");}
+  const fn=(re?264:216)*(L.length>1?.88:1);y+=fn*.86+v*.4;c(o.txt.replace("-","\u2212"),y,W-110,fn,"800",FB,"#FFD43B",o.z);
+  if(!re)y+=70+v*.4,c("En moyenne : "+moins(o.min)+"° le matin, "+moins(o.max)+"° l'après-midi",y,W-130,44,"800",FB,"#fff");}
 /* Une commune, un chiffre, une phrase. o : {ty,ciel,nom,txt,mot,date,ligne,t,z} ; reel : 1080 × 1920, sinon 1080 × 1350 */
 function afficheSoir(x,o){const W=1080,re=!!o.reel,H=re?1920:1350,Y=re?[.166,.243,.366,.408]:[.090,.184,.342,.398];
   paysage(x,W,H,o.ciel,re?o.t||0:null,H*(re?(o.v13?.475:.42):.425),o.souffle,o.decor||decorDe(o.nom));
   // Ombre douce au premier plan : la phrase et la signature ressortent quel que soit le décor
   const kv=PAYS_VOILE[o.ciel],ks=rvb(PAYS[o.ciel].arbre).map(v=>Math.round(v*.72)).join(),yb=H*(re?.67:.79),v=x.createLinearGradient(0,yb,0,H);v.addColorStop(0,`rgba(${ks},0)`);v.addColorStop(re?.22:.26,`rgba(${ks},.46)`);v.addColorStop(1,`rgba(${ks},.62)`);x.fillStyle=v;x.fillRect(0,yb,W,H-yb);
+  if(o.v13){const yf=H*(re?.45:.50),g=x.createLinearGradient(0,0,0,yf),cv=VOILE13[o.ciel]||kv;g.addColorStop(0,`rgba(${cv},.62)`);g.addColorStop(.8,`rgba(${cv},.56)`);g.addColorStop(1,`rgba(${cv},0)`);x.fillStyle=g;x.fillRect(0,0,W,yf)}
   if(o.nu)return;   // contrôle de lisibilité : le décor seul
   const c=(s,y,max,ta,po,pol,col,k)=>{ajuste(x,s,max,ta,po,pol);x.save();x.translate(W/2,y);x.scale(k||1,k||1);x.fillStyle=col;x.textAlign="center";x.shadowColor=`rgba(${kv},.75)`;x.shadowBlur=24;x.fillText(s,0,0);x.restore();x.textAlign="left"};
   if(o.v13)affiche13(x,o,c,re,H);else{c(o.date,H*Y[0],W-160,re?54:46,"800",FB,"#FFE08A");
   c(o.nom,H*Y[1],W-110,re?150:128,"800",FD,"#fff",o.z);
   c(o.txt.replace("-","\u2212"),H*Y[2],W-110,re?280:236,"800",FB,"#fff",o.z);
   c(o.qual||SOIR_MOT[o.ty][0],H*Y[3],W-150,re?54:48,"800",FB,"#fff");}
-  const L=o.mot.split("\n"),fs=re?68:64,y0=re?H*.745:H*.852;L.forEach((l,i)=>c(l,y0+i*fs*1.13,W-200,fs,"800",FD,"#fff"));
+  const L=re&&o.v13&&o.sansMot?[]:o.mot.split("\n"),fs=re?68:64,y0=re?H*(L.length?.745:.785):H*.852;L.forEach((l,i)=>c(l,y0+i*fs*1.13,W-200,fs,"800",FD,"#fff"));
   const sg=re?36:36,ys=y0+L.length*fs*1.13+(re?44:18);x.font="800 "+sg+"px "+FD;const w=x.measureText("La météo de Léo").width,e=sg*.75;drawMark(x,W/2-w/2-e+sg*.1,ys-sg*.34,sg*1.4,true);logoCanvas(x,W/2-w/2+e,ys,sg,"#fff",B.sun);}
 const moins=v=>String(v).replace("-","\u2212");
 /* Tout ce que montrent le Reel et l'image du soir : commune, chiffre, ciel, décor, phrase, légende */
@@ -4389,7 +4391,7 @@ async function creerReel(btn){
   const scene=(sc,t)=>{sceneBrute(sc,t);if(FR&&!(SP&&sc.type==="hook"))pastilleFete(sc)};
   const sceneBrute=(sc,t)=>{ // t : secondes depuis le début de la scène
     if(sc.type==="defi"){sceneDefi(t);return}
-    if(sc.type==="hook"&&SP){afficheSoir(x,{...SP,reel:1,date:J===1?"DEMAIN":jourTxt.toUpperCase(),t,z:1+.14*(1-ease(t/.35))});return}
+    if(sc.type==="hook"&&SP){afficheSoir(x,{...SP,reel:1,sansMot:SC.some(q=>q.type==="sourire"),date:J===1?"DEMAIN":jourTxt.toUpperCase(),t,z:1+.14*(1-ease(t/.35))});return}
     if(sc.type==="hook"){if(photo)fondPhoto();else fond(al?CA(al).fort:B.ink);
       drawMark(x,W/2-200,330,70,true);logoCanvas(x,W/2-150,350,48,B.white,al?B.white:B.sun);
       // Tout est visible dès la toute première image (c'est aussi la miniature et l'image de la boucle) ; seul un léger rebond anime l'entrée
@@ -4464,8 +4466,9 @@ async function creerReel(btn){
       // Le sourire reste dans le paysage du Reel, sur une carte jaune ; aucun petit mot seul en fin de ligne
       const sourireR=sourire.replace(PETITS_MOTS,"$1$2\u00a0").replace(PETITS_MOTS,"$1$2\u00a0");
       let fs=72,n;const lg=f=>{x.font="800 "+f+"px "+FD;const w=insec(sourireR).split(" ");let l="";n=1;for(const k of w){const u=l?l+" "+k:k;if(x.measureText(u).width>W-300&&l){n++;l=k}else l=u}return n};while(lg(fs)*fs*1.25>640&&fs>40)fs-=4;
+      let mw=W-300;{const nb=L=>{x.font="800 "+fs+"px "+FD;let l="",q=1,large=0;for(const k of insec(sourireR).split(" ")){const u=l?l+" "+k:k;if(x.measureText(u).width>L&&l){q++;l=k}else l=u;large=Math.max(large,x.measureText(l).width)}return large>L?99:q};while(mw>400&&nb(mw-10)<=n)mw-=10}
       const hT=n*fs*1.25,hC=hT+190,yC=860-hC/2,e=ease((t+.12)/.3);x.save();x.globalAlpha=e;x.translate(0,(1-e)*60);x.fillStyle=B.sun;rr(x,80,yC,W-160,hC,56);x.fill();
-      centre(J>=1?"LE SOURIRE DE DEMAIN":"LE SOURIRE DU JOUR",yC+82,"800 40px "+FB,B.sunInk,e);lignesC(sourireR,yC+112+fs,"800 "+fs+"px "+FD,B.ink,W-300,fs*1.25,e);x.restore();
+      centre(J>=1?"LE SOURIRE DE DEMAIN":"LE SOURIRE DU JOUR",yC+82,"800 40px "+FB,B.sunInk,e);lignesC(sourireR,yC+112+fs,"800 "+fs+"px "+FD,B.ink,mw,fs*1.25,e);x.restore();
     }else if(sc.type==="sourire"){fond(B.sun);
       centre(J>=1?"LE SOURIRE DE DEMAIN":"LE SOURIRE DU JOUR",470,"800 46px "+FB,B.sunInk,ease(t/.3));
       x.save();x.globalAlpha=ease((t-.2)/.4);let fs=76,n;do{x.font="800 "+fs+"px "+FD;const w=insec(sourire).split(" ");let l="";n=1;for(const k of w){const u=l?l+" "+k:k;if(x.measureText(u).width>W-200&&l){n++;l=k}else l=u}fs-=4}while(n*fs*1.25>720&&fs>40);x.restore();
