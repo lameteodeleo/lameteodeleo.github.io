@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-zxnXBOjBjNH0W6v0yZqF/ryVOO+ZKxNm9OsKit0YwB4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-D/tD/hCXw7NfFgBjo2VoAlQZzJpWjN/GUIZn7COe9Ik=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4185,7 +4185,7 @@ const decorDe=nom=>{const c=COMMUNES.find(c=>c.n===nom),k=c?c.s:"aix";
 // Le ciel dessiné suit le ciel prévu : jamais de soleil si la journée est couverte
 const soirCiel=(ty,ico)=>ty!=="pluie"&&ty!=="chaud"&&/couvert|pluie|averses|bruine|orage|brouillard|neige/i.test(ico||"")?"gris":ty;
 /* Ouverture sur tout le 13 : le temps du département, son chiffre le plus fort, les moyennes et la vigilance jaune (?ouv13=1 pour voir avant, ?ouv13=0 pour l'ancienne) */
-let OUV13=(()=>{try{const q=new URLSearchParams(location.search).get("ouv13");return q?q==="1":false}catch(e){return false}})();
+let OUV13=(()=>{try{const q=new URLSearchParams(location.search).get("ouv13");return q?q==="1":true}catch(e){return true}})();
 const vigCourte=R=>R.vj?"⚠\u00a0 "+R.vj.replace(/^Vigilance jaune /,"Vigilance jaune · ")+((m=>m?" dès "+m[1]+"\u00a0h":"")((R.vjH||"").match(/à partir de (\d+)\sh/))):"";
 const VOILE13={froid:"12,24,66",vent:"6,34,84",pluie:"14,22,38",chaud:"84,20,12",temp:"14,40,88",gris:"18,28,48"};
 function affiche13(x,o,c,re,H){const W=1080,k0=re?1:.70;let y=re?300:o.vig?46:62;
