@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-e/p7bhNXU6PJ8Al2cayDS8DUcj24cN1UmNfoPdLdEYs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-+rn2mF48UsHTaQFD/qlKa8fw6iJih2JiS9NWcTvrGhM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2697,8 +2697,8 @@ function renderJeu(){
       // « Joueur régulier » : 3 parties ou plus sur 7 jours, compté une seule fois par semaine (anonyme)
       {const lun=(()=>{const x=new Date();x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toLocaleDateString("sv-SE")})();
        if(Object.keys(e.p).filter(k=>k>=jourISO(-5)).length>=3&&e.reg!==lun){e.reg=lun;suivi("jeu-regulier")}}
-      if(BOUCLE_V){if(!e.suivreVu){e.suivreVu=1;e.suivre=dem}if(DEFI_RECU){suivi("defi-proche-joue");DEFI_RECU=null}}jeuEcrire(e);renderJeu();if(BOUCLE_V)fondPartage("soir",decorDe(COMMUNES[st.c].n))}}
-  if($("jeuDefier"))fondPartage("soir",decorDe(COMMUNES[st.c].n));
+      if(BOUCLE_V){if(!e.suivreVu){e.suivreVu=1;e.suivre=dem}if(DEFI_RECU){suivi("defi-proche-joue");DEFI_RECU=null}}jeuEcrire(e);renderJeu();}}
+  if($("jeuDefier"))fondPartage("soir",decorDe(communeDefi(d.p[dem])));
   if($("jeuDefier"))$("jeuDefier").onclick=()=>defierProche(d.p[dem],dem,$("jeuDefier"));
   for(const a of box.querySelectorAll(".jsuivre a"))a.addEventListener("click",()=>suivi("suivre-"+a.dataset.r));
   if(DEFI_RECU&&!DEFI_RECU.vu){DEFI_RECU.vu=1;setTimeout(()=>sec.scrollIntoView({behavior:"smooth",block:"center"}),500)}
@@ -3317,7 +3317,10 @@ function toilePartage(fond){const cv=document.createElement("canvas");cv.width=1
   const c=(t,y,max,ta,po,pol,col)=>{let f=ta;do{x.font=po+" "+f+"px "+pol;f-=2}while(x.measureText(t).width>max&&f>24);x.fillStyle=col;x.textAlign="center";x.shadowColor="rgba(20,14,50,.7)";x.shadowBlur=22;x.fillText(t,540,y);x.shadowBlur=0;x.textAlign="left"};
   const pied=()=>{x.font="800 40px "+FD;const w=x.measureText(NOM).width;drawMark(x,540-w/2-26,1284,56,true);logoCanvas(x,540-w/2+30,1298,40,B.white,B.sun)};
   return {cv,x,c,pied}}
-async function imageDefier(g){const T=toilePartage(await fondPartage("soir",decorDe(COMMUNES[st.c].n))),{c}=T;
+// La commune du défi : celle de la mesure (« Demain à Saint-Cannat »), jamais celle du joueur. Le proche doit y retrouver la même question.
+function communeDefi(g){const ok=n=>idx(n)>=0&&stationProche(COMMUNES[idx(n)])===g.st;if(ok(g.n))return g.n;
+  const s=JEU.stations[g.st],L=s?COMMUNES.map(c=>c.n).filter(ok).map(n=>{const P=COORDS[n]||[0,0];return [(P[0]-s.lat)**2+((P[1]-s.lon)*.73)**2,n]}).sort((a,b)=>a[0]-b[0]):[];return L.length?L[0][1]:COMMUNES[st.c].n}
+async function imageDefier(g){const T=toilePartage(await fondPartage("soir",decorDe(communeDefi(g)))),{c}=T;
   c("Demain à "+g.n,150,960,74,"800",FD,"#fff");c("Mon pronostic",232,900,46,"800",FB,"#FFE08A");c(g.v+"°",500,960,290,"800",FB,"#fff");
   c("Et vous, combien ?",1130,940,76,"800",FD,"#fff");c("Jouez sur lameteodeleo.fr",1200,900,42,"800",FB,"#FFE08A");T.pied();return T.cv}
 // Pas de soleil sur l'image si les nuages dominent la journée, ou si l'appli affiche « Couvert » en ce moment
@@ -3333,7 +3336,7 @@ async function envoyer(cv,nom,t,u,bouton){
   if(navigator.share){try{await navigator.share({text:t,url:u});return true}catch(e){if(e&&e.name==="AbortError")return false}}
   copyText(t+" "+u,bouton,"Copié !");return true}
 async function defierProche(g,j,bouton){try{await document.fonts.ready}catch(e){}
-  const u="https://lameteodeleo.fr/?jeu="+g.v+"&chez="+pourLien(COMMUNES[st.c].n)+"&jour="+j,t="Demain à "+g.n+", mon pronostic est de "+g.v+"° au plus chaud. Et vous ? À vous de jouer :";
+  const u="https://lameteodeleo.fr/?jeu="+g.v+"&chez="+pourLien(communeDefi(g))+"&jour="+j,t="Demain à "+g.n+", mon pronostic est de "+g.v+"° au plus chaud. Et vous ? À vous de jouer :";
   if(await envoyer(await imageDefier(g),"defi-meteo.jpg",t,u,bouton))suivi("defi-proche-envoi")}
 async function envoyerSourire(bouton){try{await document.fonts.ready}catch(e){}const n=COMMUNES[st.c].n;
   if(await envoyer(await imageSourire(),"sourire-du-jour.jpg",brut($("mot").textContent).trim()+"\n\nLa météo de votre commune, avec le sourire :","https://lameteodeleo.fr/?de=sourire&commune="+pourLien(n),bouton))suivi("sourire-envoi")}
