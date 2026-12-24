@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-MyshKmLfzWsAGqKfldgDKTXrC+yPzHb0rOMywt7fhps=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-aYvddWvK2oqCKF6X63XVB1R5gaJOAB2eYBlrcZxJ2FA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4186,7 +4186,7 @@ const decorDe=nom=>{const c=COMMUNES.find(c=>c.n===nom),k=c?c.s:"aix";
 const soirCiel=(ty,ico)=>ty!=="pluie"&&ty!=="chaud"&&/couvert|pluie|averses|bruine|orage|brouillard|neige/i.test(ico||"")?"gris":ty;
 /* Ouverture sur tout le 13 : le temps du département, son chiffre le plus fort, les moyennes et la vigilance jaune (?ouv13=1 pour voir avant, ?ouv13=0 pour l'ancienne) */
 let OUV13=(()=>{try{const q=new URLSearchParams(location.search).get("ouv13");return q?q==="1":false}catch(e){return false}})();
-const vigCourte=R=>R.vj?"⚠\u00a0 "+R.vj.replace(/^Vigilance jaune /,"Vigilance jaune · ")+(/à partir de (\d+ h)/.test(R.vjH||"")?" dès "+RegExp.$1.replace(" ","\u00a0"):""):"";
+const vigCourte=R=>R.vj?"⚠\u00a0 "+R.vj.replace(/^Vigilance jaune /,"Vigilance jaune · ")+((m=>m?" dès "+m[1]+"\u00a0h":"")((R.vjH||"").match(/à partir de (\d+)\sh/))):"";
 function affiche13(x,o,c,re,H){const W=1080,k0=re?1:.70;let y=re?300:o.vig?46:62;
   if(o.vig){const hb=re?84:70,fb=ajuste(x,o.vig,W-200,re?46:40,"800",FB),w=x.measureText(o.vig).width+72;x.fillStyle="#FFD43B";rr(x,(W-w)/2,y,w,hb,hb/2);x.fill();x.fillStyle="#2A2005";x.textAlign="center";x.fillText(o.vig,W/2,y+hb/2+fb*.35);x.textAlign="left";y+=hb+(re?16:8)}
   const v=o.vig?0:re?20:14;y+=(re?62:50)+v;c(o.date,y,W-160,re?54:44,"800",FB,"#FFE08A");
@@ -4198,7 +4198,7 @@ function affiche13(x,o,c,re,H){const W=1080,k0=re?1:.70;let y=re?300:o.vig?46:62
   y+=(re?92:70)+v*.4;c("En moyenne : "+moins(o.min)+"° le matin, "+moins(o.max)+"° l'après-midi",y,W-130,re?48:42,"800",FB,"#fff");}
 /* Une commune, un chiffre, une phrase. o : {ty,ciel,nom,txt,mot,date,ligne,t,z} ; reel : 1080 × 1920, sinon 1080 × 1350 */
 function afficheSoir(x,o){const W=1080,re=!!o.reel,H=re?1920:1350,Y=re?[.166,.243,.366,.408]:[.090,.184,.342,.398];
-  paysage(x,W,H,o.ciel,re?o.t||0:null,H*(re?.42:.425),o.souffle,o.decor||decorDe(o.nom));
+  paysage(x,W,H,o.ciel,re?o.t||0:null,H*(re?(o.v13?.475:.42):.425),o.souffle,o.decor||decorDe(o.nom));
   // Ombre douce au premier plan : la phrase et la signature ressortent quel que soit le décor
   const kv=PAYS_VOILE[o.ciel],ks=rvb(PAYS[o.ciel].arbre).map(v=>Math.round(v*.72)).join(),yb=H*(re?.67:.79),v=x.createLinearGradient(0,yb,0,H);v.addColorStop(0,`rgba(${ks},0)`);v.addColorStop(re?.22:.26,`rgba(${ks},.46)`);v.addColorStop(1,`rgba(${ks},.62)`);x.fillStyle=v;x.fillRect(0,yb,W,H-yb);
   if(o.nu)return;   // contrôle de lisibilité : le décor seul
@@ -4341,7 +4341,7 @@ async function creerReel(btn){
   // Fond pré-dessiné une seule fois par couleur : les halos coûtent cher à recalculer 30 fois par seconde
   const fondCache={};
   const SP=SOIR_V&&!al?soirPlan(J,hook,R):null;
-  const fond=c=>{if(SP&&(!c||c===B.brand)){paysage(x,W,H,SP.ciel,tG,H*.42,SP.souffle,SP.decor);const v=x.createLinearGradient(0,0,0,H);v.addColorStop(0,"rgba(16,14,48,.42)");v.addColorStop(.35,"rgba(16,14,48,.62)");v.addColorStop(1,"rgba(16,14,48,.55)");x.fillStyle=v;x.fillRect(0,0,W,H);return}
+  const fond=c=>{if(SP&&(!c||c===B.brand)){paysage(x,W,H,SP.ciel,tG,H*(SP.v13?.475:.42),SP.souffle,SP.decor);const v=x.createLinearGradient(0,0,0,H);v.addColorStop(0,"rgba(16,14,48,.42)");v.addColorStop(.35,"rgba(16,14,48,.62)");v.addColorStop(1,"rgba(16,14,48,.55)");x.fillStyle=v;x.fillRect(0,0,W,H);return}
     const k=(c||"")+"|"+(al?al.niveau:0);let im=fondCache[k];if(!im){im=fondCache[k]=document.createElement("canvas");im.width=W;im.height=H;fondBrut(im.getContext("2d"),c)}x.drawImage(im,0,0);if(c!==B.sun)animMeteo();scintille(c===B.sun)};
   // Petites lumières qui scintillent en haut et en bas à chaque image : les bords bougent, Facebook n'y voit pas de bordure
   const SCI=Array.from({length:30},(_,i)=>{const f=v=>v-Math.floor(v);const haut=i<10;return {x:f(Math.sin(i*91.7)*9137.1)*W,y:haut?f(Math.sin(i*17.3)*4211.7)*H*.11:H*(.86+f(Math.sin(i*33.1)*7731.3)*.14),r:8+(i*7%14),p:i*1.7}});
@@ -4461,10 +4461,11 @@ async function creerReel(btn){
       carte(yC,hC,t,.25,()=>{x.fillStyle=cons&&cons.warn?CA(al).clair:B.sun;x.font="800 50px "+FB;x.textAlign="center";x.fillText(((cons&&CAT[cons.cat])||"").toUpperCase(),W/2,yC+120);x.textAlign="left";
           lignesC(cons?cons.txt:"",yC+220,"800 "+(fs+4)+"px "+FB,B.white,W-240,lhC,x.globalAlpha)});
     }else if(sc.type==="sourire"&&OUV13&&SP){fond();
-      // Le sourire reste dans le paysage du Reel, sur une carte jaune
-      let fs=72,n;const lg=f=>{x.font="800 "+f+"px "+FD;const w=insec(sourire).split(" ");let l="";n=1;for(const k of w){const u=l?l+" "+k:k;if(x.measureText(u).width>W-300&&l){n++;l=k}else l=u}return n};while(lg(fs)*fs*1.25>640&&fs>40)fs-=4;
+      // Le sourire reste dans le paysage du Reel, sur une carte jaune ; aucun petit mot seul en fin de ligne
+      const sourireR=sourire.replace(PETITS_MOTS,"$1$2\u00a0").replace(PETITS_MOTS,"$1$2\u00a0");
+      let fs=72,n;const lg=f=>{x.font="800 "+f+"px "+FD;const w=insec(sourireR).split(" ");let l="";n=1;for(const k of w){const u=l?l+" "+k:k;if(x.measureText(u).width>W-300&&l){n++;l=k}else l=u}return n};while(lg(fs)*fs*1.25>640&&fs>40)fs-=4;
       const hT=n*fs*1.25,hC=hT+190,yC=860-hC/2,e=ease((t+.12)/.3);x.save();x.globalAlpha=e;x.translate(0,(1-e)*60);x.fillStyle=B.sun;rr(x,80,yC,W-160,hC,56);x.fill();
-      centre(J>=1?"LE SOURIRE DE DEMAIN":"LE SOURIRE DU JOUR",yC+82,"800 40px "+FB,B.sunInk,e);lignesC(sourire,yC+112+fs,"800 "+fs+"px "+FD,B.ink,W-300,fs*1.25,e);x.restore();
+      centre(J>=1?"LE SOURIRE DE DEMAIN":"LE SOURIRE DU JOUR",yC+82,"800 40px "+FB,B.sunInk,e);lignesC(sourireR,yC+112+fs,"800 "+fs+"px "+FD,B.ink,W-300,fs*1.25,e);x.restore();
     }else if(sc.type==="sourire"){fond(B.sun);
       centre(J>=1?"LE SOURIRE DE DEMAIN":"LE SOURIRE DU JOUR",470,"800 46px "+FB,B.sunInk,ease(t/.3));
       x.save();x.globalAlpha=ease((t-.2)/.4);let fs=76,n;do{x.font="800 "+fs+"px "+FD;const w=insec(sourire).split(" ");let l="";n=1;for(const k of w){const u=l?l+" "+k:k;if(x.measureText(u).width>W-200&&l){n++;l=k}else l=u}fs-=4}while(n*fs*1.25>720&&fs>40);x.restore();
@@ -4499,7 +4500,7 @@ async function creerReel(btn){
       centre(PSEUDO,1440,"800 38px "+FB,B.white,ease((t-1.1)/.4)*.8);}
     }
     // Sur Facebook, le nom de la page s'affiche déjà en haut de la vidéo et cacherait le @ : on ne le met qu'à la fin
-    if(sc.type!=="hook"&&sc.type!=="fin"&&RESEAU!=="facebook"){const cP=sc.type==="sourire"?B.sunInk:B.white;
+    if(sc.type!=="hook"&&sc.type!=="fin"&&RESEAU!=="facebook"){const cP=sc.type==="sourire"&&!(OUV13&&SP)?B.sunInk:B.white;
       // Pendant les fêtes, la pastille dorée prend la droite : le pseudo passe à gauche
       if(FR){x.save();x.globalAlpha=.7;x.fillStyle=cP;x.font="800 32px "+FB;x.textAlign="left";x.textBaseline="alphabetic";x.fillText(PSEUDO,70,300);x.restore()}
       else centre(PSEUDO,300,"800 32px "+FB,cP,.7)}
