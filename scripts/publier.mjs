@@ -290,7 +290,7 @@ async function fabriquer(type) {
     const erreurs = []; page.on("pageerror", e => erreurs.push(e.message));
     await page.route("**/cloud.umami.is/**", r => r.abort());          // le robot ne compte pas comme un visiteur
     await page.route("**/api-gateway.umami.dev/**", r => r.abort());
-    await page.goto(SITE + "?robot=" + Date.now() + (process.env.REEL_FORMAT === "podium" ? "&podium=1" : "") + (type === "reel" && HIER_PUB && process.env.REEL_JOUR !== "aujourdhui" ? "&hier=" + HIER_PUB : "") + (type === "reel" && RECENTS.length ? "&recents=" + encodeURIComponent(RECENTS.join("|")) : "") + (process.env.REEL_URL_EXTRA || ""), { waitUntil: "load", timeout: 60000 });
+    await page.goto(SITE + "?robot=" + Date.now() + (process.env.REEL_FORMAT === "podium" ? "&podium=1" : "") + (type === "reel" && HIER_PUB && process.env.REEL_JOUR !== "aujourdhui" ? "&hier=" + HIER_PUB : "") + (RECENTS.length ? "&recents=" + encodeURIComponent(RECENTS.join("|")) : "") + (process.env.REEL_URL_EXTRA || ""), { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(() => !document.body.classList.contains("boot"), null, { timeout: 30000 });
     const etat = await page.evaluate(() => ({ reel: enReel(), maj: DATA && DATA.maj ? DATA.maj.toISOString() : null }));
     if (!etat.reel || !etat.maj) throw new Error("Les prévisions réelles ne sont pas chargées : publication annulée (jamais de chiffres de démonstration).");
@@ -542,6 +542,7 @@ async function principal() {
   if (!aFaire.length && MODE !== "test") { log("Rien à publier."); if (erreurAlerte) throw erreurAlerte; return; }
 
   if (type === "reel") { HIER_PUB = await sujetVeille(IG); log(`Sujet du Reel d'hier soir : ${HIER_PUB || "inconnu"}`); }
+  else if (type === "story") { try { await sujetVeille(IG); } catch (e) { log("Commune d'hier soir : lecture impossible"); } if (RECENTS.length) log(`Commune d'hier soir : ${RECENTS[0]} (la story prend un autre décor)`); }
   const media = await fabriquer(type);
   const prets = {};
   for (const r of (MODE === "test" ? RESEAUX : aFaire)) {

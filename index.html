@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-podd9YzTLd2OD/cunJL1GnHH2ueV1M24SGP/JhoUTm8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-xB+u4KoYMaV2Z8h33EwG7GXJAA6hl+oSL3MGq/MhGSU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3639,7 +3639,7 @@ let STORY_V=(()=>{try{const q=new URLSearchParams(location.search).get("storyv")
 function storyPlan(J,RS){
   const d=dayDate(J),M=COMMUNES.filter(c=>c.dep==="13").map(c=>meteo(c,st.scen,J)),med=f=>mediane(M.map(f)),ico=RS.ico||RS.dom||"",venteux=/mistral|vent/i.test(ico);
   const ty=/pluie|averses|orage|bruine/i.test(ico)?"pluie":/couvert|brouillard|neige/i.test(ico)||(venteux&&!/soleil/i.test(ico)&&cielCouvert(J)>=.5)?"gris":venteux?"vent":med(m=>m.max)>=32?"chaud":med(m=>m.min)<=3?"froid":"temp";
-  const L=["victoire","calanques","camargue","alpilles","etang","garlaban","durance"],decor=L[(Math.floor(d.getTime()/864e5)*3)%7];
+  const L=["victoire","calanques","camargue","alpilles","etang","garlaban","durance"],rang=(Math.floor(d.getTime()/864e5)*3)%7,veille=SOIR_RECENTS.length?decorDe(SOIR_RECENTS[0]):"",decor=L[rang]===veille?L[(rang+1)%7]:L[rang];   // un paysage par jour, jamais celui du Reel de la veille au soir
   // Vigilance jaune, direction du vent, retour de la pluie : les mêmes informations qu'avant, sous le titre
   const vj=RS.vj,sv=(()=>{try{const m=RS.vent&&RS.vent.m;if(!m||(vj&&!/vent/i.test(vj))||!(m.raf>=60||/mistral|vent/.test(RS.ico+" "+RS.dom)))return null;const de=m.deg==null?"":dirVentDe(m.deg);return "Rafales"+(de&&de!=="variable"?" "+de:"")+" jusqu'à "+m.raf+" km/h"}catch(e){return null}})(),sm=RS.moment&&RS.moment.soir?RS.moment.sous.replace(/\.$/,""):null;
   const cm=COMMUNES[idx("Marseille")],txt=motStory(cm,mSecteurMc(meteo(cm,st.scen,J),J),J).replace(/(^|\s)-(?=\d)/g,"$1\u2212").replace(/(\d) (?=km\/h|mm\b|%|h\b)/g,"$1\u00a0").replace(/ (?=[!?:;»])/g,"\u00a0").replace(/« /g,"«\u00a0");
