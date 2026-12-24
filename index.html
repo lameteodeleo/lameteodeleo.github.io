@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-hrQXyOR0CNLjp2O2VdOGjwLBIdyCtyj6gJ4majdzV50=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-Kw9GhHE3XTkiWTA9DqZbIMWAp0KOlWfz28ywttRQp/E=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1762,13 +1762,15 @@ try{const s=JSON.parse(localStorage.getItem(CLE)||"null");if(s){if(s.cn&&idx(s.c
 // Défi reçu d'un proche : /?jeu=14&chez=Aubagne&jour=2026-12-25 (la commune et le degré seulement, aucun nom)
 const BOUCLE_V=(()=>{try{return new URLSearchParams(location.search).get("boucle")!=="0"}catch(e){return true}})();   // partages « Défier un proche » et « Envoyer ce sourire », en ligne depuis le 24 décembre 2026 (?boucle=0 pour l'ancien bouton)
 let DEFI_RECU=null;
-try{const q=new URLSearchParams(location.search);const v=q.get("jeu"),n=q.get("chez"),j=q.get("jour");
+// Dans un lien, la commune s'écrit simplement (« saint-cannat ») ; l'ancien format avec accents reste compris
+const pourLien=n=>norm(n).replace(/ /g,"-"), deLien=v=>{if(!v||idx(v)>=0)return v;const c=COMMUNES.find(c=>pourLien(c.n)===pourLien(v));return c?c.n:v};
+try{const q=new URLSearchParams(location.search);const v=q.get("jeu"),n=deLien(q.get("chez")),j=q.get("jour");
   if(v!=null&&/^-?\d{1,2}$/.test(v)&&+v>=-15&&+v<=45&&n&&idx(n)>=0&&/^\d{4}-\d\d-\d\d$/.test(j||"")){DEFI_RECU={v:+v,n:COMMUNES[idx(n)].n,j};st.c=idx(n);st.nom=DEFI_RECU.n;setTimeout(()=>suivi("defi-proche-visite"),300);history.replaceState(null,"",location.pathname+location.hash)}
   else if(q.get("de")==="sourire"){setTimeout(()=>suivi("sourire-visite"),300)}}catch(e){}
 // Lien direct vers une commune (pages des communes, partages) : /?commune=Trets
 const PREMIERE_VISITE=(()=>{try{return !(JSON.parse(localStorage.getItem(CLE)||"null")||{}).cn&&localStorage.getItem(CLE+"-bienvenue")!=="1"}catch(e){return false}})();
 try{if(new URLSearchParams(location.search).get("depuis")==="page")setTimeout(()=>suivi("depuis-page"),300)}catch(e){}
-try{const qc=new URLSearchParams(location.search).get("commune");if(qc){if(idx(qc)>=0)st.c=idx(qc);st.nom=qc;history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
+try{const qc=deLien(new URLSearchParams(location.search).get("commune"));if(qc){if(idx(qc)>=0)st.c=idx(qc);st.nom=qc;history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
 const save=()=>{st.nom=COMMUNES[st.c]?COMMUNES[st.c].n:st.nom;try{localStorage.setItem(CLE,JSON.stringify({cn:st.nom,scen:st.scen,favs:st.favs}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const today=new Date();
@@ -3318,8 +3320,9 @@ function toilePartage(fond){const cv=document.createElement("canvas");cv.width=1
 async function imageDefier(g){const T=toilePartage(await fondPartage("soir",decorDe(COMMUNES[st.c].n))),{c}=T;
   c("Demain à "+g.n,150,960,74,"800",FD,"#fff");c("Mon pronostic",232,900,46,"800",FB,"#FFE08A");c(g.v+"°",500,960,290,"800",FB,"#fff");
   c("Et vous, combien ?",1130,940,76,"800",FD,"#fff");c("Jouez sur lameteodeleo.fr",1200,900,42,"800",FB,"#FFE08A");T.pied();return T.cv}
-const cielSourire=(m,i0)=>/pluie|averses|orage/i.test(i0)&&!m.plNuit?"pluie":/couvert|brouillard|neige/i.test(i0)?"gris":/mistral|vent/i.test(i0)?"vent":m.max>=32?"chaud":m.min<=3?"froid":"temp";
-async function imageSourire(){const n=COMMUNES[st.c],jr=/demain/i.test($("motK").textContent)?1:st.jour,m=meteo(n,st.scen,jr),mot=brut($("mot").textContent).replace(/\s+/g," ").trim(),i0=m.ico||m.type,ci=cielSourire(m,i0);
+// Pas de soleil sur l'image si les nuages dominent la journée, ou si l'appli affiche « Couvert » en ce moment
+const cielSourire=(m,i0,n,jr)=>/pluie|averses|orage/i.test(i0)&&!m.plNuit?"pluie":/couvert|brouillard|neige/i.test(i0)||nuagesJour(n,jr)>=.75||(!jr&&/couvert/i.test($("cond").textContent))?"gris":/mistral|vent/i.test(i0)?"vent":m.max>=32?"chaud":m.min<=3?"froid":"temp";
+async function imageSourire(){const n=COMMUNES[st.c],jr=/demain/i.test($("motK").textContent)?1:st.jour,m=meteo(n,st.scen,jr),mot=brut($("mot").textContent).replace(/\s+/g," ").trim(),i0=m.ico||m.type,ci=cielSourire(m,i0,n.n,jr);
   const T=toilePartage(await fondPartage(ci,decorDe(n.n))),{x,c}=T;c(cap(fmt(dayDate(jr)))+" · "+n.n,120,960,42,"800",FB,"#FFE08A");
   let f=78,L;const coupe=max=>{const q=[""];for(const w of insec(mot).split(" ")){const t=(q[q.length-1]+" "+w).trim();if(x.measureText(t).width>max&&q[q.length-1])q.push(w);else q[q.length-1]=t}return q};
   do{x.font="800 "+f+"px "+FD;L=coupe(940);f-=2}while(L.length*f*1.16>400&&f>40);for(let w=940;w>480;w-=20){const q=coupe(w);if(q.length>L.length)break;L=q}
@@ -3330,11 +3333,11 @@ async function envoyer(cv,nom,t,u,bouton){
   if(navigator.share){try{await navigator.share({text:t,url:u});return true}catch(e){if(e&&e.name==="AbortError")return false}}
   copyText(t+" "+u,bouton,"Copié !");return true}
 async function defierProche(g,j,bouton){try{await document.fonts.ready}catch(e){}
-  const u="https://lameteodeleo.fr/?jeu="+g.v+"&chez="+encodeURIComponent(COMMUNES[st.c].n)+"&jour="+j,t="Demain à "+g.n+", mon pronostic est de "+g.v+"° au plus chaud. Et vous ? À vous de jouer :";
+  const u="https://lameteodeleo.fr/?jeu="+g.v+"&chez="+pourLien(COMMUNES[st.c].n)+"&jour="+j,t="Demain à "+g.n+", mon pronostic est de "+g.v+"° au plus chaud. Et vous ? À vous de jouer :";
   if(await envoyer(await imageDefier(g),"defi-meteo.jpg",t,u,bouton))suivi("defi-proche-envoi")}
 async function envoyerSourire(bouton){try{await document.fonts.ready}catch(e){}const n=COMMUNES[st.c].n;
-  if(await envoyer(await imageSourire(),"sourire-du-jour.jpg",brut($("mot").textContent).trim()+"\n\nLa météo de votre commune, avec le sourire :","https://lameteodeleo.fr/?de=sourire&commune="+encodeURIComponent(n),bouton))suivi("sourire-envoi")}
-if(BOUCLE_V){$("share").textContent="Envoyer ce sourire";$("share").addEventListener("pointerdown",()=>{try{const n=COMMUNES[st.c],m=meteo(n,st.scen,/demain/i.test($("motK").textContent)?1:st.jour);fondPartage(cielSourire(m,m.ico||m.type),decorDe(n.n))}catch(e){}})}
+  if(await envoyer(await imageSourire(),"sourire-du-jour.jpg",brut($("mot").textContent).trim()+"\n\nLa météo de votre commune, avec le sourire :","https://lameteodeleo.fr/?de=sourire&commune="+pourLien(n),bouton))suivi("sourire-envoi")}
+if(BOUCLE_V){$("share").textContent="Envoyer ce sourire";$("share").addEventListener("pointerdown",()=>{try{const n=COMMUNES[st.c],jr=/demain/i.test($("motK").textContent)?1:st.jour,m=meteo(n,st.scen,jr);fondPartage(cielSourire(m,m.ico||m.type,n.n,jr),decorDe(n.n))}catch(e){}})}
 /* Partager sa météo en image : une carte prête à envoyer (commune, temps du jour, résumé, sourire, adresse de l'app).
    C'est ainsi que l'app se fait connaître. Sans partage d'images possible, on partage le texte ; sinon, on le copie. */
 function imageMeteo(){
