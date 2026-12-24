@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-5VvFdmmh8q5Wvfbu1g8qU7tpRypNOUKVUoOVlYK3guU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-YGwicANxHKRifCDeUDAlQAd9qdoS41kj3OgoIS4cd+E=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -269,6 +269,7 @@ html.typo .wrap{overflow-wrap:break-word}
 .defi .serie.or{background:#E9C46A;color:#2a2258}
 .defi .go.or{background:linear-gradient(135deg,#F3D27A,#E0B54E);color:#2a2258}
 .defi .dpied{margin-top:8px;font-size:.78rem;color:var(--muted);text-align:center}
+.jeu #jeuDefier{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:4px}.jeu .recu{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:var(--brand-soft);text-align:center;line-height:1.45}.jeu .jsuivre{margin-top:14px;text-align:center;font-size:.9rem;color:var(--muted);line-height:1.5}.jeu .jsuivre a{display:inline-block;margin:8px 5px 0;padding:8px 18px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-weight:800;text-decoration:none}
 .defi .dbtn{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 .defi .nbadge.or{border-left-color:#E9B949}
 .jeu .bn{display:inline-flex;align-items:center;gap:6px}.jeu .bn svg{width:18px;height:18px;flex:none}
@@ -1758,6 +1759,12 @@ const versNuit=t=>t==="soleil"?"lune":t==="nuageux"?"nuitNuageux":t;
 /* ---------- État ---------- */
 let st={c:idx("Aix-en-Provence"),scen:"mistral",jour:0,favs:[],demo:false,nom:null};
 try{const s=JSON.parse(localStorage.getItem(CLE)||"null");if(s){if(s.cn&&idx(s.cn)>=0){st.c=idx(s.cn)}st.nom=s.cn||null;if(SCEN[s.scen])st.scen=s.scen;if(Array.isArray(s.favs))st.favs=s.favs.filter(n=>idx(n)>=0)}}catch(e){}
+// Défi reçu d'un proche : /?jeu=14&chez=Aubagne&jour=2026-12-25 (la commune et le degré seulement, aucun nom)
+const BOUCLE_V=(()=>{try{return new URLSearchParams(location.search).get("boucle")==="1"||sessionStorage.getItem("boucle")==="1"}catch(e){return false}})();   // partages « Défier un proche » et « Envoyer ce sourire », à l'essai
+let DEFI_RECU=null;
+try{const q=new URLSearchParams(location.search);if(q.get("boucle")==="1")sessionStorage.setItem("boucle","1");const v=q.get("jeu"),n=q.get("chez"),j=q.get("jour");
+  if(v!=null&&/^-?\d{1,2}$/.test(v)&&+v>=-15&&+v<=45&&n&&idx(n)>=0&&/^\d{4}-\d\d-\d\d$/.test(j||"")){DEFI_RECU={v:+v,n:COMMUNES[idx(n)].n,j};st.c=idx(n);st.nom=DEFI_RECU.n;setTimeout(()=>suivi("defi-proche-visite"),300);history.replaceState(null,"",location.pathname+location.hash)}
+  else if(q.get("de")==="sourire"){setTimeout(()=>suivi("sourire-visite"),300)}}catch(e){}
 // Lien direct vers une commune (pages des communes, partages) : /?commune=Trets
 const PREMIERE_VISITE=(()=>{try{return !(JSON.parse(localStorage.getItem(CLE)||"null")||{}).cn&&localStorage.getItem(CLE+"-bienvenue")!=="1"}catch(e){return false}})();
 try{if(new URLSearchParams(location.search).get("depuis")==="page")setTimeout(()=>suivi("depuis-page"),300)}catch(e){}
@@ -2653,8 +2660,10 @@ function renderJeu(){
   const auj=d.p[jourISO(0)];
   if(auj&&!resultatJeu(jourISO(0),auj))h+='<div class="pari">Votre pronostic pour aujourd\'hui&nbsp;: <b>'+auj.v+'°</b> à '+escJ(auj.n)+'<br><span class="r">Résultat ce soir, après 20&nbsp;h</span></div>';
   const dj=d.p[dem];
-  if(dj){h+='<div class="pari">Votre pronostic pour demain&nbsp;: <b>'+dj.v+'°</b> à '+escJ(dj.n)+'<br><span class="r">Résultat demain soir, après 20&nbsp;h</span></div>'}
+  if(dj){h+='<div class="pari">Votre pronostic pour demain&nbsp;: <b>'+dj.v+'°</b> à '+escJ(dj.n)+'<br><span class="r">Résultat demain soir, après 20&nbsp;h</span></div>'+
+    (BOUCLE_V?'<button type="button" class="go" id="jeuDefier">'+BTN_PARTAGE+'Défier un proche</button>'+(d.suivre===dem?'<div class="jsuivre">Suivez La météo de Léo&nbsp;:<br><a href="https://www.instagram.com/lameteodeleo/" target="_blank" rel="noopener" data-r="instagram">Instagram</a><a href="https://www.facebook.com/share/1HXwwwERuf/" target="_blank" rel="noopener" data-r="facebook">Facebook</a></div>':''):'')}
   else{
+    if(DEFI_RECU){h+=DEFI_RECU.j===dem?'<div class="recu"><b>Un proche vous défie&nbsp;!</b><br>Son pronostic pour demain&nbsp;: <b>'+DEFI_RECU.v+'°</b>. Et vous&nbsp;?</div>':'<div class="recu"><b>Ce défi est terminé.</b><br>À vous de jouer pour demain&nbsp;!</div>'}
     const prop=Math.round(m0?m0.max:15);
     h+='<div class="js">Max de demain à <b>'+escJ(nomSt)+'</b>&nbsp;?</div>'+
       '<div class="choix"><button type="button" id="jeuMoins" aria-label="Un degré de moins">−</button><span class="val" id="jeuVal">'+prop+'°</span><button type="button" id="jeuPlus" aria-label="Un degré de plus">+</button></div>'+
@@ -2686,7 +2695,10 @@ function renderJeu(){
       // « Joueur régulier » : 3 parties ou plus sur 7 jours, compté une seule fois par semaine (anonyme)
       {const lun=(()=>{const x=new Date();x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toLocaleDateString("sv-SE")})();
        if(Object.keys(e.p).filter(k=>k>=jourISO(-5)).length>=3&&e.reg!==lun){e.reg=lun;suivi("jeu-regulier")}}
-      jeuEcrire(e);renderJeu()}}
+      if(BOUCLE_V){if(!e.suivreVu){e.suivreVu=1;e.suivre=dem}if(DEFI_RECU){suivi("defi-proche-joue");DEFI_RECU=null}}jeuEcrire(e);renderJeu();if(BOUCLE_V)fondPartage("soir",decorDe(COMMUNES[st.c].n))}}
+  if($("jeuDefier"))$("jeuDefier").onclick=()=>defierProche(d.p[dem],dem,$("jeuDefier"));
+  for(const a of box.querySelectorAll(".jsuivre a"))a.addEventListener("click",()=>suivi("suivre-"+a.dataset.r));
+  if(DEFI_RECU&&!DEFI_RECU.vu){DEFI_RECU.vu=1;setTimeout(()=>sec.scrollIntoView({behavior:"smooth",block:"center"}),500)}
   const bp=$("jeuPartage");if(bp)bp.onclick=async()=>{suivi("jeu-partage");const g=d.p[dres],t="Chaud ou froid ? J'avais dit "+g.v+"°, il a fait "+fr(res.mes)+"° à "+g.n+" : "+res.titre.replace(/^\S+ /,"")+" Et vous ?",u="https://lameteodeleo.fr";
     // D'abord l'image (story, message), sinon le texte, sinon une copie
     try{try{await document.fonts.ready}catch(e){}const blob=await new Promise(r=>imageJeu(Object.assign({date:dres},g),res,serieJeu(d.p),d).toBlob(r,"image/png"));
@@ -3238,7 +3250,7 @@ const finBienvenue=()=>{if($("bienvenue").hidden)return;$("bienvenue").hidden=tr
   $("bvVite").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.autre){finBienvenue();openSearch()}else choose(idx(b.dataset.n))})}
 // Dans Facebook ou Instagram, la localisation échoue souvent : la liste devient le bouton principal
 if(/FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(navigator.userAgent)){$("bvLoc").hidden=true;$("bvCh").hidden=false;$("bvCh").className="btn-brand bv-go";$("bvCh").textContent="Choisir ma commune";const a=$("bvVite").querySelector(".autre");if(a)a.remove()}
-if(PREMIERE_VISITE&&!new URLSearchParams(location.search).get("robot")){$("bienvenue").hidden=false;try{if(COMMUNES[st.c])render()}catch(e){}}
+if(PREMIERE_VISITE&&!DEFI_RECU&&!new URLSearchParams(location.search).get("robot")){$("bienvenue").hidden=false;try{if(COMMUNES[st.c])render()}catch(e){}}
 $("bvLoc").addEventListener("click",()=>{finBienvenue();$("locate").click()});
 $("bvCh").addEventListener("click",()=>{finBienvenue();openSearch()});
 $("bvX").addEventListener("click",finBienvenue);
@@ -3291,6 +3303,34 @@ document.addEventListener("click",e=>{
   const a=e.target.closest&&e.target.closest('a[href^="http"]');if(!a||a.href.startsWith(location.origin))return;
   if(NAV_INTEGRE&&a.target==="_blank"){e.preventDefault();location.href=a.href}
 },true);
+/* ---------- Bouche-à-oreille : « Défier un proche » et « Envoyer ce sourire » ----------
+   Les décors sont des images déjà peintes (partage/…jpg) : l'envoi part tout de suite, même sur un téléphone modeste. */
+const FONDS={};
+function fondPartage(ciel,decor){const k=ciel+"-"+decor;return FONDS[k]||(FONDS[k]=new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete FONDS[k];ok(null)};i.src="partage/"+k+".jpg"}))}
+function toilePartage(fond){const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const x=cv.getContext("2d");
+  if(fond)x.drawImage(fond,0,0,1080,1350);else{const g=x.createLinearGradient(0,0,430,1350);g.addColorStop(0,"#5B4BD0");g.addColorStop(1,"#2B2366");x.fillStyle=g;x.fillRect(0,0,1080,1350)}
+  const c=(t,y,max,ta,po,pol,col)=>{let f=ta;do{x.font=po+" "+f+"px "+pol;f-=2}while(x.measureText(t).width>max&&f>24);x.fillStyle=col;x.textAlign="center";x.shadowColor="rgba(20,14,50,.7)";x.shadowBlur=22;x.fillText(t,540,y);x.shadowBlur=0;x.textAlign="left"};
+  const pied=()=>{x.font="800 40px "+FD;const w=x.measureText(NOM).width;drawMark(x,540-w/2-26,1284,56,true);logoCanvas(x,540-w/2+30,1298,40,B.white,B.sun)};
+  return {cv,x,c,pied}}
+async function imageDefier(g){const T=toilePartage(await fondPartage("soir",decorDe(COMMUNES[st.c].n))),{c}=T;
+  c("Demain à "+g.n,150,960,74,"800",FD,"#fff");c("Mon pronostic",232,900,46,"800",FB,"#FFE08A");c(g.v+"°",500,960,290,"800",FB,"#fff");
+  c("Et vous, combien ?",1130,940,76,"800",FD,"#fff");c("Jouez sur lameteodeleo.fr",1200,900,42,"800",FB,"#FFE08A");T.pied();return T.cv}
+async function imageSourire(){const n=COMMUNES[st.c],jr=/demain/i.test($("motK").textContent)?1:st.jour,m=meteo(n,st.scen,jr),mot=brut($("mot").textContent).replace(/\s+/g," ").trim(),i0=m.ico||m.type,ci=/pluie|averses|orage/i.test(i0)&&!m.plNuit?"pluie":/couvert|brouillard|neige/i.test(i0)?"gris":/mistral|vent/i.test(i0)?"vent":m.max>=32?"chaud":m.min<=3?"froid":"temp";
+  const T=toilePartage(await fondPartage(ci,decorDe(n.n))),{x,c}=T;c(cap(fmt(dayDate(jr)))+" · "+n.n,120,960,42,"800",FB,"#FFE08A");
+  let f=78,L;const coupe=max=>{const q=[""];for(const w of insec(mot).split(" ")){const t=(q[q.length-1]+" "+w).trim();if(x.measureText(t).width>max&&q[q.length-1])q.push(w);else q[q.length-1]=t}return q};
+  do{x.font="800 "+f+"px "+FD;L=coupe(940);f-=2}while(L.length*f*1.16>400&&f>40);for(let w=940;w>480;w-=20){const q=coupe(w);if(q.length>L.length)break;L=q}
+  const h=f*1.18,y0=170+(400-L.length*h)/2+f*.85;L.forEach((t,i)=>c(t,y0+i*h,980,f,"800",FD,"#fff"));
+  c("Votre sourire du jour vous attend",1130,960,58,"800",FD,"#fff");c("lameteodeleo.fr",1200,900,42,"800",FB,"#FFE08A");T.pied();return T.cv}
+async function envoyer(cv,nom,t,u,bouton){
+  try{const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92)),f=new File([blob],nom,{type:"image/jpeg"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t+" "+u});return true}}catch(e){if(e&&e.name==="AbortError")return false}
+  if(navigator.share){try{await navigator.share({text:t,url:u});return true}catch(e){if(e&&e.name==="AbortError")return false}}
+  copyText(t+" "+u,bouton,"Copié !");return true}
+async function defierProche(g,j,bouton){try{await document.fonts.ready}catch(e){}
+  const u="https://lameteodeleo.fr/?jeu="+g.v+"&chez="+encodeURIComponent(COMMUNES[st.c].n)+"&jour="+j,t="Demain à "+g.n+", mon pronostic est de "+g.v+"° au plus chaud. Et vous ? À vous de jouer :";
+  if(await envoyer(await imageDefier(g),"defi-meteo.jpg",t,u,bouton))suivi("defi-proche-envoi")}
+async function envoyerSourire(bouton){try{await document.fonts.ready}catch(e){}const n=COMMUNES[st.c].n;
+  if(await envoyer(await imageSourire(),"sourire-du-jour.jpg",brut($("mot").textContent).trim()+"\n\nLa météo de votre commune, avec le sourire :","https://lameteodeleo.fr/?de=sourire&commune="+encodeURIComponent(n),bouton))suivi("sourire-envoi")}
+if(BOUCLE_V)$("share").textContent="Envoyer ce sourire";
 /* Partager sa météo en image : une carte prête à envoyer (commune, temps du jour, résumé, sourire, adresse de l'app).
    C'est ainsi que l'app se fait connaître. Sans partage d'images possible, on partage le texte ; sinon, on le copie. */
 function imageMeteo(){
@@ -3317,7 +3357,7 @@ function imageMeteo(){
   x.fillStyle="rgba(255,255,255,.8)";x.font="700 30px "+FB;x.fillText("La météo de votre commune, heure par heure",W/2,H-152);x.textAlign="left";
   return cv;
 }
-$("share").addEventListener("click",async e=>{const b=e.currentTarget,c=COMMUNES[st.c],u="https://lameteodeleo.fr/",t="La météo de "+c.n+" heure par heure, sur "+NOM+" :";
+$("share").addEventListener("click",async e=>{if(BOUCLE_V){envoyerSourire(e.currentTarget);return}const b=e.currentTarget,c=COMMUNES[st.c],u="https://lameteodeleo.fr/",t="La météo de "+c.n+" heure par heure, sur "+NOM+" :";
   try{await document.fonts.ready}catch(err){}
   try{const blob=await new Promise(r=>imageMeteo().toBlob(r,"image/png"));
     const f=new File([blob],"meteo-"+c.n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-")+".png",{type:"image/png"});
@@ -4043,6 +4083,7 @@ const SOIR_RECENTS=(()=>{try{return (new URLSearchParams(location.search).get("r
 const SOIR_MOT={vent:["de rafales, les plus fortes du 13","de rafales, parmi les plus fortes du 13"],pluie:["de pluie, le plus gros cumul du 13","de pluie, parmi les plus gros cumuls du 13"],froid:["au réveil, le plus froid du 13","au réveil, parmi les plus froids du 13"],chaud:["l'après-midi, le plus chaud du 13","l'après-midi, parmi les plus chauds du 13"],temp:["l'après-midi, le plus doux du 13","l'après-midi, parmi les plus doux du 13"]};
 /* Paysages de Provence peints par le calcul : roche éclairée, nuages, reflets, feuillages. t : temps (s) dans le Reel, null pour une image fixe. */
 const PAYS={
+ soir:{ciel:["#251B5E","#5646B8","#E58F9A","#FFD3A1"],nua:["#8A62A8","#FFC4B0"],roc:"#F3CFC6",ombre:"#6A58A8",plans:["#9A86C4","#6F62A8","#43407E","#1F1C4C"],garr:"#665C9C",arbre:"#15123A",feu:"#5C5696",mer:"#6A62B4",rive:"#A596D0",astre:[.80,.19,50,"#FFF1D6",.7]},
  gris:{ciel:["#51698B","#7F96B1","#B3C0CC","#DADEDD"],nua:["#6F8299","#D5DBE0"],roc:"#C2C5C6",ombre:"#76829A",plans:["#94A3A6","#6F8580","#4A675F","#2B453F"],garr:"#5B7468",arbre:"#18302B",feu:"#5F7F6C",mer:"#6F8D9E",rive:"#8FAAB0",astre:null},
  froid:{ciel:["#17306B","#4C78BE","#F3B7B4","#FFE3C6"],nua:["#B98BB0","#FFD9CF"],roc:"#F6DCD6",ombre:"#6F7DBB",plans:["#8FA3D0","#6780B4","#3F558E","#1E2F61"],garr:"#5A6EA6",arbre:"#121E4A",feu:"#5B74AE",mer:"#6C93CF",rive:"#A9BFE4",astre:[.80,.19,46,"#FFF6E6",.6]},
  vent:{ciel:["#0A55B8","#1C86DC","#79C4F2","#D9F1FB"],nua:["#BFDDF2","#FFFFFF"],roc:"#FFF3E0",ombre:"#8C9DBF",plans:["#8FB0C4","#6E9C7C","#3B7656","#174536"],garr:"#5E8A62",arbre:"#0C2F25",feu:"#5E9A62",mer:"#1A6FB0",rive:"#3FA9C9",astre:[.86,.13,44,"#FFF9DC",.75]},
@@ -4050,7 +4091,7 @@ const PAYS={
  chaud:{ciel:["#D9481F","#F47B2A","#FFB648","#FFE59A"],nua:["#F08A3C","#FFE0A0"],roc:"#FFDDAA",ombre:"#B8644C",plans:["#E09A5E","#C07B45","#8A4A30","#4A2024"],garr:"#A8703E",arbre:"#35151C",feu:"#A8643A",mer:"#D9783F",rive:"#F0B070",astre:[.72,.17,84,"#FFFBE6",.95]},
  temp:{ciel:["#3577C9","#74B0E6","#FBD9A2","#FFEBC4"],nua:["#E3C4B4","#FFF6E6"],roc:"#FFEAD0",ombre:"#9E8FA8",plans:["#B9B79A","#93A66C","#5F8149","#2C5232"],garr:"#7E9358",arbre:"#1A3823",feu:"#86A658",mer:"#2F8DBD",rive:"#6CC4C8",astre:[.80,.17,52,"#FFFBE8",.9]}
 };
-const PAYS_VOILE={froid:"14,30,80",vent:"4,48,110",pluie:"18,28,44",chaud:"120,30,10",temp:"24,62,120",gris:"34,50,74"};
+const PAYS_VOILE={soir:"30,20,78",froid:"14,30,80",vent:"4,48,110",pluie:"18,28,44",chaud:"120,30,10",temp:"24,62,120",gris:"34,50,74"};
 const PAYS_VU={};   // chaque décor est peint une seule fois, puis animé
 const rvb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const hasard2=(i,j)=>{let n=Math.imul(i,374761393)+Math.imul(j,668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
@@ -4088,7 +4129,7 @@ function peindreArbre(quoi,h,P){const T=Math.ceil(h*1.9),c=toileDe(T,h*1.25),x=c
     [[-.27,-.56,.17,.13],[.27,-.57,.17,.13],[-.08,-.62,.2,.14],[.12,-.66,.2,.15],[-.17,-.74,.17,.12],[.03,-.82,.19,.12],[.2,-.76,.13,.1]].forEach(([a,b,u,v])=>houppe(ox+a*h,oy+b*h,u*h,v*h,Math.round(110+h*.4),Math.max(2,h*.02),1.15))}
   return {c,ox,oy,h}}
 /* Village perché : maisons toutes différentes, tuiles, volets, une face au soleil et l'autre à l'ombre, verdure entre les murs */
-function peindreVillage(x,vx,vy,e,ty,P){let r=9173;const al=()=>(r=(r*16807)%2147483647)/2147483647,lum=ty==="froid"||ty==="pluie"||ty==="gris",T={froid:["#F6DDD8","#EAD0D8","#F3E2DC","#DFC6D4"],pluie:["#98A2AB","#8D98A3","#A6AEB4","#8A929C"],gris:["#CFCABF","#C2B8AC","#D6D2C8","#B9B2A8"],chaud:["#FFDFAE","#F5C98E","#FFE7C0","#EDBB84"],vent:["#FFF0D8","#F4D9B4","#FFF7E8","#EFCFA8"],temp:["#FFECD0","#F3D6B2","#FFF4E2","#EBC9A4"]}[ty].map(rvb),toit=rvb({froid:"#AE7486",pluie:"#6B5C61",gris:"#A06C59",chaud:"#BF5A38",vent:"#C46A48",temp:"#C46F4B"}[ty]),om=rvb(P.ombre),so=rvb(P.arbre),m=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join()})`;
+function peindreVillage(x,vx,vy,e,ty,P){let r=9173;const al=()=>(r=(r*16807)%2147483647)/2147483647,lum=ty==="soir"||ty==="froid"||ty==="pluie"||ty==="gris",T={soir:["#F8DCD2","#EACDD0","#F6E2D6","#DDBFCB"],froid:["#F6DDD8","#EAD0D8","#F3E2DC","#DFC6D4"],pluie:["#98A2AB","#8D98A3","#A6AEB4","#8A929C"],gris:["#CFCABF","#C2B8AC","#D6D2C8","#B9B2A8"],chaud:["#FFDFAE","#F5C98E","#FFE7C0","#EDBB84"],vent:["#FFF0D8","#F4D9B4","#FFF7E8","#EFCFA8"],temp:["#FFECD0","#F3D6B2","#FFF4E2","#EBC9A4"]}[ty].map(rvb),toit=rvb({soir:"#A9647C",froid:"#AE7486",pluie:"#6B5C61",gris:"#A06C59",chaud:"#BF5A38",vent:"#C46A48",temp:"#C46F4B"}[ty]),om=rvb(P.ombre),so=rvb(P.arbre),m=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join()})`;
   x.save();x.translate(vx,vy);x.scale(e,e);
   const toiture=(a,b,w,h,k)=>{const d=w*.30,p=h;x.fillStyle=m(toit,om,.50);x.beginPath();x.moveTo(a-d-2,b+1);x.lineTo(a-d*.5,b-p);x.lineTo(a+1,b+1);x.fill();const q=new Path2D();q.moveTo(a-1.5,b+2);q.lineTo(a-d*.5,b-p);q.lineTo(a+w-d*.5,b-p);q.lineTo(a+w+2.5,b+2);q.closePath();x.fillStyle=m(toit,om,k);x.fill(q);x.save();x.clip(q);for(let i=0;i<w*1.3;i++){const u=a-d*.5+al()*(w+d*.5),v=b-p+al()*(p+2);x.strokeStyle=al()<.5?m(toit,[255,225,190],.10+al()*.25):m(toit,so,.12+al()*.22);x.lineWidth=.9;x.beginPath();x.moveTo(u,v);x.lineTo(u+1.4,v+3.2);x.stroke()}x.restore();x.strokeStyle=m(toit,so,.35);x.lineWidth=1;x.beginPath();x.moveTo(a-1.5,b+2.4);x.lineTo(a+w+2.5,b+2.4);x.stroke()};
   const fen=(a,b,w,h,on)=>{x.fillStyle=on?"#FFD77A":m(so,om,.25);x.fillRect(a,b,w,h);if(!on&&al()<.6){x.fillStyle=m([110,140,150],om,.35);x.fillRect(a-1.6,b,1.5,h);x.fillRect(a+w+.1,b,1.5,h)}};
@@ -4123,7 +4164,7 @@ function paysageDecor(W,H,ty,base,decor,sens){
     const ban=(cy,am,x0,x1,g)=>mettre(peindre(W,70,(a,b,o)=>{const u=(a/W-x0)/(x1-x0);if(u<0||u>1)return;const e=Math.pow(Math.sin(Math.PI*Math.min(1,u*(x0<0?.5:1)+(x0<0?.5:0))),.6),t0=34-am*e*(.7+.5*nuee(a/30,g,3)),t1=34+am*.55*e*(.7+.5*nuee(a/40,g+4,3));if(b<t0||b>t1)return;const s=nuee(a/9,b/3,3);melR(o,rvb(P.plans[2]),fe,s*.8+(b<t0+4?.25:0));o[3]=Math.min(1,b-t0,t1-b)}),cy-34);
     ban(hz+44,26,-.05,.47,3);ban(hz+30,9,.62,1.1,8);
     // Cabane de gardian : murs blancs, toit de sagne arrondi à l'arrière
-    {const cx=W*.17,cy=hz+40,e=1.12,M=ty==="pluie"?"#A9B3BC":ty==="gris"?"#D2D3CE":ty==="chaud"?"#FFE3B8":ty==="froid"?"#F5E4E6":"#FFF6E6",T=rvb({froid:"#9A86A2",pluie:"#6A675F",gris:"#8D8672",chaud:"#B07C3E",vent:"#B79A62",temp:"#B99B62"}[ty]);x.save();x.translate(cx,cy);x.scale(e,e);const g=x.createLinearGradient(-90,0,90,0);x.fillStyle=M;x.fillRect(-84,-42,120,46);g.addColorStop(0,"rgba(60,45,60,.34)");g.addColorStop(1,"rgba(60,45,60,.20)");x.fillStyle=g;x.fillRect(-84,-42,120,46);x.fillStyle=M;x.beginPath();x.moveTo(34,4);x.lineTo(34,-46);x.lineTo(62,-112);x.lineTo(90,-46);x.lineTo(90,4);x.fill();
+    {const cx=W*.17,cy=hz+40,e=1.12,M=ty==="pluie"?"#A9B3BC":ty==="gris"?"#D2D3CE":ty==="chaud"?"#FFE3B8":ty==="froid"?"#F5E4E6":"#FFF6E6",T=rvb({soir:"#8E7596",froid:"#9A86A2",pluie:"#6A675F",gris:"#8D8672",chaud:"#B07C3E",vent:"#B79A62",temp:"#B99B62"}[ty]);x.save();x.translate(cx,cy);x.scale(e,e);const g=x.createLinearGradient(-90,0,90,0);x.fillStyle=M;x.fillRect(-84,-42,120,46);g.addColorStop(0,"rgba(60,45,60,.34)");g.addColorStop(1,"rgba(60,45,60,.20)");x.fillStyle=g;x.fillRect(-84,-42,120,46);x.fillStyle=M;x.beginPath();x.moveTo(34,4);x.lineTo(34,-46);x.lineTo(62,-112);x.lineTo(90,-46);x.lineTo(90,4);x.fill();
       const toi=new Path2D("M-100 -34 C-98 -84 -78 -112 -46 -116 L62 -120 L32 -34 Z");x.save();x.clip(toi);let r=77;const al=()=>(r=(r*16807)%2147483647)/2147483647;x.fillStyle=`rgb(${T.map(v=>v*.7|0).join()})`;x.fillRect(-110,-130,190,110);for(let i=0;i<900;i++){const a=-105+al()*180,b=-124+al()*92,k=.62+.5*al()+(b<-100?.15:0);x.strokeStyle=`rgb(${T.map(v=>Math.min(255,v*k)|0).join()})`;x.lineWidth=1.3;x.beginPath();x.moveTo(a,b);x.lineTo(a-6-al()*4,b+13);x.stroke()}x.restore();x.strokeStyle=M;x.lineWidth=6;x.lineCap="round";x.beginPath();x.moveTo(-44,-118);x.lineTo(62,-121);x.stroke();x.lineWidth=4;x.beginPath();x.moveTo(-46,-118);x.lineTo(-58,-144);x.stroke();x.fillStyle=P.arbre;x.fillRect(53,-32,19,36);x.fillStyle="rgba(255,255,255,.25)";x.fillRect(55,-30,7,32);x.restore();x.save();x.globalAlpha=.28;x.translate(cx,hz+54);x.scale(e,-.5*e);x.fillStyle=M;x.fillRect(-84,-60,174,40);x.restore()}
     D.anim.push("flamants");D.roseaux=30;avant()}
   else if(decor==="etang"){const hz=Y+E*.38,fin=bas+E*.32;
@@ -4156,9 +4197,9 @@ function paysageDecor(W,H,ty,base,decor,sens){
   D.fond=f;
   // Ciel, nuages et voile de lecture
   const c=toileDe(W,H),g=c.getContext("2d"),d=g.createLinearGradient(0,0,0,Y+E*.45);P.ciel.forEach((v,i)=>d.addColorStop([0,.42,.82,1][i],v));g.fillStyle=d;g.fillRect(0,0,W,H);D.ciel=c;
-  const hn=Math.ceil(Y+E*.34),wn=W+160,n1=rvb(P.nua[0]),n2=rvb(P.nua[1]),[sx,sy,se,al]={froid:[330,34,.55,.62],vent:[260,30,.585,.72],pluie:[210,80,.24,.94],gris:[230,70,.33,.85],chaud:[420,26,.57,.5],temp:[190,58,.565,.8]}[ty],hs=Math.ceil(hn/2),ws=Math.ceil(wn/2);
+  const hn=Math.ceil(Y+E*.34),wn=W+160,n1=rvb(P.nua[0]),n2=rvb(P.nua[1]),[sx,sy,se,al]={soir:[330,34,.55,.6],froid:[330,34,.55,.62],vent:[260,30,.585,.72],pluie:[210,80,.24,.94],gris:[230,70,.33,.85],chaud:[420,26,.57,.5],temp:[190,58,.565,.8]}[ty],hs=Math.ceil(hn/2),ws=Math.ceil(wn/2);
   D.nuages=peindre(ws,hs,(a,b,o)=>{const X=a*2,Z=b*2,p=nuee(X/sx+5,Z/sy+2,5),k=pas(se,se+.2,p+.10*pas(.45,.95,Z/hn)-.05);if(k<=0)return;const l=nuee((X+14)/sx+5,(Z-16)/sy+2,5);melR(o,n1,n2,Math.max(0,Math.min(1,.5+(p-l)*4.2)));o[3]=k*al*(1-pas(.86,1,Z/hn))});
-  const yv=Y+E*.15,v=toileDe(8,yv),gv=v.getContext("2d"),vo=gv.createLinearGradient(0,0,0,yv),kv=PAYS_VOILE[ty],fo=({temp:.70,chaud:.66,gris:.64,froid:.52,vent:.56,pluie:.45})[ty];vo.addColorStop(0,`rgba(${kv},.46)`);vo.addColorStop(.5,`rgba(${kv},.48)`);vo.addColorStop(Y*.90/yv,`rgba(${kv},${fo})`);vo.addColorStop(Y*.99/yv,`rgba(${kv},${fo*.92})`);vo.addColorStop(1,`rgba(${kv},0)`);gv.fillStyle=vo;gv.fillRect(0,0,8,yv);D.yv=yv;D.voile=v;
+  const yv=Y+E*.15,v=toileDe(8,yv),gv=v.getContext("2d"),vo=gv.createLinearGradient(0,0,0,yv),kv=PAYS_VOILE[ty],fo=({soir:.52,temp:.70,chaud:.66,gris:.64,froid:.52,vent:.56,pluie:.45})[ty];vo.addColorStop(0,`rgba(${kv},.46)`);vo.addColorStop(.5,`rgba(${kv},.48)`);vo.addColorStop(Y*.90/yv,`rgba(${kv},${fo})`);vo.addColorStop(Y*.99/yv,`rgba(${kv},${fo*.92})`);vo.addColorStop(1,`rgba(${kv},0)`);gv.fillStyle=vo;gv.fillRect(0,0,8,yv);D.yv=yv;D.voile=v;
   return D}
 function paysage(x,W,H,ty,t,base,souffle,decor){
   const cle=[W,H,ty,Math.round(base),decor].join(),D=PAYS_VU[cle]||(PAYS_VU[cle]=paysageDecor(W,H,ty,base,decor)),P=D.P,Y=D.Y,E=D.E,T=t||0,mistral=ty==="vent"||souffle;let r=4711;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
