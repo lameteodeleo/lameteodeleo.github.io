@@ -121,12 +121,15 @@ jobs:
         timeout-minutes: 15
         run: |
           essai() { for n in 1 2 3; do timeout "$1" bash -c "$2" && return 0; echo "Essai $n raté, nouvel essai dans 15 s"; sleep 15; done; return 1; }
-          essai 180 "npm install --no-save --no-audit --no-fund playwright-core@1.49.1"
-          command -v ffmpeg >/dev/null || essai 300 "sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg"
+          essai 60 "npm install --no-save --no-audit --no-fund playwright-core@1.49.1"
+          # Installation bornée : connexion abandonnée après 12 s sans réponse, vrai arrêt du programme bloqué avant chaque nouvel essai
+          O="-o Acquire::http::Timeout=12 -o Acquire::https::Timeout=12 -o Acquire::Retries=2 -o Acquire::ForceIPv4=true -o DPkg::Lock::Timeout=40"
+          apti() { t=$1; e=$2; shift 2; for n in $(seq $e); do sudo timeout -k 5 $t apt-get $O install -y -qq "$@" >/dev/null 2>&1 && return 0; echo "Installation de $1 : essai $n raté"; sudo pkill -9 -x apt-get || true; sudo pkill -9 -f lib/apt/methods || true; sudo dpkg --configure -a >/dev/null 2>&1 || true; sudo timeout -k 5 60 apt-get $O update -qq >/dev/null 2>&1 || true; done; return 1; }
+          command -v ffmpeg >/dev/null || apti 100 4 ffmpeg
           # Instruments pour la musique du Reel (banque de sons libre) ; en cas d'échec, le Reel part en silence
-          essai 240 "sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq fluidsynth fluid-soundfont-gm musescore-general-soundfont >/dev/null 2>&1)" || echo "Instruments indisponibles"
+          apti 100 2 fluidsynth fluid-soundfont-gm musescore-general-soundfont || echo "Instruments indisponibles"
           # Dictionnaire français pour la vérification d'orthographe (un échec ici ne bloque rien)
-          essai 180 "sudo apt-get install -y -qq hunspell hunspell-fr whois >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq hunspell hunspell-fr whois >/dev/null 2>&1)" || echo "Dictionnaire indisponible"
+          apti 45 1 hunspell hunspell-fr whois || echo "Dictionnaire indisponible"
           google-chrome --version
       # Le carnet : ce que le robot a déjà publié (jour, type, réseau), gardé d'un passage à l'autre pour éviter les doublons
       - name: Reprendre le carnet des publications
