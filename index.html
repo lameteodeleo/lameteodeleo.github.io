@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-F6YOni5fz12RoRh/d7f+NWH9UWP8LWW5j2nxM/qi3U0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-podd9YzTLd2OD/cunJL1GnHH2ueV1M24SGP/JhoUTm8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3730,7 +3730,7 @@ function controleSoir(J,S,leg){
   const nu=o.nu,eau=mouilleB(o);
   if(["temp","froid","vent","chaud"].includes(S.ciel)&&eau&&o.d[6]>=5)G.push("soleil dessiné alors qu'il pleut "+o.d[6]+" mm à "+S.nom);
   if(["temp","froid","vent"].includes(S.ciel)&&nu>=.85&&!o.m.plNuit)G.push("soleil dessiné sous un ciel couvert à "+S.nom);
-  if(S.ciel==="gris"&&nu<=.3&&!eau)G.push("ciel gris dessiné alors qu'il fait beau à "+S.nom);
+  if(S.ciel==="gris"&&nu<=.3&&!eau&&!(quoi==="froid"&&/brouillard/i.test(o.m.ico||"")))G.push("ciel gris dessiné alors qu'il fait beau à "+S.nom);
   if(S.ciel==="pluie"&&!(o.d[6]>=.5))G.push("pluie dessinée sans pluie prévue à "+S.nom);
   const mot=S.mot.replace(/\n/g," ");
   if(MOTS_SOLEIL.test(mot)&&!/soleil dans le cœur/.test(mot)&&(nu>=.75||eau))G.push("« "+mot+" » sans soleil prévu");
@@ -3982,6 +3982,8 @@ function assemblerMP4(W,H,fps,images,avcC){
 }
 /* L'accroche du Reel : le chiffre le plus marquant du jour, mais jamais le même type deux jours de suite
    (sauf vigilance ou chiffre exceptionnel), pour que la grille Instagram reste variée */
+// Plus forte rafale prévue dans le 13 : dès 80 km/h, un jour de vent, elle reste le sujet du soir et la légende la donne
+const maxRaf13=J=>Math.max(...COMMUNES.filter(c=>c.dep==="13").map(c=>meteo(c,st.scen,J).raf));
 function choixAccroche(J,R,al){
   // Le Reel résume tout le 13 (communes des Bouches-du-Rhône seulement), jamais une ou deux communes :
   // valeur du milieu des communes pour la température et le vent ; pour la pluie, au moins un tiers des communes concernées
@@ -4007,7 +4009,7 @@ function choixAccroche(J,R,al){
   else{const L=hookCand(R);hook=L[0];
     // On compare avec l'accroche vraiment choisie la veille (même calcul, de proche en proche), pas avec un nouveau calcul brut
     let hier=null;try{const HP=new URLSearchParams(location.search).get("hier");if(J===1&&HP)hier=HP;else if(J>=1){const Rh=bilanDep(J-1);hier=choixAccroche(J-1,Rh,Rh.al).t}}catch(e){}
-    const marquant=SOIR_V&&((hook.t==="vent"&&hook.n>=65)||(hook.t==="pluie"&&hook.n>=4)||(hook.t==="froid"&&hook.n<=-2)||(hook.t==="chaud"&&hook.n>=34));   // la commune, le décor et la phrase changent déjà chaque soir : un temps marquant garde sa place
+    const marquant=SOIR_V&&((hook.t==="vent"&&(hook.n>=65||maxRaf13(J)>=80))||(hook.t==="pluie"&&hook.n>=4)||(hook.t==="froid"&&hook.n<=-2)||(hook.t==="chaud"&&hook.n>=34));   // la commune, le décor et la phrase changent déjà chaque soir : un temps marquant garde sa place
     if(hier&&hook.t===hier&&!hook.fort&&!marquant){const autre=L.find(h=>h.t!==hier);if(autre)hook=autre}}
   return hook}
 /* Le podium du Reel : les 3 communes du 13 les plus marquantes pour le thème de l'accroche, avec des formulations soignées */
@@ -4239,7 +4241,7 @@ function soirPlan(J,h,R){const P=podiumDe(J,h,R,true);if(!P||R.dom==="neige")ret
   let k=0;if(!h.fort&&SOIR_RECENTS.length){const vu=SOIR_RECENTS.slice(0,4),dh=decorDe(SOIR_RECENTS[0]),libres=[0,1,2].filter(i=>!vu.includes(P.L[i].nom));k=libres.find(i=>decorDe(P.L[i].nom)!==dh)??libres[0]??0}
   const o=P.L[k],c=COMMUNES.find(c=>c.n===o.nom),m=meteo(c,st.scen,J),ty=soirType(h)==="temp"&&o.v>=30?"chaud":soirType(h),d=dayDate(J),md=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const nu=nuagesJour(o.nom,J),i0=m.ico||m.type,mouille=/pluie|averses|orage/i.test(i0)&&!m.plNuit,
-    ciel=ty!=="pluie"&&mouille?(m.pl>=5||/orage/i.test(i0)?"pluie":"gris"):ty!=="pluie"&&nu!=null&&nu>=.75?"gris":soirCiel(ty,i0),q={sec:m.pl<1&&!(m.prob>=50),calme:m.raf<45,gris:ciel==="gris"||ciel==="pluie",jour:d.getDay()};
+    ciel=ty!=="pluie"&&mouille?(m.pl>=5||/orage/i.test(i0)?"pluie":"gris"):ty!=="pluie"&&nu!=null&&nu>=.75?"gris":nu!=null&&nu<=.3&&!mouille&&!(ty==="froid"&&/brouillard/i.test(i0))?ty:soirCiel(ty,i0),q={sec:m.pl<1&&!(m.prob>=50),calme:m.raf<45,gris:ciel==="gris"||ciel==="pluie",jour:d.getDay()};
   const V=SOIR_LEO[ty].filter(([f])=>f(m,o.v,q)),pr=V.filter(e=>!e[2]),L=(pr.length?pr:V).map(e=>e[1]),mot=SOIR_FETES[md]||L[Math.floor(d.getTime()/864e5)%L.length];
   const M=COMMUNES.filter(c=>c.dep==="13").map(c=>meteo(c,st.scen,J)),med=f=>Math.round(mediane(M.map(f)));
   return {ty,ciel,nom:o.nom,txt:ty==="vent"?Math.round(o.b)+"\u00a0km/h":o.txt.replace(",0",""),qual:SOIR_MOT[ty==="temp"&&o.v>=24?"chaud":ty][k||(P.L[0].v===P.L[1].v&&P.L[0].b===P.L[1].b)?1:0],decor:decorDe(o.nom),souffle:m.raf>=50,mot,min:med(m=>m.min),max:med(m=>m.max),J,d}}
@@ -4251,7 +4253,7 @@ function imageSoir(J){
 function soirLegende(S,R,fb,fete,tags){const em={froid:"❄️",vent:"💨",pluie:"🌧️",chaud:"🔥",temp:S.ciel==="gris"?"☁️":"🌤️"}[S.ty],vj=R.vj?"⚠️ "+R.vj+(R.vjH?" "+R.vjH:"")+" sur les Bouches-du-Rhône : soyez attentifs.\n\n":"";
   const [quoi,rang]=S.qual.split(", "),dem=S.J===1?"demain ":"",lig=S.ty==="vent"||S.ty==="pluie"?quoi+(dem?" demain":""):S.ty==="froid"?dem+quoi:dem?"demain après-midi":quoi;
   const q={froid:"Et chez vous, ça pique aussi le matin ? Dites-nous votre commune 👇",vent:"Et chez vous, ça souffle fort ? Dites-nous votre commune 👇",pluie:"Plutôt parapluie ou plutôt canapé ? Dites-le en commentaire 👇",chaud:"Plutôt plage ou plutôt sieste au frais ? Dites-le en commentaire 👇",temp:"Et chez vous, quel est le programme ? Dites-le en commentaire 👇"}[S.ty];
-  return vj+em+" "+S.nom+" : "+S.txt.replace("-","\u2212")+" "+lig+", "+rang+".\n\n"+cap(fmt(S.d))+" dans le 13 : en moyenne "+moins(S.min)+"° le matin et "+moins(S.max)+"° l'après-midi.\n\n"+q+"\n\n"+fete+(fb?"":"💬 Vous connaissez quelqu'un "+aC(S.nom)+" ? Envoyez-lui ce Reel.\n")+"📍 Votre commune, heure par heure : "+(fb?"https://lameteodeleo.fr":"lien en bio.")+(S.d.getDay()===1?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags}
+  return vj+em+" "+S.nom+" : "+S.txt.replace("-","\u2212")+" "+lig+", "+rang+".\n\n"+cap(fmt(S.d))+" dans le 13 : "+(R.titre||"").replace(/^./,c=>c.toLowerCase())+(maxRaf13(S.J)>=60&&S.ty!=="vent"?", rafales jusqu'à "+maxRaf13(S.J)+" km/h":"")+". En moyenne, "+moins(S.min)+"° le matin et "+moins(S.max)+"° l'après-midi.\n\n"+q+"\n\n"+fete+(fb?"":"💬 Vous connaissez quelqu'un "+aC(S.nom)+" ? Envoyez-lui ce Reel.\n")+"📍 Votre commune, heure par heure : "+(fb?"https://lameteodeleo.fr":"lien en bio.")+(S.d.getDay()===1?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags}
 /* Fêtes dans le Reel du soir : le 17, l'annonce ; le 18, le lancement du Défi de Noël ; du 19 au 23, le compte à rebours.
    Le Reel montre demain : le compte à rebours part du jour affiché (Reel du 19 sur dimanche 20 : « J-5 avant Noël »).
    Jamais en vigilance orange ou rouge. */
