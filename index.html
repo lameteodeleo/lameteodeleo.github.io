@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-YqoE29he5TthvQSS3demToUVBjFIYxKNUZ/SE9QzGgU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-aeCI4ZgpmSwByC/C7/thb3mnswW1shdOVV5nnWm+Sp8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3632,9 +3632,41 @@ function slideFin(j){
 /* Instagram accepte 5 hashtags au plus : le sujet, le lieu, le temps du jour, la commune du podium, puis les grandes villes s'il reste de la place */
 const TAG_TEMPS={mistral:"#mistral",vent:"#vent",pluie:"#pluie",orage:"#orage",neige:"#neige",gel:"#gel",brouillard:"#brouillard",chaleur:"#canicule",soleil:"#soleil"};
 let STORY_AUTO=null;   // "instagram" ou "facebook" quand le robot publie la story
+/* Story du matin accordée au Reel et à l'image du soir : même décor de Provence, le ciel du jour, les six secteurs, le sourire.
+   À l'essai : ?storyv=1 pour la voir. En vigilance orange ou rouge, l'ancienne story sobre reste en place. */
+const STORY_V=(()=>{try{return new URLSearchParams(location.search).get("storyv")==="1"}catch(e){return false}})();
+function storyDecor(cv,x,J,RS){
+  const W=1080,H=1920,d=dayDate(J),M=COMMUNES.filter(c=>c.dep==="13").map(c=>meteo(c,st.scen,J)),med=f=>mediane(M.map(f)),ico=RS.ico||RS.dom||"",raf=RS.vent&&RS.vent.m?RS.vent.m.raf:0;
+  const ty=/pluie|averses|orage|bruine/i.test(ico)?"pluie":/mistral|vent/i.test(ico)?"vent":med(m=>m.max)>=32?"chaud":/couvert|brouillard|neige/i.test(ico)?"gris":med(m=>m.min)<=3?"froid":"temp";
+  const L=["victoire","calanques","camargue","alpilles","etang","garlaban","durance"],decor=L[(Math.floor(d.getTime()/864e5)*3)%7],Y=970;
+  paysage(x,W,H,ty,null,Y,ty==="vent",decor);
+  const kv=PAYS_VOILE[ty],ks=rvb(PAYS[ty].arbre).map(v=>Math.round(v*.72)).join(),v=x.createLinearGradient(0,1430,0,H);v.addColorStop(0,`rgba(${ks},0)`);v.addColorStop(.24,`rgba(${ks},.52)`);v.addColorStop(1,`rgba(${ks},.7)`);x.fillStyle=v;x.fillRect(0,1430,W,H-1430);
+  const c=(t,y,max,ta,po,pol,col)=>{ajuste(x,t,max,ta,po,pol);x.fillStyle=col;x.textAlign="center";x.shadowColor=`rgba(${kv},.75)`;x.shadowBlur=22;x.fillText(t,W/2,y);x.shadowBlur=0;x.textAlign="left"};
+  c("Aujourd'hui · "+cap(fmt(d)),300,W-140,42,"800",FB,"#FFE08A");
+  c(RS.titre||"Le temps du jour",385,W-120,76,"800",FD,"#fff");
+  // Vigilance jaune, direction du vent, retour de la pluie : les mêmes informations qu'avant, sous le titre
+  const vj=RS.vj,sv=(()=>{try{const m=RS.vent&&RS.vent.m;if(!m||(vj&&!/vent/i.test(vj))||!(m.raf>=60||/mistral|vent/.test(RS.ico+" "+RS.dom)))return null;const de=m.deg==null?"":dirVentDe(m.deg);return "Rafales"+(de&&de!=="variable"?" "+de:"")+" jusqu'à "+m.raf+" km/h"}catch(e){return null}})(),sm=RS.moment&&RS.moment.soir?RS.moment.sous.replace(/\.$/,""):null;
+  let y=446;for(const t of (sm?[vj?null:sv,sm]:[sv]).filter(Boolean)){c(t,y,W-140,38,"700",FB,"#fff");y+=50}
+  if(vj){const h=(()=>{try{const h=vigJaune13H(J);return h&&h!=="en cours"&&h!=="toute la journée"?" "+h.replace(/^à partir de /,"dès "):""}catch(e){return ""}})(),t="⚠ "+vj+h;x.font="800 34px "+FB;const w=Math.min(940,x.measureText(t).width+60);x.fillStyle="#FFD43B";rr(x,(W-w)/2,y-34,w,62,31);x.fill();x.fillStyle=B.ink;ajuste(x,t,w-56,34,"800",FB);x.textAlign="center";x.fillText(t,W/2,y+8);x.textAlign="left";y+=62}
+  // Les six secteurs dans un seul panneau, avec des colonnes nommées
+  const y0=y-6,pas=74,hp=6*pas+66;x.fillStyle=`rgba(${kv},.62)`;rr(x,60,y0,W-120,hp,34);x.fill();
+  x.fillStyle="#FFE08A";x.font="700 30px "+FB;x.textAlign="right";x.fillText("matin",790,y0+42);x.fillText("après-midi",984,y0+42);x.textAlign="left";
+  ORDRE.forEach((k,i)=>{const m=bilanSecteur(k,J),b=y0+54+i*pas;if(i){x.fillStyle="rgba(255,255,255,.14)";x.fillRect(96,b,W-192,1.5)}
+    cIcon(x,m.ico||m.type,92,b+9,56,true);x.fillStyle="#fff";ajuste(x,SECTEURS[k].n,500,38,"700",FB);x.fillText(SECTEURS[k].n,172,b+50);
+    x.textAlign="right";x.font="700 40px "+FB;x.globalAlpha=.88;x.fillText(moins(m.min)+"°",790,b+51);x.globalAlpha=1;x.font="800 48px "+FB;x.fillText(moins(m.max)+"°",984,b+53);x.textAlign="left"});
+  // Le sourire du jour, à même le paysage
+  const cm=COMMUNES[idx("Marseille")],txt=motStory(cm,mSecteurMc(meteo(cm,st.scen,J),J),J).replace(/(^|\s)-(?=\d)/g,"$1\u2212");
+  c("Le sourire du jour",1558,W-200,34,"800",FB,"#FFE08A");
+  let f=46,li;do{x.font="800 "+f+"px "+FD;li=[""];for(const m of txt.split(" ")){const t=(li[li.length-1]+" "+m).trim();if(x.measureText(t).width>W-190)li.push(m);else li[li.length-1]=t}f-=2}while(li.length>3&&f>30);f+=2;
+  if(li.length>1){let max=W-190,best=li;for(let m=max;m>420;m-=20){const q=[""];for(const w of txt.split(" ")){const t=(q[q.length-1]+" "+w).trim();if(x.measureText(t).width>m)q.push(w);else q[q.length-1]=t}if(q.length>li.length)break;best=q}li=best}   // lignes équilibrées : pas de mot seul
+  li.forEach((t,i)=>c(t,1618+i*f*1.18,W-160,f,"800",FD,"#fff"));
+  const df=(()=>{try{const D=defiDuJour();return D&&isoJ(D.now)<=D.ferme?(D.k==="noel"?"🎄 Défi de Noël":"🎆 Défi du Nouvel An"):null}catch(e){return null}})(),yb=1618+li.length*f*1.18+34;
+  c((df||"Votre commune")+" : "+(STORY_AUTO==="facebook"?"lameteodeleo.fr":"lien en bio"),yb,W-160,38,"800",FB,"#FFE08A");
+  return cv}
 function slideStory(){
   const cv=document.createElement("canvas");cv.width=1080;cv.height=1920;const x=cv.getContext("2d");
   const J=postJour, RS=bilanDep(J), al=RS.al;
+  if(STORY_V&&!al)return storyDecor(cv,x,J,RS);
   x.fillStyle=al?CA(al).fort:B.ink;x.fillRect(0,0,1080,1920);
   drawMark(x,135,190,130,true);
   logoCanvas(x,230,210,70,B.white,al?B.white:B.sun);
