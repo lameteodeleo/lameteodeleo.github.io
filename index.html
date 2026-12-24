@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-NpcOxWali4Stt/B9JZVH/xS8dWUMn+STxzTkpwL2L64=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-bzr5yMavmR782BhpI7eSU0ih1wYblkdbWPutnxjuLjk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1867,7 +1867,11 @@ function motBrut(c,m,jour,demain,dc=0){
     return (/^[àÀ]$/.test(p)?(mj?"Au":"au"):(mj?"Du":"du")).replace(/u$/,L?"ux":"u").replace(/^([Dd])ux$/,"$1es")+" "+r};
   const remplir=t=>t.replace(/(^|[^\p{L}])([àÀ]|[dD]e|[sS]ur) \{v\}/gu,(x,a,p)=>a+art(p,c.n)).replace(/\{v\}/g,c.n).replace(/\{max\}/g,m.max).replace(/\{min\}/g,m.min).replace(/\{raf\}/g,m.raf).replace(/\{pl\}/g,String(m.pl>=10?Math.round(m.pl):m.pl).replace(".",",")).replace(/\{amp\}/g,m.max-m.min).replace(/\{res\}/g,m.feel);
   const ex=extreme(m)&&extreme(m).filter(pasDemain); if(ex&&ex.length) return remplir(ex[(jourN+h+dc)%ex.length]);
-  const cle=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"), ca=CALENDRIER[cle];
+  const cle=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"), ca=(L=>{if(!L)return L;
+    // Les vœux restent vrais avec le temps du jour : pas de « marche digestive » ni de « ciel reposé » sous le vent ou la pluie
+    const vent=m.raf>=50, mouille=/pluie|averse|orage|neige/.test(m.type+(m.ico||""));
+    if(cle==="12-25")return mouille?null:vent?["Joyeux Noël ! À {v}, {max}° et du "+(m.type==="mistral"?"mistral":"vent")+"\u00a0: gardez une main pour le chapeau."]:L.filter(t=>!/mistral/.test(t));
+    return vent||mouille?L.filter(t=>!/reposé/.test(t)):L})(CALENDRIER[cle]);
   if(ca&&!["orage","neige"].includes(m.type)&&ca.every(pasDemain)) return remplir(ca[(jourN+h+dc)%ca.length]);
   if(tirage%31===7&&pasDemain(RARES[(jourN+h+dc)%RARES.length])) return remplir(RARES[(jourN+h+dc)%RARES.length]);
   // Saison et direction du vent : on ne garde que les phrases vraies aujourd'hui
