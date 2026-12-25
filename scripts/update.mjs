@@ -1098,7 +1098,7 @@ await writeFile("site/data/meteo.json", JSON.stringify({
   mer: laMer,
   fiabilite,
   reglage: REGLAGE,
-  communes: ok.map(({ n, s, dep, cote, lat, lon, cur, d, h, n24, hs, hier }) => ({ n, s, dep, cote, lat: r1x(lat), lon: r1x(lon), cur, d, h, n24, ...(hs ? { hs } : {}), ...(hier ? { hier } : {}) }))
+  communes: ok.map(({ n, s, dep, cote, lat, lon, cur, d, h, n24, hs, hier, rj }) => ({ n, s, dep, cote, lat: r1x(lat), lon: r1x(lon), cur, d, h, n24, ...(rj ? { rj } : {}), ...(hs ? { hs } : {}), ...(hier ? { hier } : {}) }))
 }));
 function r1x(v) { return Math.round(v * 1000) / 1000; }
 // Copie tous les fichiers de l'app (tout sauf les outils et le dossier « site » lui-même)
