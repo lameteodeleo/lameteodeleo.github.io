@@ -946,7 +946,7 @@ const liste = await communes();
 // Heure réelle des prévisions affichées (et non celle de la mise en ligne)
 let DATE_DONNEES = new Date();
 const jourParis = d => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
-const reprendre = (x, a) => { x.cur = a.cur; x.d = a.d; x.h = a.h; x.n24 = a.n24; x.hs = a.hs; x.hier = a.hier; x.mf = 1; x.dejaRegle = 1; };
+const reprendre = (x, a) => { x.cur = a.cur; x.d = a.d; x.h = a.h; x.n24 = a.n24; x.rj = a.rj; x.hs = a.hs; x.hier = a.hier; x.mf = 1; x.dejaRegle = 1; };
 // Simple modification de l'app (push) : on garde les prévisions déjà en ligne si elles ont moins de 2 h 30 et datent d'aujourd'hui,
 // sans rien redemander à Open-Meteo (quota journalier). Les mises à jour programmées, elles, les renouvellent.
 let REPRIS = null;
@@ -1107,4 +1107,5 @@ for (const f of await readdir(".")) if (!EXCLUS.has(f)) await cp(f, "site/" + f,
 await bonus("Adresses courtes des partages", () => pagesCourtes(liste));
 const nbPages = await bonus("Pages des communes", () => pagesCommunes(ok, vig));
 if (nbPages) console.log(`Pages pour Google : ${nbPages} adresses dans le plan du site`);
+{ const c13 = ok.filter(x => x.dep === "13" && x.rj && x.d[1]); if (c13.length) console.log(`Rafales demain dans le 13 : ${Math.max(...c13.map(x => x.rj[1] ?? 0))} km/h de 6 h à 22 h, ${Math.max(...c13.map(x => x.d[1][4]))} km/h sur 24 h (${c13.length} communes)`); else console.log("::warning::Rafales de la journée absentes."); }
 console.log(`Site prêt : ${ok.length} communes, prévisions du ${DATE_DONNEES.toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`);
