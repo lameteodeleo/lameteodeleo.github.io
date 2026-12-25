@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-+xg/bo2d1WtG3JqYiUbI9qnyCSoaKwU42UJRy5TjQ4k=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-tQUdG3DHEnUbzg667GsTrQGvk1VFByqjtOWNyaiE0kg=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1656,10 +1656,8 @@ const CONTEXTE=[
   "Mistral à {raf} km/h à {v}. N'ouvrez pas le parasol, vous ne le reverrez plus.",
   "{raf} km/h de mistral à {v}. Les portes claquent, sans que personne soit fâché."]},
  {si:(m,d)=>m.type==="mistral"&&m.raf<70, p:[
-  "Mistral à {v}. Le ciel sera bleu, le nez sera rouge.",
-  "Le mistral souffle sur {v}. Gratuit, efficace : le meilleur sèche-linge de Provence.",
-  "Mistral sur {v}. Il chasse les nuages, mais pas le froid.",
-  "Le mistral est de sortie à {v}. Ciel lavé, coiffure envolée."]},
+  "Mistral à {v}. Ciel bleu et nez rouge : très assorti.",
+  "Le mistral souffle sur {v}. Votre sèche-cheveux peut se reposer."]},
  {si:(m,d)=>(m.ico==="couvert")&&m.max>=12, p:[
   "Ciel couvert sur {v}, mais {max}° quand même. Le soleil fait du télétravail aujourd'hui.",
   "Tout gris à {v}, {max}° au mieux. Le soleil est en réunion, il rappellera.",
@@ -1671,23 +1669,17 @@ const CONTEXTE=[
   "{max}° et du soleil à {v}. L'hiver s'est trompé d'adresse.",
   "Soleil et {max}° à {v}. Au portemanteau, votre gros manteau boude."]},
  {si:(m,d)=>m.type==="soleil"&&m.min<=2, p:[
-  "{min}° au lever du jour à {v}, puis grand soleil. Le matin pique, l'après-midi se fait pardonner.",
-  "À {v}, {min}° à l'aube et un ciel tout bleu. Le soleil est là, il lui faut juste le temps de chauffer.",
-  "{min}° au réveil à {v}, puis un ciel sans nuage. Le pare-brise gratte, le soleil console.",
-  "Ciel bleu sur {v} après {min}° au lever. Le froid du matin, la lumière de l'après-midi."]},
+  "{min}° au lever à {v}, puis grand soleil. Patience, ça vaut le coup.",
+  "À {v}, {min}° au réveil sous un ciel bleu. Joli, mais ne vous laissez pas avoir."]},
  {si:(m,d)=>m.type==="mistral"&&m.feel!=null&&m.max-m.feel>=4, p:[
-  "{max}° au thermomètre, {res}° ressentis à {v}. Le mistral prélève sa commission.",
-  "À {v}, le thermomètre dit {max}°, le mistral dit {res}°. Croyez le mistral.",
-  "{max}° affichés, {res}° ressentis à {v}. La différence s'appelle {raf} km/h de rafales.",
-  "À {v}, {max}° sur le papier, {res}° sur le nez. Le mistral ne lit pas les thermomètres."]},
+  "{max}° affichés, {res}° ressentis à {v}. Le mistral garde la monnaie.",
+  "À {v}, le thermomètre dit {max}°, votre nez dit {res}°. Croyez votre nez."]},
  {si:(m,d)=>m.type==="vent"&&m.feel!=null&&m.max-m.feel>=4, p:[
-  "{max}° au thermomètre, {res}° ressentis à {v}. Le vent se sert au passage.",
-  "À {v}, le thermomètre dit {max}°, le vent dit {res}°. Croyez le vent.",
-  "{max}° affichés, {res}° ressentis à {v}. Le col remonté n'est pas une coquetterie."]},
+  "{max}° à {v}, mais {res}° sur la peau. Le vent triche.",
+  "{res}° ressentis à {v}. Fermez ce manteau, personne ne regarde."]},
  {si:(m,d)=>m.type==="pluie"&&m.pl>=15, p:[
-  "{pl} mm de pluie attendus à {v}. Les jardins disent merci, les chaussures un peu moins.",
-  "{pl} mm sur {v}. Ce n'est plus une averse, c'est un arrosage complet.",
-  "{pl} mm prévus à {v}. Les nappes phréatiques font le plein, les bottes aussi."]},
+  "{pl} mm attendus à {v}. Les jardins sont ravis, vos baskets moins.",
+  "{pl} mm prévus à {v}. Ce n'est plus une averse, c'est une douche."]},
  {si:(m,d)=>m.type==="soleil"&&d.getDay()===1, p:[
   "Lundi et grand soleil à {v}. La semaine commence mieux que prévu.",
   "Un lundi à {max}° sous le soleil de {v}. Même le réveil a sonné moins fort.",
