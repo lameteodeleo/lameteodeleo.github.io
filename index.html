@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-4iSIelqFQg/hj1mvW1LryvkJG64MmRQ+NtXkvx7P6kk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-8whOkq/rLd9ZoOZxPGvB7hiZBd56+UyG0OMVWbrPwI8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1203,36 +1203,22 @@ const BANQUE={
   "Orages sur {v}. Le ciel fait du bruit, mais on peut lui tenir tête en restant à l'abri.",
   "[e]Orage d'été sur {v}. Après la chaleur, la grosse averse : ça rafraîchit, mais prudence."],
  gel:[
-  "{v} : {min}° au réveil. Le dégivrage des pare-brise ouvre de bonne heure.",
-  "{v} : {min}°. Le grattoir est, comme toujours, dans l'autre voiture.",
-  "{v} : gelée matinale. Les doigts sont priés de rester dans les poches.",
-  "{v} : {min}° au lever du jour. En Provence, on appelle ça le pôle Nord.",
-  "{v} : gel. Le café n'est plus une boisson, c'est un chauffage d'appoint.",
-  "{v} : {min}°. La couette a déposé une demande de prolongation.",
-  "{v} : froid sec. Le soleil brille, mais à titre purement décoratif.",
-  "{v} : {min}° au petit jour. Les plantes fragiles réclament un voile, et vite.",
-  "{v} : gelée blanche. Le jardin a mis du sucre glace.",
-  "{v} : {min}°. Le chat refuse de sortir : sa décision est irrévocable.",
-  "{v} : ça gèle. La buée sort de la bouche, les mains restent au chaud.",
-  "{v} : {min}° dehors. Le thermostat reçoit beaucoup de visites.",
-  "{v} : gel. Les flaques sont devenues des patinoires, en plus petit.",
-  "{v} : froid vif, {min}°. Le bonnet est obligatoire, l'élégance facultative.",
-  "Gelée au réveil à {v}, {min}°. Le pare-brise s'est déguisé en vitre dépolie.",
-  "À {v}, {min}° au petit matin. Les doigts réclament des gants, et vite.",
-  "{min}° sur {v} au lever du jour. Les toits sont blancs, sans une goutte de neige.",
-  "À {v}, gel matinal. Le café chaud devient une mission de première importance.",
-  "Gelée sur {v}. Les jardins ont mis leur manteau de givre, juste pour la photo.",
-  "À {v}, {min}° au réveil. Sortir la voiture prend cinq minutes de plus : prévoyez-les.",
-  "Froid piquant sur {v}. Les buées de respiration font des petits nuages ambulants.",
-  "À {v}, ça pique le matin, {min}°. L'après-midi, {max}° : tout va mieux.",
-  "Gel à {v}. Les plantes fragiles apprécieront un voile, comme un pull pour les feuilles.",
-  "À {v}, matin glacé. Les trottoirs à l'ombre peuvent glisser : prudence.",
-  "{min}° à {v} au petit jour. Le chat refuse catégoriquement de sortir.",
-  "À {v}, gelée blanche. Les champs ont l'air saupoudrés de sucre glace.",
-  "Matin froid sur {v}. La couette défend son territoire avec acharnement.",
-  "À {v}, {min}° au lever. Le soleil arrive, mais il lui faut un peu de temps pour chauffer.",
-  "[h]Gel sur {v}. Le grattoir et l'écharpe sont les héros de la matinée.",
-  "[h]À {v}, {min}° au réveil. Le chauffage et le bonnet travaillent main dans la main."],
+  "{v} : {min}°. Votre pare-brise a besoin d'un câlin. Ou d'un grattoir.",
+  "À {v}, il fait froid. La couette refuse de vous laisser partir.",
+  "{v} : gel. Vos orteils demandent des chaussettes, et vite.",
+  "À {v}, {min}°. Le nez rouge est à la mode.",
+  "{v} : il fait froid. Deux pulls ? Personne ne vous jugera.",
+  "À {v}, gel. Sortez doucement, le sol peut faire des glissades.",
+  "{v} : {min}°. Le chauffage devient votre meilleur ami.",
+  "À {v}, il fait froid. Les mains dans les poches, c'est permis.",
+  "{v} : gel. Pensez aux plantes, elles n'ont pas de manteau.",
+  "À {v}, {min}°. La tasse chaude sert d'abord à réchauffer les doigts.",
+  "{v} : il fait froid. Le chien veut une promenade très courte.",
+  "À {v}, gel. La serrure de la voiture fait la grève.",
+  "{v} : {min}°. Sortir du lit mérite une médaille.",
+  "À {v}, il fait froid. Une soupe bien chaude, voilà une bonne idée.",
+  "{v} : gel. Une petite assiette d'eau dehors aidera les oiseaux.",
+  "À {v}, {min}°. Vos lunettes s'embuent dès la porte du magasin."],
  brouillard:[
   "{v} : brouillard dense. La commune existe toujours, nous avons vérifié.",
   "{v} : brouillard. On ne voit pas à cent mètres, le soleil non plus.",
