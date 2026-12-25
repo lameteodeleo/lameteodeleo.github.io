@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-DVNl+PncpYrv3LGFCFQTfQjPO2tZeBUl6IlNpmeJBco=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-h2F4zlcGfMUNC+NWVYIAPzi6SQl8SbpBF62TPLX28j0=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1027,7 +1027,7 @@ const SMALL={wind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
    {v} = commune, {max} / {min} = températures, {raf} = rafales en km/h, {pl} = pluie en mm.
    Règles du ton : humour bienveillant, références locales, chiffres exacts, jamais de blague en vigilance. */
 // Phrases qui citent un lieu : réservées aux communes concernées
-const LIEUX={victoire:["Aix-en-Provence","Le Tholonet","Beaurecueil","Saint-Antonin-sur-Bayon","Vauvenargues","Puyloubier","Rousset","Châteauneuf-le-Rouge","Meyreuil","Saint-Marc-Jaumegarde"],calanques:["Marseille","Cassis","La Ciotat"],vieuxport:["Marseille"]};
+const LIEUX={victoire:["Aix-en-Provence","Le Tholonet","Beaurecueil","Saint-Antonin-sur-Bayon","Vauvenargues","Puyloubier","Rousset","Châteauneuf-le-Rouge","Meyreuil","Saint-Marc-Jaumegarde"],calanques:["Marseille","Cassis","La Ciotat"],vieuxport:["Marseille"],camargue:["Arles","Saintes-Maries-de-la-Mer","Port-Saint-Louis-du-Rhône"],berre:["Berre-l'Étang","Rognac","Vitrolles","Marignane","Saint-Chamas","Istres","Miramas","Martigues","Saint-Mitre-les-Remparts","Châteauneuf-les-Martigues"]};
 const BANQUE={
  soleil:[
   "Grand soleil à {v}. Au jeu de boules, on discute plus longtemps qu'on ne joue.",
@@ -1114,35 +1114,38 @@ const BANQUE={
   "[e]Quelques nuages sur {v}. Enfin un peu d'ombre gratuite, merci le ciel."],
  mistral:[
   "Mistral à {v}, {raf} km/h. À la pétanque, même le cochonnet cherche un abri.",
-  "{raf} km/h de mistral à {v}. Pour bien pointer, visez la commune d'à côté.",
-  "{raf} km/h de mistral à {v}. Gardez une main pour le chapeau, l'autre pour la baguette.",
-  "[h]Mistral à {v}. Le bonnet bien enfoncé devient la coiffure officielle de la Provence.",
-  "Mistral à {v}. Les cyprès saluent bien bas : en Provence, on est poli.",
-  "Le mistral arrive à {v}. Il descend la vallée du Rhône sans jamais payer le péage.",
-  "Mistral à {v}. En terrasse, la fougasse s'envole avant les olives.",
-  "Mistral sur {v}. Au marché, les olives restent en place. Les nappes provençales visitent la région.",
+  "Mistral à {v}. Votre coiffure a tenu trois secondes. Bel effort.",
+  "{raf} km/h de mistral à {v}. Vous vouliez marcher droit ? Quelle drôle d'idée.",
+  "Mistral à {v}. Le linge sèche en dix minutes. Le retrouver prend plus longtemps.",
+  "Mistral à {v}. Les pigeons marchent : voler, c'est trop compliqué.",
+  "Mistral à {v}. Personne dans les rues, sauf les poubelles en promenade.",
+  "Mistral à {v}. La nappe a pris sa liberté. Elle enverra une carte postale.",
+  "Mistral à {v}. Dos au vent, vous courez comme un champion. Au retour, on en reparle.",
+  "Mistral à {v}. Le journal se lit au vol, page par page.",
+  "Mistral à {v}. Votre photo souvenir : des cheveux, encore des cheveux, un bout de nez.",
+  "Mistral à {v}. Vous parlez, il vous coupe la parole. Aucune politesse.",
+  "{raf} km/h à {v}. « Un petit air », dit le voisin, accroché au platane.",
+  "Mistral à {v}. Votre chapeau est parti. Inutile de courir, il a de l'avance.",
+  "Mistral à {v}. La poubelle du voisin est devant chez vous. Félicitations.",
+  "Mistral à {v}. Gardez les calissons dans leur boîte : un losange, ça vole très bien.",
   "{raf} km/h de mistral à {v}. À ce rythme, l'aïoli monte tout seul.",
-  "Mistral à {v}. Les volets font le tambourin, il ne manque que le galoubet.",
-  "Mistral à {v}. Ici, on ne perd pas son chapeau : on l'offre à la Méditerranée.",
-  "« Ça souffle souvent, à {v} ? » demande un vacancier. On lui montre les cyprès penchés par le mistral.",
-  "{raf} km/h de mistral à {v}. Au Vieux-Port, même les gabians font du surplace.",
-  "Mistral à {v}. Le dicton promet trois, six ou neuf jours. Les anciens rentrent déjà les chaises.",
-  "Mistral à {v}. Dégun dans les rues, sauf les poubelles.",
-  "{raf} km/h de mistral à {v}. Peuchère, la coiffure n'a rien vu venir.",
-  "Mistral à {v}. En provençal, on l'appelle le mangeur de boue. Il ne dit pas non au linge.",
-  "Mistral à {v}. Prenez quelqu'un par le bras : à deux, on tient mieux.",
-  "Mistral à {v}. Le mas provençal lui tourne le dos. Vous avez le droit d'en faire autant.",
-  "{raf} km/h de mistral à {v}. Tout le monde penche du même côté, comme les pins de la garrigue.",
-  "Mistral à {v}. Thym, romarin, garrigue : le vent livre le parfum à domicile.",
-  "[h]Mistral à {v}. Van Gogh attachait son chevalet. Attachez au moins votre écharpe.",
-  "Mistral à {v}. L'étang de Berre fait des vagues : il se prend pour la mer.",
-  "Mistral à {v}. Au Vieux-Port, les mâts tintent si fort qu'on dirait un concert.",
-  "{raf} km/h de mistral à {v}. En Camargue, même les flamants roses rentrent le cou.",
-  "Mistral à {v}. Le taureau de Camargue ne bouge pas. Vous, tenez la rambarde.",
-  "Mistral à {v}. Tenez bien la portière, et la main des petits.",
-  "{raf} km/h de mistral à {v}. « Un petit air », dit le voisin, accroché au platane.",
+  "Mistral sur {v}. Au marché, les olives restent. Les nappes visitent la région.",
+  "Mistral à {v}. Vous avez balayé la terrasse ? Comme c'est mignon.",
+  "Mistral à {v}. Trois, six ou neuf jours, disent les anciens. Bon courage.",
+  "« Ça souffle souvent ? » À {v}, on montre au vacancier les arbres penchés.",
+  "Mistral à {v}. Thym et romarin livrés à domicile. Transport offert.",
+  "Mistral à {v}. Les volets claquent : concert gratuit, sans rappel demandé.",
   "Mistral à {v}. La partie de cartes se joue dedans. Dehors, c'est lui qui distribue.",
-  "Mistral à {v}. Gardez les calissons dans leur boîte : un losange, ça vole très bien."],
+  "Mistral à {v}. Tenez bien la portière, et la main des petits.",
+  "Mistral à {v}. Prenez quelqu'un par le bras : à deux, on tient mieux.",
+  "[h]Mistral à {v}. Le bonnet enfoncé jusqu'au nez devient très chic.",
+  "[h]Mistral à {v}. Le vent se prend pour un congélateur. Il est très convaincant.",
+  "[e]Mistral à {v}. Votre serviette part faire connaissance avec les voisins.",
+  "[e]Mistral à {v}. Ventilateur géant offert. Un seul réglage : au maximum.",
+  "[e]Mistral à {v}. Le parasol a déménagé sans prévenir.",
+  "[vieuxport]{raf} km/h de mistral à {v}. Au Vieux-Port, même les mouettes font du surplace.",
+  "[camargue]{raf} km/h de mistral à {v}. En Camargue, même les flamants roses rentrent le cou.",
+  "[berre]Mistral à {v}. L'étang de Berre fait des vagues : il se prend pour la mer."],
  vent:[
   "{v} : rafales à {raf} km/h. Les chapeaux prennent leur indépendance.",
   "{v} : vent fort. Le brushing est annulé, sans remboursement.",
