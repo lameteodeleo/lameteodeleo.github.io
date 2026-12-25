@@ -1,0 +1,9 @@
+name: Contrôle temporaire badges
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS "https://lameteodeleo.fr/data/suivi.json?$RANDOM" | python3 -c 'import json,sys;d=json.load(sys.stdin);print("MAJ",d["maj"]);[print("JOUR",k,{x:v for x,v in d["j"][k].items() if x.startswith("d-")}) for k in sorted(d["j"]) if k>="2026-12-24"]'
