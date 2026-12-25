@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-TZ9yfm5+t2x1Is5Y55ZzMSDhz3hg2/jOp/4q5aaDlEA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-X+Lv72VTx7ZW90xUXXIcDCxrYM4UtbzHQa3xIZH5GFk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4115,7 +4115,7 @@ function feteReel(){const d=new Date();let md=String(d.getMonth()+1).padStart(2,
   if(md==="12-17")return {k:"annonce",txt:"Surprise demain"};
   if(md==="12-24")return {k:"reveillon",txt:"Joyeux réveillon"};
   if(md==="12-25")return {k:"noel",txt:"Joyeux Noël"};
-  if(md>="12-18"&&md<="12-23"){const j=Math.max(1,25-(+md.slice(3))-SLIDES_J);return {k:md==="12-18"?"lancement":"rappel",j,txt:"J-"+j+" avant Noël"}}
+  if(md>="12-18"&&md<="12-23"){const j=Math.max(1,25-(+md.slice(3)));return {k:md==="12-18"?"lancement":"rappel",j,txt:"J-"+j+" avant Noël"}}
   // Nouvel An : lancement le 26, décompte jusqu'au 30, réveillon le 31, bonne année le 1er
   if(md>="12-26"&&md<="12-30"){const j=Math.max(1,32-(+md.slice(3)));return {k:md==="12-26"?"na-lancement":"na-rappel",j,txt:"J-"+j+" avant le Nouvel An"}}
   if(md==="12-31")return {k:"na-reveillon",txt:"Bon réveillon"};
