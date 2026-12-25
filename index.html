@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-PJbg2s9wv8cSyTKIY/WCb3X5ua+uejG+D8+RqRbeqgA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-4iSIelqFQg/hj1mvW1LryvkJG64MmRQ+NtXkvx7P6kk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1135,34 +1135,22 @@ const BANQUE={
   "[camargue]{raf} km/h de mistral à {v}. En Camargue, même les flamants roses rentrent le cou.",
   "[berre]Mistral à {v}. L'étang de Berre fait des vagues : il se prend pour la mer."],
  vent:[
-  "{v} : rafales à {raf} km/h. Les chapeaux prennent leur indépendance.",
-  "{v} : vent fort. Le brushing est annulé, sans remboursement.",
-  "{v} : {raf} km/h. Le linge sera sec, et peut-être livré chez le voisin.",
-  "{v} : vent soutenu. Les parapluies passent une mauvaise journée.",
-  "{v} : rafales à {raf} km/h. Ce qui n'est pas attaché sera bientôt ailleurs.",
-  "{v} : ça souffle. Les mèches rebelles ont pris le pouvoir.",
-  "{v} : vent à {raf} km/h. Cheveux attachés et idées bien rangées sont recommandés.",
-  "{v} : rafales. Les sacs plastiques ont repris leur migration.",
-  "{v} : {raf} km/h. À vélo, l'aller est un cadeau, le retour une facture.",
-  "{v} : vent fort. Les volets donnent un concert, entrée libre.",
-  "[est]{v} : vent d'est à {raf} km/h. L'air est humide, les cheveux frisent sans rendez-vous.",
-  "[est]{v} : vent d'est. Le linge sèche lentement : il fait de la résistance.",
-  "[sud]{v} : vent du sud à {raf} km/h. Il apporte de la douceur, et parfois un peu de sable.",
-  "[ouest]{v} : vent d'ouest à {raf} km/h. Il arrive de loin, avec ses bagages.",
-  "Vent soutenu sur {v}, rafales à {raf} km/h. Les cheveux longs vont vivre une aventure.",
-  "À {v}, ça souffle à {raf} km/h. Tenez bien vos papiers, et votre chapeau.",
-  "Coup de vent sur {v}. Les éoliennes sont ravies, les chapeaux beaucoup moins.",
-  "Rafales à {raf} km/h sur {v}. Le parapluie risque de se transformer en tulipe.",
-  "À {v}, le vent se lève. Les feuilles mortes changent d'adresse.",
-  "Vent fort à {v}. Le linge séchera vite, s'il reste sur le fil.",
-  "Vent sur {v}. Les fenêtres sifflent une chanson que personne n'a demandée.",
-  "À {v}, rafales à {raf} km/h. Ouvrez les portières avec les deux mains.",
-  "Ça souffle sur {v}. Les nuages défilent en accéléré, comme dans un film.",
-  "À {v}, le vent pousse fort. Les vélos dans le bon sens filent, les autres méditent.",
-  "[est]Vent d'est sur {v}. Il amène souvent de l'humidité : le ciel risque de se charger.",
-  "[est]À {v}, le vent vient de la mer. Les nuages suivent le mouvement.",
-  "[sud]Vent du sud sur {v}. Il apporte de la douceur, et parfois un peu de sable du Sahara.",
-  "[sud]À {v}, vent de sud et air doux. Les voitures blanches risquent de virer beige."],
+  "{v} : du vent. Votre frange a un nouveau projet.",
+  "À {v}, le vent souffle. Les feuilles du voisin arrivent chez vous.",
+  "{v} : vent. Étendre un drap devient un sport d'équipe.",
+  "À {v}, des rafales à {raf} km/h. La porte claque, personne n'avoue.",
+  "{v} : du vent. Votre ticket de caisse voyage sans vous.",
+  "À {v}, le vent souffle. Manger une salade dehors : bon courage.",
+  "{v} : vent. Ouvrir une seule fenêtre, et tous les papiers décollent.",
+  "À {v}, des rafales. La capuche tient trois pas, pas un de plus.",
+  "{v} : du vent. Les cerfs-volants sont ravis.",
+  "À {v}, le vent souffle. Vos cheveux dans la bouche, un grand classique.",
+  "{v} : vent. La poubelle vide part se promener.",
+  "À {v}, des rafales. Parlez plus fort, vos mots s'envolent.",
+  "{v} : du vent. Le balayage de la cour peut attendre.",
+  "À {v}, le vent souffle. À vélo, l'aller est facile. Le retour, on verra.",
+  "{v} : vent. Rentrez les coussins avant qu'ils visitent le quartier.",
+  "À {v}, des rafales à {raf} km/h. Une main sur le chapeau, l'autre sur la porte."],
  pluie:[
   "{v} : il pleut. Votre parapluie est là où vous l'avez oublié.",
   "À {v}, la pluie arrive. Votre linge dehors aussi aimerait le savoir.",
