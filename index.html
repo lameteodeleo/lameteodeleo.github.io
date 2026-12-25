@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-8whOkq/rLd9ZoOZxPGvB7hiZBd56+UyG0OMVWbrPwI8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-/rnOlIMRpjI7Hzzz1BHwbbhdJUpoXxxWV1uZKSsYzEM=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1177,31 +1177,18 @@ const BANQUE={
   "{v} : pluie. Sur la route, doucement : on vous attend à l'arrivée.",
   "À {v}, il pleut. Partagez votre parapluie, ça fait un bon souvenir."],
  orage:[
-  "{v} : orages. Le ciel prépare un son et lumière : les meilleures places sont à l'intérieur.",
-  "{v} : orage annoncé. On débranche, on rentre, on regarde par la fenêtre.",
-  "{v} : orages. Le tonnerre répète : vous n'êtes pas obligé d'assister.",
-  "{v} : temps orageux. La randonnée est reportée à une date plus calme.",
-  "{v} : orages. Le chat a déjà choisi son dessous de lit.",
-  "{v} : éclairs possibles. Comptez les secondes, mais depuis le salon.",
-  "{v} : orage. Les arbres ne sont pas des abris, le canapé oui.",
-  "{v} : orages. Le ciel hausse le ton : laissez-le finir.",
-  "{v} : orages. Rentrez le linge, les coussins et les imprudents.",
-  "Orages sur {v}. Le ciel monte le son : on écoute de l'intérieur.",
-  "À {v}, risque d'orages. Le tonnerre gronde, le chat se cache, faites comme lui.",
-  "Orages possibles sur {v}. On débranche ce qui craint et on reste à l'abri.",
-  "À {v}, le ciel se charge d'électricité. Ne restez pas sous un arbre isolé.",
-  "Temps orageux à {v}. Le ciel fait son spectacle : regardez-le derrière une fenêtre.",
-  "À {v}, les orages arrivent. Rentrez les coussins, le linge et les enfants.",
-  "Orages sur {v}. On compte les secondes entre l'éclair et le tonnerre, bien au chaud.",
-  "À {v}, ciel d'orage. Une averse peut tomber d'un coup : prévoyez un abri sur votre trajet.",
-  "Orages à {v}. Les éclairs sont jolis en photo, beaucoup moins en vrai : prudence.",
-  "À {v}, l'air est lourd et le ciel s'assombrit. L'orage se prépare, vous aussi.",
-  "Orages sur {v}. La route peut vite devenir glissante : on lève le pied.",
-  "À {v}, risque d'orage. Les chiens anxieux apprécieront une présence rassurante.",
-  "Orages possibles à {v}. Les balades en colline attendront une meilleure fenêtre.",
-  "À {v}, temps orageux. Ce n'est pas le jour pour étendre le linge.",
-  "Orages sur {v}. Le ciel fait du bruit, mais on peut lui tenir tête en restant à l'abri.",
-  "[e]Orage d'été sur {v}. Après la chaleur, la grosse averse : ça rafraîchit, mais prudence."],
+  "{v} : orage. Vous débranchez la télé, puis impossible de la rebrancher.",
+  "À {v}, le tonnerre gronde. Ce n'est pas votre ventre, promis.",
+  "{v} : des éclairs. Le seul bon reste celui de la boulangerie.",
+  "À {v}, orage. Rentrez, le spectacle se regarde très bien de la fenêtre.",
+  "{v} : tonnerre. Les voisins ne déplacent pas de meubles, c'est le ciel.",
+  "À {v}, orage. Chargez le téléphone, et sortez les bougies.",
+  "{v} : des éclairs. Évitez de rester sous un arbre, même sympathique.",
+  "À {v}, le tonnerre arrive. La sieste vient d'être annulée.",
+  "{v} : orage. Une partie de cartes à l'intérieur ? Voilà le bon plan.",
+  "À {v}, orage. Le parapluie, pointé vers le ciel, mauvaise idée.",
+  "{v} : tonnerre. Le chat fait semblant de ne pas avoir peur.",
+  "À {v}, des éclairs. La photo parfaite se prend derrière la vitre."],
  gel:[
   "{v} : {min}°. Votre pare-brise a besoin d'un câlin. Ou d'un grattoir.",
   "À {v}, il fait froid. La couette refuse de vous laisser partir.",
