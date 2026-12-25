@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-coY7gxwsa4F1Jp+QitGh8SnBQj5pUC77g0C6tB/IUQ4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-DVNl+PncpYrv3LGFCFQTfQjPO2tZeBUl6IlNpmeJBco=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1026,38 +1026,43 @@ const SMALL={wind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 /* ---------- Banque de phrases du mot du jour ----------
    {v} = commune, {max} / {min} = températures, {raf} = rafales en km/h, {pl} = pluie en mm.
    Règles du ton : humour bienveillant, références locales, chiffres exacts, jamais de blague en vigilance. */
+// Phrases qui citent un lieu : réservées aux communes concernées
+const LIEUX={victoire:["Aix-en-Provence","Le Tholonet","Beaurecueil","Saint-Antonin-sur-Bayon","Vauvenargues","Puyloubier","Rousset","Châteauneuf-le-Rouge","Meyreuil","Saint-Marc-Jaumegarde"],calanques:["Marseille","Cassis","La Ciotat"],vieuxport:["Marseille"]};
 const BANQUE={
  soleil:[
   "Grand soleil à {v}. Au jeu de boules, on discute plus longtemps qu'on ne joue.",
-  "{max}° et soleil à {v}. Les volets bleus et le ciel ont choisi la même couleur.",
-  "Soleil à {v}. La Sainte-Victoire prend la pose : Cézanne avait bien choisi son modèle.",
+  "Soleil à {v}. Vos vitres sales ? Tout le monde peut les admirer.",
+  "Grand bleu à {v}. Votre excuse pour ne pas faire de sport vient de tomber. Désolé.",
+  "Soleil à {v}. Vous cherchez vos lunettes ? Sur votre tête. De rien.",
+  "Ciel bleu à {v}. Le parapluie reste au placard. Il boude.",
+  "{max}° et soleil à {v}. Les lunettes sortent, même pour aller chercher le pain.",
+  "Beau temps à {v}. Le platane de la place a entendu tous les secrets. Heureusement, il sait se taire.",
+  "Grand soleil à {v}. Excuse officielle pour rentrer en retard : « il faisait trop beau ».",
+  "Ciel bleu à {v}. Le linge sèche si vite qu'on plie avant d'avoir fini d'étendre.",
   "Ciel bleu sur {v}. Au marché, on vient pour trois olives et on repart avec le panier plein.",
-  "Soleil à {v}. Dans les calanques, la mer hésite entre dix bleus. Elle les garde tous.",
-  "Beau temps à {v}. Le platane de la place fait semblant de ne pas écouter les conversations.",
-  "Soleil à {v}. Le banc de la place a ses habitués. Il reste un coin pour vous.",
-  "{max}° et soleil à {v}. Les chats ont trouvé le meilleur cagnard avant tout le monde.",
-  "Ciel bleu à {v}. En Camargue, les flamants roses ajoutent la touche de couleur.",
-  "Grand soleil à {v}. La garrigue sent le thym, et personne n'a allumé le four.",
-  "Beau temps à {v}. La fougasse devait arriver entière à la maison. La route était trop belle.",
+  "Beau temps à {v}. La fougasse devait arriver entière à la maison. Raté.",
   "Soleil à {v}. Au cabanon, la liste des travaux attendra. Elle a l'habitude.",
-  "{max}° et grand bleu à {v}. Sur les restanques, les lézards affichent complet.",
-  "Grand bleu à {v}. Les Alpilles sont si belles qu'on baisserait presque la voix.",
-  "Ciel bleu sur {v}. Au Vieux-Port, le pointu se regarde dans l'eau. Il se trouve beau.",
-  "Soleil à {v}. Appelez quelqu'un que vous aimez : le ciel a déjà fait la moitié du travail.",
-  "Beau temps à {v}. « Cinq minutes sur la place », en Provence, ça dure une bonne heure.",
-  "{max}° et soleil à {v}. Les oliviers ne disent rien, mais ils approuvent.",
-  "[h]Soleil d'hiver à {v}. Installez-vous plein sud : le manteau se repose un peu.",
-  "[h]{max}° au soleil à {v}. L'amandier guette déjà le printemps. Vous aussi.",
-  "[h]Ciel bleu et air vif à {v}. La lumière est si belle qu'on en oublie ses gants.",
-  "[h]Soleil d'hiver à {v}. Une écharpe et des lunettes de soleil : la tenue d'ici.",
-  "[h]Grand bleu d'hiver à {v}. Les calanques ont retrouvé le silence. Chut, profitez.",
-  "[h]Soleil à {v}. La soupe mijote, le ciel est bleu. Rien ne presse.",
-  "[e]Grand soleil à {v}. Les cigales chantent sans micro, et personne ne demande le silence.",
-  "[e]{max}° et soleil à {v}. Les volets se ferment, la sieste s'ouvre.",
+  "{max}° et soleil à {v}. Les chats ont pris la meilleure place. Inutile de négocier.",
+  "Grand bleu à {v}. Les nuages ont posé un congé, tous le même jour.",
+  "Ciel bleu sur {v}. « Je ne fais que passer », dit le voisin, assis depuis deux heures.",
+  "Soleil à {v}. Envoyer une photo à la famille qui a la pluie : gentil ou cruel ?",
+  "Beau temps à {v}. « Cinq minutes » sur la place, ça dure une bonne heure.",
+  "{max}° et soleil à {v}. La sieste n'est pas obligatoire. Juste très conseillée.",
+  "[h]Soleil à {v}. Votre voisin ressort le short. Personne ne l'a autorisé.",
+  "[h]{max}° et soleil à {v}. Trois rayons, et quelqu'un sort déjà la table dehors.",
+  "[h]Ciel bleu et air frais à {v}. Nez rouge et lunettes de soleil : un style unique.",
+  "[h]Soleil à {v}. Un pull au soleil, deux à l'ombre : on change de saison en traversant la rue.",
+  "[h]Soleil à {v}. Il entre par la fenêtre et montre toute la poussière. Merci à lui.",
+  "[h]Soleil à {v}. Très beau, très brillant, pas très chaud. Il fait de la figuration.",
+  "[e]Grand soleil à {v}. Les cigales chantent. Le bouton « pause » reste introuvable.",
+  "[e]Soleil à {v}. La boucle de ceinture vous attend, chauffée à blanc. Courage.",
   "[e]Soleil à {v}. La pastèque attend au frais. Soyez forts jusqu'au dessert.",
-  "[e]Ciel bleu à {v}. Le basilic a pris le soleil pour vous : c'est le moment du pistou.",
-  "[e]Grand bleu à {v}. Un chapeau, une gourde, un coin d'ombre : l'élégance provençale.",
-  "[e]Beau temps à {v}. Les abeilles sont dans la lavande. Laissez-leur la priorité."],
+  "[e]Grand ciel bleu à {v}. Volant resté au soleil : on conduit du bout des doigts.",
+  "[e]Grand bleu à {v}. Se garer à l'ombre devient un sport olympique.",
+  "[e]Beau temps à {v}. Les abeilles travaillent dans la lavande. Elles, au moins, sautent la sieste.",
+  "[victoire]Soleil à {v}. La Sainte-Victoire prend la pose. Depuis Cézanne, elle se croit mannequin.",
+  "[h][calanques]Soleil à {v}. Dans les calanques, l'eau fait envie. L'orteil qui la teste, moins.",
+  "[vieuxport]Ciel bleu sur {v}. Au Vieux-Port, le petit bateau se regarde dans l'eau. Il se trouve beau."],
  nuageux:[
   "{v} : nuages et éclaircies. Le ciel n'a pas encore pris sa décision.",
   "{v} : {max}°, ciel partagé. La veste se portera sous le bras.",
@@ -1880,6 +1885,7 @@ function motBrut(c,m,jour,demain,dc=0){
   const valide=t=>{const tags=(t.match(/^(\[[a-z]+\])+/i)||[""])[0].toLowerCase();
     if(tags.includes("[e]")&&!ete)return false; if(tags.includes("[h]")&&!hiver)return false;
     for(const k of ["est","sud","ouest"]) if(tags.includes("["+k+"]")&&!dirOK(k))return false;
+    for(const k in LIEUX) if(tags.includes("["+k+"]")&&!LIEUX[k].includes(c.n))return false;
     const x=t.replace(/^(\[[a-z]+\])+/i,"");
     if(!ete&&/cigale|plage|baignade|bronz|tong|maillot|crème solaire|parasol|glacier|barbecue/i.test(x))return false;
     if(!hiver&&/doudoune|bonnet|écharpe|chauffage|raclette|grattoir|chocolat chaud/i.test(x))return false;
@@ -3696,7 +3702,7 @@ function controleSoir(J,S,leg){
   if(S.ciel==="pluie"&&!(o.d[6]>=.5))G.push("pluie dessinée sans pluie prévue à "+S.nom);}
   const mot=S.mot.replace(/\n/g," ");
   if(MOTS_SOLEIL.test(mot)&&!/soleil dans le cœur/.test(mot)&&(nu>=.75||eau))G.push("« "+mot+" » sans soleil prévu");
-  if(MOTS_PLUIE.test(mot)&&!(o.d[6]>=.5||o.m.prob>=40))G.push("« "+mot+" » sans pluie prévue");
+  if(MOTS_PLUIE.test(mot)&&!/parapluie reste au placard|famille qui a la pluie/.test(mot)&&!(o.d[6]>=.5||o.m.prob>=40))G.push("« "+mot+" » sans pluie prévue");
   if(MOTS_VENT.test(mot)&&!(o.m.raf>=50))G.push("« "+mot+" » avec "+o.m.raf+" km/h seulement");
   if(/Déjeunez dehors|balade/.test(mot)&&!/Évitez/.test(mot)&&(eau||o.m.raf>=50))G.push("« "+mot+" » alors qu'il pleut ou qu'il vente");
   if(MOTS_FROID.test(mot)&&!(o.m.min<=7))G.push("« "+mot+" » avec "+o.m.min+"° au réveil");
