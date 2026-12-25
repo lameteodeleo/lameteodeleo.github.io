@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-tQUdG3DHEnUbzg667GsTrQGvk1VFByqjtOWNyaiE0kg=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-kgqqX0l5F9+LYd7wZIB1gqHSvNP5MHivpLTeL5KSWqc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1659,9 +1659,8 @@ const CONTEXTE=[
   "Mistral à {v}. Ciel bleu et nez rouge : très assorti.",
   "Le mistral souffle sur {v}. Votre sèche-cheveux peut se reposer."]},
  {si:(m,d)=>(m.ico==="couvert")&&m.max>=12, p:[
-  "Ciel couvert sur {v}, mais {max}° quand même. Le soleil fait du télétravail aujourd'hui.",
-  "Tout gris à {v}, {max}° au mieux. Le soleil est en réunion, il rappellera.",
-  "Couvert sur {v}, mais {max}° tout de même. Une journée en douceur, sans lunettes de soleil."]},
+  "{max}° à {v} sous les nuages. Le soleil est en pause déjeuner.",
+  "Gris à {v}, mais {max}°. Il y a pire comme punition."]},
  {si:(m,d)=>["soleil","nuageux"].includes(m.type)&&m.max-m.min>=13, p:[
   "{min}° au réveil, {max}° l'après-midi à {v}. Même votre armoire hésite.",
   "{amp}° d'écart à {v}. Deux saisons dans la même journée, pour le prix d'une."]},
@@ -1681,33 +1680,29 @@ const CONTEXTE=[
   "{pl} mm attendus à {v}. Les jardins sont ravis, vos baskets moins.",
   "{pl} mm prévus à {v}. Ce n'est plus une averse, c'est une douche."]},
  {si:(m,d)=>m.type==="soleil"&&d.getDay()===1, p:[
-  "Lundi et grand soleil à {v}. La semaine commence mieux que prévu.",
-  "Un lundi à {max}° sous le soleil de {v}. Même le réveil a sonné moins fort.",
-  "Lundi lumineux à {v}. La semaine démarre avec un ciel bleu en cadeau."]},
+  "Lundi au soleil à {v}. Il essaie de se faire pardonner.",
+  "{max}° et soleil à {v}. Même le lundi fait un effort."]},
  {si:(m,d)=>m.type==="pluie"&&d.getDay()===1, p:[
-  "Lundi et pluie à {v}. Au moins, les deux mauvaises nouvelles tombent le même jour.",
-  "Lundi pluvieux à {v}. Un parapluie, un café, et la semaine est lancée."]},
+  "Lundi et pluie à {v}. Ils se sont mis d'accord.",
+  "Pluie sur {v} un lundi. Courage, mardi arrive."]},
  {si:(m,d)=>m.type==="soleil"&&d.getDay()===5, p:[
-  "Vendredi et ciel bleu à {v}. Le week-end a pris un peu d'avance.",
-  "Vendredi, {max}° et du soleil à {v}. La semaine se termine comme elle aurait dû commencer.",
-  "Soleil sur {v} ce vendredi. Les projets du week-end peuvent sortir du placard."]},
+  "Vendredi au soleil à {v}. Le week-end frappe à la porte.",
+  "{max}° un vendredi à {v}. Faites semblant de travailler encore un peu."]},
  {si:(m,d)=>m.type==="soleil"&&d.getDay()===6, p:[
-  "Samedi, soleil, {max}° à {v}. La météo a bien lu votre agenda.",
-  "Samedi au soleil à {v}. La liste des corvées peut attendre lundi.",
-  "Samedi ensoleillé à {v}. Le marché du matin s'annonce sous le bleu."]},
+  "Samedi à {v}, {max}° et soleil. La liste des corvées n'a rien vu.",
+  "Soleil ce samedi à {v}. Votre canapé va se sentir seul."]},
  {si:(m,d)=>m.type==="soleil"&&d.getDay()===0, p:[
-  "Dimanche au soleil à {v}. Le programme est simple : dehors.",
-  "Dimanche, {max}° et ciel bleu à {v}. La sieste se fera au soleil.",
-  "Dimanche lumineux à {v}. Une balade, une terrasse : le programme s'écrit tout seul."]},
+  "Dimanche au soleil à {v}. Programme officiel : ne rien faire dehors.",
+  "{max}° un dimanche à {v}. La sieste peut se faire sur une chaise."]},
  {si:(m,d)=>m.type==="pluie"&&d.getDay()===0, p:[
-  "Dimanche pluvieux à {v}. Le canapé avait justement prévu de vous inviter.",
-  "Dimanche sous la pluie à {v}. Plaid, film et chocolat chaud : trois bonnes idées."]},
+  "Dimanche sous la pluie à {v}. Le pyjama gagne le match.",
+  "Pluie un dimanche à {v}. Crêpes ou gaufres ? Grave débat."]},
  {si:(m,d)=>m.type==="pluie"&&d.getDay()===6, p:[
-  "Samedi sous la pluie à {v}. Le rangement du garage n'a plus d'excuse pour attendre.",
-  "Samedi pluvieux à {v}. Les jeux de société sortent enfin de leur boîte."]},
+  "Samedi pluvieux à {v}. Le rangement du garage vous appelle. Ne décrochez pas.",
+  "Pluie ce samedi à {v}. Les jeux de société tiennent leur revanche."]},
  {si:(m,d)=>m.type==="nuageux"&&(d.getDay()===0||d.getDay()===6), p:[
-  "Week-end sous les nuages à {v}. Bonne nouvelle : pas de coup de soleil à déclarer lundi.",
-  "Nuages pour le week-end à {v}. Lumière douce, idéale pour les photos sans ombre."]}
+  "Week-end nuageux à {v}. Pas de coup de soleil au bureau lundi.",
+  "Nuages ce week-end à {v}. Parfait pour les photos sans grimace."]}
 ];
 function motDuJour(c,m,jour,demain,dc=0){
   // Quelques gouttes seulement (icône « pluie faible ») : pas de blague de pluie, mais le sourire dit la bruine, pour rester juste.
