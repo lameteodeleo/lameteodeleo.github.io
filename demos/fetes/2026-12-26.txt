@@ -1,0 +1,29 @@
+===== 2026-12-26 =====
+— 07:10 : l'appli se croit le 26/12/2026 07:10:02
+STORY — sourire du jour :
+  Marseille : Marseille, décembre : treize desserts, et aucun n'est de trop.
+  Aix-en-Provence : Aix-en-Provence : soleil et nuages. Habillez-vous pour les deux, et trompez-vous quand même.
+  Arles : Grand ciel sur la Camargue. L'horizon est si plat qu'on voit la météo arriver.
+— 18:40 : l'appli se croit le 26/12/2026 18:40:02
+REEL — pastille : {"k":"na-lancement","j":5,"txt":"J-5 avant le Nouvel An"}
+REEL — légende instagram :
+  📅 Dimanche 27 décembre dans le 13 : grand soleil, rafales jusqu'à 88 km/h. En moyenne, 6° le matin et 16° l'après-midi.
+  🌤️ La Ciotat : 18,6° demain après-midi, le plus doux du 13.
+  Et chez vous, quel est le programme ? Dites-le en commentaire 👇
+  🎆 Le Défi du Nouvel An est ouvert ! Quelle sera la température maximale le 1er janvier près de chez vous ? Faites votre pronostic dans l'appli, jusqu'au 31 décembre à minuit (lien en bio).
+REEL — légende facebook :
+  📅 Dimanche 27 décembre dans le 13 : grand soleil, rafales jusqu'à 88 km/h. En moyenne, 6° le matin et 16° l'après-midi.
+  🌤️ La Ciotat : 18,6° demain après-midi, le plus doux du 13.
+  Et chez vous, quel est le programme ? Dites-le en commentaire 👇
+  🎆 Le Défi du Nouvel An est ouvert ! Quelle sera la température maximale le 1er janvier près de chez vous ? Faites votre pronostic dans l'appli, jusqu'au 31 décembre à minuit : https://lameteodeleo.fr
+— 12:00 : l'appli se croit le 26/12/2026 12:00:02
+APPLI 12:00 — bandeau : NOUVEL AN · J-6 Le Défi du Nouvel An est ouvert ›
+APPLI 12:00 — défi : Le Défi du Nouvel An J-6 Quelle sera la température maximale le 1er janvier à Aix‑en‑Provence ? − 18° + Je valide ! Modifiable jusqu'au 31 à minuit · résultat le 1er au soir
+APPLI 12:00 — pastille : Bonne fête Étienne
+— 21:00 : l'appli se croit le 26/12/2026 21:00:02
+APPLI 21:00 — bandeau : NOUVEL AN · J-6 Le Défi du Nouvel An est ouvert ›
+APPLI 21:00 — défi : Le Défi du Nouvel An J-6 Quelle sera la température maximale le 1er janvier à Aix‑en‑Provence ? − 18° + Je valide ! Modifiable jusqu'au 31 à minuit · résultat le 1er au soir
+APPLI 21:00 — pastille : Bonne fête Étienne
+PARTAGE :
+  🎆 Défi du Nouvel An : pour le 1er janvier à Aix-en-Provence, mon pronostic est de 12°. Et vous ? Devinez la température maximale jusqu'au 31 décembre à minuit : https://lameteodeleo.fr
+  (pas encore de résultat)
