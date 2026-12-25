@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-rAhvzrGcAz+HhqweoYYrVMcVfiRz9mgScSMDxHaxOxc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-PJbg2s9wv8cSyTKIY/WCb3X5ua+uejG+D8+RqRbeqgA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1295,33 +1295,26 @@ const BANQUE={
   "À {v}, la Provence se déguise en montagne. C'est beau, mais on reste prudent.",
   "Flocons à {v}. Le chocolat chaud passe en tête du classement des boissons."],
  chaleur:[
-  "{v} : {max}°. Le volant se tient du bout des doigts.",
-  "{v} : {max}° à l'ombre. L'ombre est très demandée.",
-  "{v} : forte chaleur. Le chat s'est transformé en flaque : il a tout compris.",
-  "{v} : {max}°. La plus longue file d'attente se trouve chez le glacier.",
-  "{v} : chaleur. Les cigales réclament la climatisation.",
-  "{v} : {max}°. La sieste n'est plus un plaisir, c'est une mesure de prudence.",
-  "{v} : il fait chaud. Buvez de l'eau : ceci n'est pas une blague.",
-  "{v} : {max}°. Le carrelage devient le meilleur ami de l'homme.",
-  "{v} : chaleur écrasante. Les volets restent fermés, les projets aussi.",
-  "{v} : {max}°. Le ventilateur est promu chef de famille.",
-  "{v} : chaleur. Sortez tôt, rentrez tôt, buvez souvent.",
   "{v} : {max}°. Même l'ombre cherche de l'ombre.",
-  "Forte chaleur à {v}, {max}°. On boit de l'eau avant d'avoir soif.",
-  "À {v}, {max}° au plus chaud. On ferme les volets le jour, on ouvre la nuit.",
-  "Chaleur sur {v}. Entre midi et 17 h, l'ombre est votre meilleure amie.",
-  "À {v}, {max}°. Les ventilateurs font tourner leur moteur à plein régime.",
-  "Il fait très chaud à {v}. Pensez aux personnes âgées de votre entourage, un appel suffit.",
-  "À {v}, chaleur écrasante. Le sport attendra la fraîcheur du soir.",
-  "{max}° à {v}. Les animaux aussi ont besoin d'eau fraîche et d'ombre.",
-  "À {v}, grosse chaleur. On évite de laisser quoi que ce soit dans une voiture au soleil.",
-  "Chaleur à {v}. Les chats ont trouvé le carrelage le plus frais de la maison.",
-  "À {v}, {max}°. Le moindre courant d'air devient une bonne nouvelle.",
-  "[e]Canicule à {v}. Les cigales sont les seules à travailler en plein après-midi.",
-  "[e]À {v}, {max}°. La glace fond plus vite qu'on ne la mange, c'est scientifique.",
-  "[e]Chaleur sur {v}. La sieste à l'ombre n'est pas de la paresse, c'est de la prévention.",
-  "[e]À {v}, {max}° et soleil de plomb. Chapeau, eau et crème solaire : le trio gagnant.",
-  "[e]Forte chaleur à {v}. Les piscines municipales vont connaître une belle affluence."]
+  "À {v}, il fait chaud. Le frigo ouvert n'est pas une climatisation.",
+  "{v} : forte chaleur. La glace fond avant la première bouchée.",
+  "À {v}, {max}°. Le chat dort sur le carrelage. Prière de ne pas déranger.",
+  "{v} : il fait chaud. Votre chaise en plastique veut vous garder.",
+  "À {v}, chaleur. Le volant de la voiture dit « ne me touche pas ».",
+  "{v} : {max}°. Buvez de l'eau. Oui, le café ne compte pas.",
+  "À {v}, il fait chaud. Le ventilateur demande des vacances.",
+  "{v} : chaleur. Fermez les volets, ouvrez la sieste.",
+  "À {v}, {max}°. Les glaçons ont une espérance de vie très courte.",
+  "{v} : il fait chaud. Chacun a un avis sur la meilleure façon de s'aérer.",
+  "À {v}, chaleur. Le côté frais de l'oreiller vaut de l'or.",
+  "{v} : {max}°. Le four peut prendre ses congés.",
+  "À {v}, il fait chaud. Les plantes réclament à boire. Elles ont raison.",
+  "{v} : chaleur. Marcher à l'ombre devient un art.",
+  "À {v}, {max}°. Vos tongs collent au sol, elles aiment l'endroit.",
+  "{v} : il fait chaud. Un voisin âgé ? Un petit coup de fil lui fera du bien.",
+  "À {v}, chaleur. Le melon au frais est la vedette.",
+  "{v} : {max}°. Bouger le moins possible : enfin un sport facile.",
+  "À {v}, il fait chaud. La douche fraîche, meilleure idée depuis longtemps."]
 };
 
 /* Touches locales : remplacent parfois la phrase générale, selon le secteur et le temps */
