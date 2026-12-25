@@ -104,6 +104,12 @@ const PARAMS_MF = new URLSearchParams({
 });
 // past_days = 1 : la veille aussi, pour dire dans l'app « 4° de moins qu'hier ». Les jours sont retrouvés par leur date, pas par leur rang.
 const JOURS_MF = 3;
+// Rafale maximale de la journée (de 6 h à 22 h), sans la nuit : c'est elle qu'annoncent les publications
+function rafaleJournee(h, date) {
+  const v = [];
+  (h.time || []).forEach((t, k) => { const hh = +t.slice(11, 13); if (t.slice(0, 10) === date && hh >= 6 && hh <= 22 && h.wind_gusts_10m[k] != null) v.push(h.wind_gusts_10m[k]); });
+  return v.length >= 14 ? Math.round(Math.max(...v)) : null;
+}
 const SOIR = [22, 23, 24];
 const cleSoir = (date, hh) => { if (hh < 24) return date + "T" + hh + ":00"; const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10) + "T00:00"; };
 const HEURES = [7, 9, 11, 13, 15, 17, 19, 21];
@@ -162,6 +168,7 @@ function appliquerMF(x, p) {
         if (h.precipitation && vu(h.precipitation[k])) cible[iP] = r1(h.precipitation[k]);
       };
       for (const e of x.n24) maj(e[0], e, 1, 2, 4, 5, 6);
+      if (x.rj) x.d.forEach((J, k) => { if (k < JOURS_MF) { const v = rafaleJournee(h, J[0]); if (v != null) x.rj[k] = v; } });
       x.d.forEach((J, k) => { if (k < JOURS_MF) HEURES.forEach((hh, i) => { const e = x.h[k][i]; if (e && e.length > 1) maj(J[0] + "T" + String(hh).padStart(2, "0") + ":00", e, 0, 1, 3, 4, 5); }); });
       if (x.hs) x.d.forEach((J, k) => { if (k < JOURS_MF && x.hs[k]) SOIR.forEach((hh, i) => { const e = x.hs[k][i], kk = pos[cleSoir(J[0], hh)]; if (e && kk != null && h.precipitation && vu(h.precipitation[kk])) e[0] = r1(h.precipitation[kk]); }); });
     }
@@ -206,6 +213,7 @@ async function traiterLot(lot) {
         Math.round(d.wind_gusts_10m_max[k] ?? 0), d.wind_direction_10m_dominant[k], r1(d.precipitation_sum[k] ?? 0),
         d.precipitation_probability_max[k], r1(d.uv_index_max[k]), r1(d.apparent_temperature_max[k])]; });
       const pos = {}; h.time.forEach((t, k) => { pos[t] = k; });
+      x.rj = x.d.map(J => rafaleJournee(h, J[0]));
       // Pour chaque jour : première et dernière heure où l'indice UV atteint 3 (protection conseillée)
       x.d.forEach((jour, k) => {
         const heures = [];

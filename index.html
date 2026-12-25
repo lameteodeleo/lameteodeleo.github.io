@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-JqEHRYroIKxhekeK3OArneSrRzKsmheFVqPjz/hMbaQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-rRXX1dzaYyWXmxIbk8/5RThnfpynYisjGYx+6LlmF3M=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1411,7 +1411,8 @@ function vigJaune(c,jour){
 }
 function reel(c,jour){
   const r=DATA.par[c.n]; if(!r||!r.d[jour]) return null;
-  const [date,code,max,min,raf,dir,pl,prob,uv,feel,uvDe,uvA]=r.d[jour];
+  let [date,code,max,min,raf,dir,pl,prob,uv,feel,uvDe,uvA]=r.d[jour];
+  if(RAF_JOUR&&r.rj&&r.rj[jour]!=null){const v=vigPour(c,jour);if(!(v&&v.c>=3))raf=Math.min(raf,r.rj[jour])}
   // Un code « pluie » sans pluie mesurable (moins de 0,3 mm) : on affiche des nuages, pour rester cohérent avec « 0 mm »
   let codeOK=codeFiable(code,prob,pl==null?0:pl);
   // Le code du jour couvre les 24 heures : une pluie tombée seulement la nuit ne doit pas faire afficher « Pluie »
@@ -1445,6 +1446,8 @@ function chargerDonnees(d){
   st.c=idx(garde)>=0?idx(garde):idx("Aix-en-Provence");
   st.favs=st.favs.filter(n=>idx(n)>=0);
 }
+// Publications du robot : les rafales annoncées sont celles de la journée (6 h à 22 h). En vigilance orange ou rouge, on garde le maximum sur 24 h.
+const RAF_JOUR=(()=>{try{return !!new URLSearchParams(location.search).get("robot")}catch(e){return false}})();
 function meteo(c,scenKey,jour){
   if(enReel()){const r=reel(c,jour);if(r)return r}
   const sc=SCEN[scenKey], sec=SECTEURS[c.s], h=hash(c.n);
@@ -3272,14 +3275,22 @@ function bilanDep(j){
   if(enReel()&&!moment&&!vigEau){let tot=0,mat=0,soir=0;for(const o of L){const r=DATA.par[o.nom],h=r&&r.h&&r.h[j];if(!h)continue;h.forEach((e,i)=>{const v=e&&e.length>5?+e[5]||0:0;tot+=v;if(i<=2)mat+=v;if(i>=5)soir+=v})}
     if(tot>=5)plQuand=soir>=tot*.65?"surtout en fin de journée":mat>=tot*.65?"surtout le matin":""}
   return {L,dom:d.dom,ico:td2&&td2.ico&&!moment?td2.ico:d.ico,sec:d.sec,moment,titre:moment?moment.titre:(td2?td2.titre:(TITRE[d.ico]||TITRE[d.dom]||LIB[d.dom])),titreCourt:td2?td2.court:null,min:Math.min(...M.map(m=>m.min)),tMax:mediane(M.map(m=>m.max)),tMin:mediane(M.map(m=>m.min)),frais:T[0],chaud:T[T.length-1],vent:R[R.length-1],pluie:P[P.length-1],pl:pluies(M),
-    nbPluie:M.filter(m=>!m.plNuit&&m.pl>=1).length,al:alerte13(M),vj:VJ_URL?"Vigilance jaune vent violent":enReel()?vigJaune13(j):null,vjH:enReel()&&!VJ_URL?(()=>{const h=vigJaune13H(j);return h&&h!=="en cours"?dayDate(j).toLocaleDateString("fr-FR",{weekday:"long"})+" "+h:h})():"",plQuand};
+    nbPluie:M.filter(m=>!m.plNuit&&m.pl>=1).length,al:alerte13(M),vj:VJ_URL?"Vigilance jaune vent violent":enReel()&&jaunesJournee(j).length?vigJaune13(j)&&"Vigilance jaune "+etV(jaunesJournee(j).map(p=>p.nom)):null,vjH:enReel()&&!VJ_URL&&jaunesJournee(j).length?dayDate(j).toLocaleDateString("fr-FR",{weekday:"long"})+(h=>h?" "+h:"")(vigJaune13H(j)):"",plQuand};
 }
 // Vigilance des Bouches-du-Rhône uniquement : les communes voisines (Var, Vaucluse…) ont leur propre bulletin
 function alerte13(M){const a=COMMUNES.map((c,i)=>c.dep==="13"?M[i].alert:null).filter(Boolean);return a.length?a.sort((x,y)=>(y.niveau||0)-(x.niveau||0))[0]:null}
 function vigJaune13(j){const c=COMMUNES[idx("Marseille")],v=vigPour(c,j);if(!v||!v.phen)return null;
   if(v.phen.some(p=>p.c>=3&&pasFini(p)))return null;const l=v.phen.filter(p=>p.c===2&&pasFini(p));
   return l.length?"Vigilance jaune "+etV(l.map(p=>p.nom)):null}
-function vigJaune13H(j){try{const v=vigPour(COMMUNES[idx("Marseille")],j);const l=v&&v.phen?v.phen.filter(p=>p.c===2&&pasFini(p)):[];return l.length===1?horaireV(l[0],j):""}catch(e){return ""}}
+// Publications : une vigilance jaune de nuit seulement (entre 22 h et 6 h) ne décrit pas la journée, on ne la marque pas
+function jaunesJournee(j){const v=vigPour(COMMUNES[idx("Marseille")],j);if(!v||!v.phen||v.phen.some(p=>p.c>=3&&pasFini(p)))return [];
+  const j0=dayDate(j);j0.setHours(0,0,0,0);const h6=+j0+6*36e5,h22=+j0+22*36e5;
+  return v.phen.filter(p=>p.c===2&&pasFini(p)&&(!p.de||new Date(p.de)<h22)&&(!p.a||new Date(p.a)>h6))}
+// Ses heures : rien si elle couvre toute la journée (6 h à 22 h), ou si plusieurs phénomènes ont des horaires différents
+function vigJaune13H(j){try{const l=jaunesJournee(j);if(!l.length||!l[0].de||!l[0].a||l.some(p=>p.de!==l[0].de||p.a!==l[0].a))return "";
+  const d=new Date(l[0].de),a=new Date(l[0].a),j0=dayDate(j);j0.setHours(0,0,0,0);
+  const avant=d<=+j0+6*36e5||(j===0&&d<=new Date()),apres=a>=+j0+22*36e5;
+  return avant&&apres?"":avant?"jusqu'à "+heureV(a):apres?"à partir de "+heureV(d):"de "+heureV(d)+" à "+heureV(a)}catch(e){return ""}}
 function bilanSecteur(k,j){
   const M=SECTEURS[k].c.map(n=>meteo(COMMUNES[idx(n)],st.scen,j));
   const td=typeDominant(M);
@@ -4059,7 +4070,7 @@ const decorDe=nom=>{const c=COMMUNES.find(c=>c.n===nom),k=c?c.s:"aix";
 const soirCiel=(ty,ico)=>ty!=="pluie"&&ty!=="chaud"&&/couvert|pluie|averses|bruine|orage|brouillard|neige/i.test(ico||"")?"gris":ty;
 /* Ouverture sur tout le 13 : le temps du département, son chiffre le plus fort, les moyennes et la vigilance jaune (?ouv13=1 pour voir avant, ?ouv13=0 pour l'ancienne) */
 let OUV13=(()=>{try{const q=new URLSearchParams(location.search).get("ouv13");return q?q==="1":true}catch(e){return true}})();
-const vigCourte=R=>R.vj?"⚠\u00a0 "+R.vj.replace(/^Vigilance jaune /,"Vigilance jaune · ")+((m=>m?" dès "+m[1]+"\u00a0h":"")((R.vjH||"").match(/à partir de (\d+)\sh/))):"";
+const vigCourte=R=>R.vj?"⚠\u00a0 "+R.vj.replace(/^Vigilance jaune /,"Vigilance jaune · ")+((m=>m?" "+m[0].replace(/^à partir de /,"dès "):"")((R.vjH||"").match(/(à partir de|jusqu'à|de) \d.*$/))):"";
 const VOILE13={froid:"12,24,66",vent:"6,34,84",pluie:"14,22,38",chaud:"84,20,12",temp:"14,40,88",gris:"18,28,48"};
 function affiche13(x,o,c,re,H){const W=1080,k0=re?1:.70;let y=re?300:o.vig?46:62;
   if(o.vig){const hb=re?84:70,fb=ajuste(x,o.vig,W-200,re?46:40,"800",FB),w=x.measureText(o.vig).width+72;x.fillStyle="#FFD43B";rr(x,(W-w)/2,y,w,hb,hb/2);x.fill();x.fillStyle="#2A2005";x.textAlign="center";x.fillText(o.vig,W/2,y+hb/2+fb*.35);x.textAlign="left";y+=hb+(re?16:8)}
@@ -4281,7 +4292,7 @@ async function creerReel(btn){
         if(ls.some(l=>x.measureText(l).width>W-140)){x.font="800 "+fs+"px "+FD;const t=insec(ls.join(" ")).split(" ");ls.length=0;let l="";for(const w of t){const u=l?l+" "+w:w;if(x.measureText(u).width>W-140&&l){ls.push(l);l=w}else l=u}ls.push(l)}
         const lh=Math.round(fs*1.08), y0=1170+oy-(ls.length-1)*lh;ls.forEach((l,i)=>centre(l,y0+i*lh,"800 "+fs+"px "+FD,B.white))}
       {const fl=ajuste(x,hook.lab,W-300,54,"800",FB);centre(hook.lab,1250+oy,"800 "+fl+"px "+FB,B.white)}
-      if(!al&&R.vj){const t="⚠ "+R.vj,fs=ajuste(x,t,W-200,38,"800",FB),w=Math.min(W-140,x.measureText(t).width+60);x.fillStyle="#FFD43B";rr(x,(W-w)/2,1305+oy,w,72,36);x.fill();centre(t,1353+oy,"800 "+fs+"px "+FB,B.ink)}
+      if(!al&&R.vj){const t="⚠ "+R.vj+((m=>m?" "+m[0].replace(/^à partir de /,"dès "):"")((R.vjH||"").match(/(à partir de|jusqu'à|de) \d.*$/))),fs=ajuste(x,t,W-200,38,"800",FB),w=Math.min(W-140,x.measureText(t).width+60);x.fillStyle="#FFD43B";rr(x,(W-w)/2,1305+oy,w,72,36);x.fill();centre(t,1353+oy,"800 "+fs+"px "+FB,B.ink)}
       // Avec le bandeau de vigilance jaune, le bouton « 👇 » descend pour ne pas le recouvrir
       const dy=(!al&&R.vj)?(H2?60:130):0, b=1;
       if(H2){// La question, puis la phrase qui parle à chacun : « Votre commune est-elle sur le podium ? »
