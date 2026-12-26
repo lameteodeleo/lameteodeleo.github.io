@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-NpPLIkm4mG902RplHnNsxzi/Saq+PS7NH4LGb7E6LtE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-0bNsPTKe9sl3svD8whNp94qAH1d4yUrYrYsuNMnyPfs=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -268,7 +268,7 @@ html.typo .wrap{overflow-wrap:break-word}
 .defi .tuile.or{background:linear-gradient(150deg,#FFE7A3,#E9C46A 70%)}.defi .tuile.or svg{width:22px;height:22px}
 .defi .serie.or{background:#E9C46A;color:#2a2258}
 .defi .go.or{background:linear-gradient(135deg,#F3D27A,#E0B54E);color:#2a2258}
-.defi .dpied{margin-top:8px;font-size:.78rem;color:var(--muted);text-align:center}
+.defi .dpied,#jeuSec .dpied{margin-top:8px;font-size:.78rem;color:var(--muted);text-align:center}
 .jeu #jeuDefier{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:4px}.jeu .recu{margin:4px 0 12px;padding:12px 14px;border-radius:14px;background:var(--brand-soft);text-align:center;line-height:1.45}.jeu .jsuivre{margin-top:14px;text-align:center;font-size:.9rem;color:var(--muted);line-height:1.5}.jeu .jsuivre a{display:inline-block;margin:8px 5px 0;padding:8px 18px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-weight:800;text-decoration:none}
 .defi .dbtn{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 .defi .nbadge.or{border-left-color:#E9B949}
@@ -2455,7 +2455,7 @@ function renderJeu(){
     const prop=Math.round(m0?m0.max:15);
     h+='<div class="js">Max de demain à <b>'+escJ(nomSt)+'</b>&nbsp;?</div>'+
       '<div class="choix"><button type="button" id="jeuMoins" aria-label="Un degré de moins">−</button><span class="val" id="jeuVal">'+prop+'°</span><button type="button" id="jeuPlus" aria-label="Un degré de plus">+</button></div>'+
-      '<button type="button" class="go" id="jeuGo">Je valide&nbsp;!</button>'}
+      '<button type="button" class="go" id="jeuGo">Je valide&nbsp;!</button><div class="dpied">Résultat demain soir, après 20&nbsp;h</div>'}
   // Nouveau badge, puis la ligne du bas : les 5 badges et le score du mois
   const mois=jourISO(0).slice(0,7), nomMois=cap(new Date().toLocaleDateString("fr-FR",{month:"long"}));
   const BS=badgesSaison(d);
@@ -3036,8 +3036,8 @@ sheet.addEventListener("keydown",e=>{if(e.key==="Escape")closeSearch()});
 $("openSearch").addEventListener("click",openSearch);
 const finBienvenue=()=>{if($("bienvenue").hidden)return;$("bienvenue").hidden=true;try{localStorage.setItem(CLE+"-bienvenue","1")}catch(e){}render()};
 // Communes en un geste : celles d'où viennent le plus de visiteurs
-{const V=["Aix-en-Provence","Marseille","Pertuis","Venelles","Le Puy-Sainte-Réparade","Rognes","Meyrargues","Peyrolles-en-Provence"].filter(n=>idx(n)>=0);
-  $("bvVite").innerHTML=V.map(n=>'<button type="button" data-n="'+n+'">'+(n==="Aix-en-Provence"?"Aix":n==="Le Puy-Sainte-Réparade"?"Le Puy":n==="Peyrolles-en-Provence"?"Peyrolles":n)+'</button>').join("")+'<button type="button" class="autre" data-autre="1">Autre commune…</button>';
+{const V=["Marseille","Aix-en-Provence","Arles","Martigues","Aubagne","Salon-de-Provence","Istres","La Ciotat"].filter(n=>idx(n)>=0);
+  $("bvVite").innerHTML=V.map(n=>'<button type="button" data-n="'+n+'">'+(n==="Aix-en-Provence"?"Aix":n==="Salon-de-Provence"?"Salon":n)+'</button>').join("")+'<button type="button" class="autre" data-autre="1">Autre commune…</button>';
   $("bvVite").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.autre){finBienvenue();openSearch()}else choose(idx(b.dataset.n))})}
 // Dans Facebook ou Instagram, la localisation échoue souvent : la liste devient le bouton principal
 if(/FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(navigator.userAgent)){$("bvLoc").hidden=true;$("bvCh").hidden=false;$("bvCh").className="btn-brand bv-go";$("bvCh").textContent="Choisir ma commune";const a=$("bvVite").querySelector(".autre");if(a)a.remove()}
