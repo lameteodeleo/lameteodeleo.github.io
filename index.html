@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-NSynVucUIeVRxOqZeTuzEbiI+IFlQHkVIwM8uoxmXsE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-70RjIRCdvW+plHKPyJBFUfcQa80PlomNG2QRl5Mook8=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1577,7 +1577,7 @@ const dayName=i=>i===0?"Auj.":i===1?"Demain":cap(dayDate(i).toLocaleDateString("
 
 /* ---------- Surprises : dates du calendrier, journées extrêmes, phrases rares ---------- */
 const CALENDRIER={
- "01-01":["Bonne année à {v} ! Première météo de l'année : {max}° au plus chaud. On commence doucement, comme tout le monde ce matin.","1er janvier à {v} : le ciel a l'air aussi reposé que vous. Bonne année !"],
+ "01-01":["Bonne année à {v}\u00a0! Les bonnes résolutions sont en pleine forme. Profitez-en, ça ne dure pas.","1er janvier à {v}\u00a0: jusqu'à {max}°. Le plus dur sera d'arrêter d'écrire l'ancienne année."],
  "02-02":["Chandeleur à {v} : {max}° au maximum. Si la crêpe tient dans la poêle, la journée tiendra aussi.","À la Chandeleur, l'hiver se meurt ou prend vigueur, dit le dicton. À {v}, il hésite encore."],
  "02-14":["Saint-Valentin à {v} : {max}° au plus chaud. Le cœur, lui, n'a pas besoin de prévisions.","14 février à {v} : prévoyez un manteau pour deux, c'est plus romantique."],
  "03-20":["Printemps officiel à {v} ! Les amandiers étaient au courant avant nous.","Premier jour du printemps à {v} : les cigales ne sont pas encore réveillées, mais elles s'étirent."],
@@ -1592,7 +1592,7 @@ const CALENDRIER={
  "12-21":["C'est le jour le plus court de l'année. Dès demain, la lumière revient, seconde après seconde.","Solstice d'hiver à {v} : la nuit est longue, mais c'est la dernière à gagner."],
  "12-24":["Réveillon à {v} : {max}° au plus chaud. Le Père Noël vérifie la météo avant de partir.","24 décembre à {v} : treize desserts au menu, zéro reste prévu."],
  "12-25":["Joyeux Noël à {v} ! Si le traîneau tangue, c'est sûrement le mistral.","Joyeux Noël ! À {v}, {max}° au plus chaud : parfait pour une petite marche digestive."],
- "12-31":["Dernier jour de l'année à {v} : merci d'avoir suivi la météo avec le sourire. À l'année prochaine !","31 décembre à {v} : prévision pour minuit, des bises et des vœux. Fiabilité : excellente."]
+ "12-31":["31 décembre à {v}\u00a0: à minuit, tout le monde s'embrasse. Même le voisin qui se gare n'importe comment.","Dernier jour de l'année à {v}. Il vous reste quelques heures pour vous mettre au sport, comme promis en janvier."]
 };
 // Journées hors du commun (hors vigilance, gérée à part et sans humour)
 function extreme(m){
