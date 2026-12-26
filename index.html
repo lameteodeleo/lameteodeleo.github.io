@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-5Q8hhZ5XRuRWNxgteDbZP10mIVQ08ThHlZbuwJsDMsg=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-NpPLIkm4mG902RplHnNsxzi/Saq+PS7NH4LGb7E6LtE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4192,7 +4192,8 @@ async function creerReel(btn){
   const SC0=OUV13&&!al&&!POD?[{type:"hook",d:1.8},{type:"communes",d:3.4},...(garde?[{type:extra,d:extra==="cons"?2.6:2.2}]:[]),{type:"fin",d:1.5}]
     :OUV13&&al?[{type:"hook",d:2.4},{type:"communes",d:3.4},{type:extra,d:2.8},{type:"fin",d:3.2}]:POD?[{type:"hook",d:1.8},{type:"podium",d:H2?3.4:3.2},...(garde?[{type:extra,d:extra==="cons"?2.6:2.2}]:[]),{type:"fin",d:H2?1.5:2.0}]
     :[{type:"hook",d:2.4},{type:"heures",d:3.0},{type:"communes",d:3.4},{type:extra,d:2.8},{type:"fin",d:3.2}];
-  const SC=FR&&(FR.k==="lancement"||FR.k==="na-lancement")?[{type:"defi",d:2.2},...SC0]:SC0;
+  // Jour de lancement d'un défi : il ouvre le Reel, sauf en vigilance, où l'alerte passe toujours en premier
+  const DF={type:"defi",d:2.2},SC=FR&&(FR.k==="lancement"||FR.k==="na-lancement")?(al||R.vj?[SC0[0],DF,...SC0.slice(1)]:[DF,...SC0]):SC0;
   REEL_PLAN={J,soir:SOIR_V&&!al?soirPlan(J,hook,R):null,dom:R.dom,niveau:al?al.niveau:0,hook,phrase:phraseR,podium:POD,creneaux,pic,picLab,communes:PROCHES,sourire,extra,cons:cons?cons.txt:null,rafMax:R.vent.m.raf};
   // Pluie ou vent qui bougent en fond, sur tous les écrans sombres : l'image n'est jamais figée
   // Un effet animé pour chaque type de temps (discret : il ne doit jamais gêner la lecture)
