@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-4RF4HFT4uzoDsPxCvGI3CvdYwz+kNkj+QZg9crWlyok=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-wX5j1aB5EOh9eex0lXNufaCPhnYIgnNThztZVbMZ930=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3450,10 +3450,14 @@ function slideSuite(j){
    affichées sur le même visuel, pour que les chiffres concordent */
 function mSecteurMc(m,j){try{const b=bilanSecteur("mc",j);if(b&&b.max!=null){const ec=m.max-m.feel;return Object.assign({},m,{max:b.max,min:b.min,feel:b.max-ec})}}catch(e){}return m}
 /* Le sourire de la story du matin : jamais le même que celui du Reel de la veille au soir (même jour, autre phrase) */
-function motStory(c,m,J){const t=motDuJour(c,m,J);
-  try{const R=bilanDep(J),v=villeSourire(J,R),reel=motDuJour(v,meteo(v,st.scen,J),J),sq=x=>x.replace(/[\d,.\s]+/g,"");
-    if(sq(t)!==sq(reel))return t;
-    for(let dc=1;dc<=12;dc++){const u=motDuJour(c,m,J,false,dc);if(sq(u)!==sq(reel))return u}}catch(e){}
+function motStory(c,m,J,sansRafales){const t=motDuJour(c,m,J);
+  // Rafales déjà écrites sous le titre : le sourire ne les répète pas et n'ajoute pas un second chiffre
+  const libre=u=>!sansRafales||!/rafale|km/i.test(u);
+  try{const R=bilanDep(J),v=villeSourire(J,R),reel=motDuJour(v,meteo(v,st.scen,J),J),sq=x=>x.replace(/[\d,.\s]+/g,""),bon=u=>libre(u)&&sq(u)!==sq(reel);
+    if(bon(t))return t;
+    for(let dc=1;dc<=30;dc++){const u=motDuJour(c,m,J,false,dc);if(bon(u))return u}
+    // Vent très fort : les phrases dédiées citent toutes les km/h ; on reprend alors celles d'un mistral ordinaire
+    if(sansRafales&&m.raf>75)for(let dc=0;dc<=30;dc++){const u=motDuJour(c,{...m,raf:75},J,false,dc);if(bon(u))return u}}catch(e){}
   return t}
 /* 7. Le sourire du jour, puis le lien vers l'app */
 function slideFin(j){
@@ -3486,7 +3490,7 @@ function storyPlan(J,RS){
   const decor=paysageDuJour(d,1);   // jamais le paysage du Reel de la veille au soir
   // Vigilance jaune, direction du vent, retour de la pluie : les mêmes informations qu'avant, sous le titre
   const vj=RS.vj,sv=(()=>{try{const m=RS.vent&&RS.vent.m;if(!m||(vj&&!/vent/i.test(vj))||!(m.raf>=60||/mistral|vent/.test(RS.ico+" "+RS.dom)))return null;const de=m.deg==null?"":dirVentDe(m.deg);return "Rafales"+(de&&de!=="variable"?" "+de:"")+" jusqu'à "+m.raf+" km/h"}catch(e){return null}})(),sm=RS.moment&&RS.moment.soir?RS.moment.sous.replace(/\.$/,""):null;
-  const cm=COMMUNES[idx("Marseille")],txt=motStory(cm,mSecteurMc(meteo(cm,st.scen,J),J),J).replace(/(^|\s)-(?=\d)/g,"$1\u2212").replace(/(\d) (?=km\/h|mm\b|%|h\b)/g,"$1\u00a0").replace(/ (?=[!?:;»])/g,"\u00a0").replace(/« /g,"«\u00a0");
+  const cm=COMMUNES[idx("Marseille")],txt=motStory(cm,mSecteurMc(meteo(cm,st.scen,J),J),J,!!sv).replace(/(^|\s)-(?=\d)/g,"$1\u2212").replace(/(\d) (?=km\/h|mm\b|%|h\b)/g,"$1\u00a0").replace(/ (?=[!?:;»])/g,"\u00a0").replace(/« /g,"«\u00a0");
   return {ty,decor,d,vj,sv,sm,titre:RS.titre||"Le temps du jour",souffle:venteux,secteurs:ORDRE.map(k=>({k,n:SECTEURS[k].n,...bilanSecteur(k,J)})),txt}}
 // Ciel réel de la journée : part de nuages entre 9 h et 17 h, d'après les heures (0 = bleu, 1 = couvert) ; le vent masque parfois les nuages dans l'icône
 function nuagesJour(n,J){try{const h=DATA.par[n].h[J].slice(1,6).filter(e=>e&&e[1]!=null);return h.length?h.reduce((a,e)=>a+(e[1]<=1?0:e[1]===2?.5:1),0)/h.length:null}catch(e){return null}}
