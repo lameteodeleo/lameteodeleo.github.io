@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-FzeuGzXNkeeaYKVYZVhEmw8HkT6HQuaNf9FhFzAFKiE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-xg8NISlingFSEmBV9lLdwkIisDzALuHM3NwXdC4S75s=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1114,7 +1114,7 @@ const BANQUE={
   "{raf} km/h à {v}. « Un petit air », dit le voisin, accroché au platane.",
   "Mistral à {v}. Votre chapeau est parti. Inutile de courir, il a de l'avance.",
   "Mistral à {v}. La poubelle du voisin est devant chez vous. Félicitations.",
-  "Mistral à {v}. Gardez les calissons dans leur boîte : un losange, ça vole très bien.",
+  "Mistral à {v}. Gardez les calissons dans leur boîte : le mistral ne les rendra pas.",
   "{raf} km/h de mistral à {v}. À ce rythme, l'aïoli monte tout seul.",
   "Mistral sur {v}. Au marché, les olives restent. Les nappes visitent la région.",
   "Mistral à {v}. Vous avez balayé la terrasse ? Comme c'est mignon.",
@@ -1154,7 +1154,7 @@ const BANQUE={
   "{v} : il pleut. Votre parapluie est là où vous l'avez oublié.",
   "À {v}, la pluie arrive. Votre linge dehors aussi aimerait le savoir.",
   "{v} : pluie. Les plantes disent merci, vos cheveux non.",
-  "À {v}, il pleut. Vous venez de laver la voiture ? C'est gentil pour nous.",
+  "À {v}, il pleut. Vous venez de laver la voiture ? On tient le coupable.",
   "{v} : {pl} mm de pluie. Les canards trouvent ça parfait.",
   "À {v}, la flaque vous attend. Elle a l'air petite, elle ment.",
   "{v} : pluie. Le chien veut sortir, puis il voit la porte s'ouvrir.",
@@ -1178,15 +1178,15 @@ const BANQUE={
  orage:[
   "{v} : orage. Vous débranchez la télé, puis impossible de la rebrancher.",
   "À {v}, le tonnerre gronde. Ce n'est pas votre ventre, promis.",
-  "{v} : des éclairs. Le seul bon reste celui de la boulangerie.",
+  "{v} : des éclairs. Les meilleurs restent ceux de la boulangerie.",
   "À {v}, orage. Rentrez, le spectacle se regarde très bien de la fenêtre.",
   "{v} : tonnerre. Les voisins ne déplacent pas de meubles, c'est le ciel.",
-  "À {v}, orage. Chargez le téléphone, et sortez les bougies.",
-  "{v} : des éclairs. Évitez de rester sous un arbre, même sympathique.",
+  "À {v}, orage. Chargez le téléphone et gardez une lampe de poche à portée de main.",
+  "{v} : des éclairs. Ne vous abritez pas sous un arbre, même sympathique.",
   "À {v}, le tonnerre arrive. La sieste vient d'être annulée.",
   "{v} : orage. Une partie de cartes à l'intérieur ? Voilà le bon plan.",
-  "À {v}, orage. Le parapluie, pointé vers le ciel, mauvaise idée.",
-  "{v} : tonnerre. Le chat fait semblant de ne pas avoir peur.",
+  "À {v}, orage. Ouvrir le parapluie en plein champ : mauvaise idée.",
+  "{v} : tonnerre. Le chat fait celui qui n'a rien entendu.",
   "À {v}, des éclairs. La photo parfaite se prend derrière la vitre."],
  gel:[
   "{v} : {min}°. Votre pare-brise a besoin d'un câlin. Ou d'un grattoir.",
@@ -1203,7 +1203,7 @@ const BANQUE={
   "À {v}, gel. La serrure de la voiture fait la grève.",
   "{v} : {min}°. Sortir du lit mérite une médaille.",
   "À {v}, il fait froid. Une soupe bien chaude, voilà une bonne idée.",
-  "{v} : gel. Une petite assiette d'eau dehors aidera les oiseaux.",
+  "{v} : gel. Une coupelle d'eau, changée quand elle gèle, aidera les oiseaux.",
   "À {v}, {min}°. Vos lunettes s'embuent dès la porte du magasin."],
  brouillard:[
   "{v} : brouillard. Votre café, vous le voyez. Pour le reste, devinez.",
@@ -1232,7 +1232,7 @@ const BANQUE={
   "À {v}, {max}°. Le chat dort sur le carrelage. Prière de ne pas déranger.",
   "{v} : il fait chaud. Votre chaise en plastique veut vous garder.",
   "À {v}, chaleur. Le volant de la voiture dit « ne me touche pas ».",
-  "{v} : {max}°. Buvez de l'eau. Oui, le café ne compte pas.",
+  "{v} : {max}°. Buvez de l'eau avant même d'avoir soif.",
   "À {v}, il fait chaud. Le ventilateur demande des vacances.",
   "{v} : chaleur. Fermez les volets, ouvrez la sieste.",
   "À {v}, {max}°. Les glaçons ont une espérance de vie très courte.",
@@ -1272,7 +1272,7 @@ const SPECIAL={
         "Pluie sur le Pays d'Aix. La Sainte-Victoire s'est cachée, elle reviendra.",
         "Pluie sur le Pays d'Aix. Les vignes et les oliviers en profitent pour faire le plein."],
       mistral:["Pays d'Aix : mistral. La Sainte-Victoire n'a jamais été aussi nette.",
-        "Mistral sur le Pays d'Aix. Les platanes du cours Mirabeau perdent leurs dernières feuilles."],
+        "Mistral sur le Pays d'Aix. Les platanes du cours Mirabeau secouent leurs branches."],
       nuageux:["Ciel gris sur le Pays d'Aix. La Sainte-Victoire joue les timides."],
       gel:["Pays d'Aix : gelée. Les fontaines réfléchissent à une pause.",
         "Gelée sur le Pays d'Aix. Les vignes au petit matin ont l'air saupoudrées de sucre."],
@@ -1581,15 +1581,15 @@ const CALENDRIER={
  "02-02":["Chandeleur à {v} : {max}° au maximum. Si la crêpe tient dans la poêle, la journée tiendra aussi.","À la Chandeleur, l'hiver se meurt ou prend vigueur, dit le dicton. À {v}, il hésite encore."],
  "02-14":["Saint-Valentin à {v} : {max}° au plus chaud. Le cœur, lui, n'a pas besoin de prévisions.","14 février à {v} : prévoyez un manteau pour deux, c'est plus romantique."],
  "03-20":["Printemps officiel à {v} ! Les amandiers étaient au courant avant nous.","Premier jour du printemps à {v} : les cigales ne sont pas encore réveillées, mais elles s'étirent."],
- "04-01":["1er avril à {v} : {max}° au plus chaud. Ce n'est pas une blague, promis. Celle-là est ailleurs.","Aujourd'hui, la météo de {v} ne vous fera pas de poisson. Le ciel, on ne sait pas."],
+ "04-01":["1er avril à {v} : {max}° au plus chaud. Méfiez-vous des blagues, pas de ce chiffre.","Aujourd'hui, la météo de {v} ne vous fera pas de poisson. Le ciel, on ne sait pas."],
  "05-01":["1er mai à {v} : jour de muguet et de grasse matinée. Le soleil, lui, travaille quand même.","Fête du travail à {v} : la météo, elle, ne fait jamais le pont."],
  "06-21":["Fête de la musique à {v} : {max}° pour l'échauffement. Le mistral fait les chœurs s'il est invité.","Plus long jour de l'année à {v} : de quoi profiter des terrasses jusque tard."],
  "07-14":["14 juillet à {v} : {max}° au plus chaud. Le feu d'artifice, ce soir, c'est le seul éclair autorisé.","Fête nationale à {v} : bal, pétanque et crème solaire. Dans cet ordre ou pas."],
- "08-15":["15 août à {v} : la France est en vacances, la chaleur aussi, mais elle reste chez nous.","Mi-août à {v} : la meilleure place de la plage se réserve à 7 h du matin."],
+ "08-15":["15 août à {v} : la chaleur ne prend pas de vacances, elle les passe ici.","Mi-août à {v} : la meilleure place de la plage se réserve à 7 h du matin."],
  "09-01":["Rentrée à {v} : les cartables sont prêts, l'été joue les prolongations.","1er septembre à {v} : l'été n'a pas lu le calendrier scolaire."],
- "10-31":["Halloween à {v} : {min}° ce matin. Le seul vrai frisson de la journée.","31 octobre à {v} : les citrouilles sont de sortie, les doudounes pas encore."],
+ "10-31":["Halloween à {v} : {max}° au plus chaud. Sous le drap du fantôme, un pull reste permis.","31 octobre à {v} : les citrouilles sont de sortie, les doudounes pas encore."],
  "11-11":["11 novembre à {v} : un jour de mémoire. La météo se fait discrète.","11 novembre à {v} : pensée pour celles et ceux d'hier. Couvrez-vous pour les cérémonies."],
- "12-21":["C'est le jour le plus court de l'année. Dès demain, la lumière revient, seconde après seconde.","Solstice d'hiver à {v} : la nuit est longue, mais c'est la dernière à gagner."],
+ "12-21":["C'est le jour le plus court de l'année. Dès demain, la lumière revient, seconde après seconde.","Solstice d'hiver à {v} : la nuit bat son record. Ensuite, le jour reprend l'avantage."],
  "12-24":["Réveillon à {v} : {max}° au plus chaud. Le Père Noël vérifie la météo avant de partir.","24 décembre à {v} : treize desserts au menu, zéro reste prévu."],
  "12-25":["Joyeux Noël à {v} ! Si le traîneau tangue, c'est sûrement le mistral.","Joyeux Noël ! À {v}, {max}° au plus chaud : parfait pour une petite marche digestive."],
  "12-31":["31 décembre à {v}\u00a0: à minuit, tout le monde s'embrasse. Même le voisin qui se gare n'importe comment.","Dernier jour de l'année à {v}. Il vous reste quelques heures pour vous mettre au sport, comme promis en janvier."]
@@ -1706,7 +1706,7 @@ const CONTEXTE=[
   "Samedi pluvieux à {v}. Le rangement du garage vous appelle. Ne décrochez pas.",
   "Pluie ce samedi à {v}. Les jeux de société tiennent leur revanche."]},
  {si:(m,d)=>m.type==="nuageux"&&(d.getDay()===0||d.getDay()===6), p:[
-  "Week-end nuageux à {v}. Pas de coup de soleil au bureau lundi.",
+  "Week-end nuageux à {v}. Le ciel fait la grasse matinée, vous aussi si vous voulez.",
   "Nuages ce week-end à {v}. Parfait pour les photos sans grimace."]}
 ];
 function motDuJour(c,m,jour,demain,dc=0){
