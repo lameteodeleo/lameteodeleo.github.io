@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-xg8NISlingFSEmBV9lLdwkIisDzALuHM3NwXdC4S75s=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-NGkRlu8FSEJNPRw+Tk5+lEeHnr8ZjpfDAAg8dbIEfec=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3495,6 +3495,7 @@ function storyPlan(J,RS){
 // Ciel réel de la journée : part de nuages entre 9 h et 17 h, d'après les heures (0 = bleu, 1 = couvert) ; le vent masque parfois les nuages dans l'icône
 function nuagesJour(n,J){try{const h=DATA.par[n].h[J].slice(1,6).filter(e=>e&&e[1]!=null);return h.length?h.reduce((a,e)=>a+(e[1]<=1?0:e[1]===2?.5:1),0)/h.length:null}catch(e){return null}}
 function cielCouvert(J){const L=COMMUNES.filter(c=>c.dep==="13").map(c=>nuagesJour(c.n,J)).filter(v=>v!=null);return L.length?L.filter(v=>v>=.75).length/L.length:0}
+const rafaleVue=o=>{const b=o.d[12]??o.d[4];return o.m&&Math.round(b)!==o.m.raf?o.m.raf:b};
 const brutJour=(n,J)=>{try{const r=DATA&&DATA.par&&DATA.par[n];return r&&r.d&&r.d[J]||null}catch(e){return null}};
 function storyDecor(cv,x,J,RS){
   const W=1080,H=1920,{ty,decor,d,vj,sv,sm,titre,souffle,secteurs,txt}=storyPlan(J,RS);
@@ -3572,7 +3573,7 @@ function brut13(J){return COMMUNES.filter(c=>c.dep==="13").map(c=>({n:c.n,m:mete
 const mouilleB=o=>o.d[6]>=1&&o.d[1]>=51&&!o.m.plNuit;
 function controleSoir(J,S,leg){
   const G=[],A=[],T=brut13(J),o=T.find(o=>o.n===S.nom);if(!o)return {graves:["commune sans prévisions : "+S.nom],avert:A};
-  const nb=+S.txt.replace(/[^\d,−-]/g,"").replace(",",".").replace("−","-"),quoi=/km/.test(S.txt)?"vent":/mm/.test(S.txt)?"pluie":/réveil/.test(S.qual)?"froid":"max",val=o=>quoi==="vent"?(o.d[12]??o.d[4]):quoi==="pluie"?(o.m.plNuit?0:o.d[6]):quoi==="froid"?o.d[3]:o.d[2],v=val(o),dir=quoi==="froid"?-1:1;
+  const nb=+S.txt.replace(/[^\d,−-]/g,"").replace(",",".").replace("−","-"),quoi=/km/.test(S.txt)?"vent":/mm/.test(S.txt)?"pluie":/réveil/.test(S.qual)?"froid":"max",val=o=>quoi==="vent"?rafaleVue(o):quoi==="pluie"?(o.m.plNuit?0:o.d[6]):quoi==="froid"?o.d[3]:o.d[2],v=val(o),dir=quoi==="froid"?-1:1;
   if(!(Math.abs(nb-v)<=(/,/.test(S.txt)?.06:.51)))G.push(S.nom+" : "+S.txt+" affiché, "+v+" prévu");
   const mieux=T.filter(q=>dir*(val(q)-v)>.05).length;if(/, (le|les) plus /.test(S.qual)&&mieux)G.push("« "+S.qual+" » est faux : "+mieux+" commune(s) devant "+S.nom);if(/parmi/.test(S.qual)&&mieux>2)G.push("« "+S.qual+" » : "+S.nom+" n'est que "+(mieux+1)+"e");
   if(quoi==="max"&&/doux/.test(S.qual)&&v>=25)G.push("« doux » à "+v+"°");if(quoi==="max"&&/chaud/.test(S.qual)&&v<20)G.push("« chaud » à "+v+"°");
@@ -3611,7 +3612,7 @@ function controleStory(J,P){
     if(/pluie|averses|orage/i.test(i)&&p(o=>o.d[1]>=51||o.d[6]>=.5)<.2)G.push(q.n+" : icône pluie sans pluie");
     if(/^soleil$|^nuageux$/i.test(i)&&p(mouilleB)>.5)G.push(q.n+" : icône "+i+" sous la pluie");if(/^soleil$/i.test(i)&&p(o=>o.nu>=.75)>.5)G.push(q.n+" : icône soleil sous un ciel couvert");
     if(/mistral|vent/i.test(i)&&f(o=>o.m.raf)<35)G.push(q.n+" : icône vent avec "+f(o=>o.m.raf)+" km/h")}
-  if(P.sv){const k=+(P.sv.match(/(\d+) km/)||[])[1],mx=Math.max(...COMMUNES.map(c=>brutJour(c.n,J)).filter(Boolean).map(d=>d[12]??d[4]));if(Math.abs(k-mx)>1)G.push("« "+P.sv+" », maximum prévu "+Math.round(mx)+" km/h")}
+  if(P.sv){const k=+(P.sv.match(/(\d+) km/)||[])[1],mx=Math.max(...COMMUNES.map(c=>({m:meteo(c,st.scen,J),d:brutJour(c.n,J)})).filter(o=>o.d).map(rafaleVue));if(Math.abs(k-mx)>1)G.push("« "+P.sv+" », maximum prévu "+Math.round(mx)+" km/h")}
   const o=T.find(o=>o.n==="Marseille"),s=P.txt,mc=P.secteurs.find(q=>q.k==="mc");
   if(o&&mc){for(const e of s.matchAll(/([−-]?\d+)\s?°/g)){const v=+e[1].replace("−","-");if(![o.m.max,o.m.min,o.m.feel,mc.max,mc.min,mc.max-(o.m.max-o.m.feel)].some(w=>Math.abs(w-v)<.6)&&!/1000|sous abri|écart/.test(s))A.push("sourire : "+v+"° ne correspond à aucune valeur de Marseille")}
     const km=(s.match(/(\d+)\s?km/)||[])[1];if(km&&Math.abs(+km-o.m.raf)>2)A.push("sourire : "+km+" km/h, "+o.m.raf+" prévus à Marseille");
@@ -3878,7 +3879,7 @@ function podiumDe(J,hook,R,egal){if(!PODIUM_ACTIF||!hook||hook.t==="alerte")retu
            :{mot:"de la douceur",titre:"Le podium de la douceur",sous:"au plus doux de la journée",q:fut?"Où fera-t-il le plus doux ?":"Où fait-il le plus doux ?"}}
   // Départage au dixième près (valeurs brutes de Météo-France) : pas d'ex æquo arbitraire
   const iB={froid:3,vent:12,pluie:6}[hook.t]??2, brut=o=>{try{const r=DATA&&DATA.par&&DATA.par[o.nom],d=r&&r.d&&r.d[J];return d&&d[iB]!=null&&isFinite(d[iB])?+d[iB]:null}catch(e){return null}};
-  const T=L.map(o=>{const v=f(o.m),b=brut(o);return {nom:o.nom,v,b:b==null?v:b}}).filter(o=>isFinite(o.v)).sort((a,b)=>ordre*(a.v-b.v)||ordre*(a.b-b.b)||a.nom.localeCompare(b.nom,"fr"));
+  const T=L.map(o=>{const v=f(o.m),b=brut(o);return {nom:o.nom,v,b:b==null||(hook.t==="vent"&&Math.round(b)!==v)?v:b}}).filter(o=>isFinite(o.v)).sort((a,b)=>ordre*(a.v-b.v)||ordre*(a.b-b.b)||a.nom.localeCompare(b.nom,"fr"));
   if(T.length<3||(hook.t==="pluie"&&T[0].v<1))return null;
   // Égalité parfaite (même au dixième) sur le podium ou entre la 3e et la 4e place : le classement serait arbitraire, on garde le format complet
   if(!egal&&T.slice(0,4).some((o,i,a)=>i&&o.v===a[i-1].v&&o.b===a[i-1].b))return null;
@@ -4271,7 +4272,7 @@ async function creerReel(btn){
     x.fillStyle="rgba(255,255,255,.1)";rr(x,70,y,W-140,h,40);x.fill();dessin();x.restore()};
   const lignesC=(txt,y,font,col,maxW,lh,a)=>{x.font=font;const w=insec(txt).split(" ");let l="",L=[];for(const k of w){const u=l?l+" "+k:k;if(x.measureText(u).width>maxW&&l){L.push(l);l=k}else l=u}if(l)L.push(l);L.forEach((li,i)=>centre(li,y+i*lh,font,col,a));return L.length};
   // Pastille dorée des fêtes, en haut à droite, sur toutes les images (annonce du 17, puis « J-6 avant Noël »…)
-  const pastilleFete=sc=>{if(!FR)return;x.save();x.font="800 40px "+FB;const tw=x.measureText(FR.txt).width,w=tw+112,hh=64,une=sc&&sc.type==="hook",X=une?(W-w)/2:W-56-w,Y=une?390:OUV13&&SP?270:252;   // 1re image : centrée sous le logo
+  const pastilleFete=sc=>{if(!FR)return;x.save();x.font="800 40px "+FB;const tw=x.measureText(FR.txt).width,w=tw+112,hh=64,une=sc&&sc.type==="hook",X=une?(W-w)/2:W-56-w,Y=une?390:292;   // 1re image : centrée sous le logo
     x.fillStyle="rgba(24,18,60,.82)";rr(x,X,Y,w,hh,26);x.fill();x.strokeStyle="#F3D27A";x.lineWidth=2.8;rr(x,X,Y,w,hh,26);x.stroke();
     x.save();x.translate(X+42,Y+hh/2+2);x.scale(.50,.50);emblemeFete(x,/^na-/.test(FR.k)?"nouvelan":"noel",0,0);x.restore();
     x.fillStyle=B.white;x.textBaseline="middle";x.fillText(FR.txt,X+80,Y+hh/2+1);x.restore()};

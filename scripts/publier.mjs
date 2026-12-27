@@ -25,6 +25,7 @@ import { writeFileSync } from "node:fs";
 import { estNote, noter } from "./carnet.mjs";
 
 const SITE = process.env.SITE_URL || "https://lameteodeleo.fr/";
+const IMAGE_SOIR_FB = false;
 const GV = "v27.0", G = `https://graph.facebook.com/${GV}`;
 const PAGE_ID = "1389664764238207";
 // La clé : une clé de Page, ou la clé d'un « utilisateur système » du portefeuille business (qui n'expire pas).
@@ -329,8 +330,9 @@ async function fabriquer(type) {
         res[reseau] = { video: brut, legende, plan };
       }
     }
+    // Facebook reçoit de nouveau le Reel (IMAGE_SOIR_FB à true pour revenir à l'image du soir)
     // Image du soir pour Facebook, à la place du Reel (si elle est impossible, vigilance par exemple, le Reel part comme avant)
-    if (type === "reel" && res.facebook) {
+    if (IMAGE_SOIR_FB && type === "reel" && res.facebook) {
       const im = await page.evaluate(() => { if (!SOIR_V) return null; const c = imageSoir(REEL_PLAN.J), S = REEL_PLAN.soir; return c && S && { b: c.toDataURL("image/jpeg", .93).split(",")[1], nom: S.nom, txt: S.txt, decor: S.decor, ciel: S.ciel, mot: S.mot }; });
       if (im && im.b.length > 60000 && LIGNE_SOIR.test(res.facebook.legende) && !/undefined|NaN|null/.test(im.nom + im.txt + im.mot)) { await writeFile(`${OUT}/image-soir.jpg`, Buffer.from(im.b, "base64")); res.facebook.photo = `${OUT}/image-soir.jpg`; log(`Image du soir : ${im.nom}, ${im.txt}, décor ${im.decor}, ciel ${im.ciel}, « ${im.mot.replace("\n", " ")} »`); }
       else log("Pas d'image du soir : Facebook reçoit le Reel.");
