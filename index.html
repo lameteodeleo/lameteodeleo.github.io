@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-3FPkBU4nRBXwHOwHTIgLT2rFZ+Cl7b+GGx96dic5jWU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-e4Mm2shfRGyyPH9d8elbg0+7Wv6TJST4+/Ojn9DFmjU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1735,7 +1735,7 @@ const SOURIRE_MOTS={mistral:/mistral|vent|souffl|rafale/i,vent:/vent|souffl|rafa
 function motBrut(c,m,jour,demain,dc=0){
   // Le soir, on parle de demain : seulement des phrases sans « aujourd'hui », « ce matin »… pour rester juste
   const pasDemain=t=>!demain||!/aujourd'hui|ce matin|ce soir|cet après-midi|ce midi|demain|hier|maintenant|lendemain|du jour|en ce moment|ont choisi|a choisi|a gelé|a refusé|a mis/i.test(t);
-  const d=dayDate(jour), jourN=Math.floor(d.getTime()/864e5), h=hash(c.n), tirage=hash(c.n+d.toDateString())+dc;
+  const d=dayDate(jour), jourN=STORY_SECT?Math.floor(d.getTime()/864e5/ORDRE.length):Math.floor(d.getTime()/864e5), h=hash(c.n), tirage=hash(c.n+d.toDateString())+dc;
   const art=(p,n)=>{if(/^[sS]ur$/.test(p))return p+" "+n.replace(/^L(es?) /,"l$1 ");if(/^[dD]e$/.test(p)&&/^[AEIOUYÉÈÊÎHaeiouyéh]/.test(n))return (p==="De"?"D'":"d'")+n;
     const L=/^Les /.test(n)?"s":/^Le /.test(n)?"":null;if(L===null)return p+" "+n;const r=n.replace(/^Les? /,""),mj=/^[ÀD]/.test(p);
     return (/^[àÀ]$/.test(p)?(mj?"Au":"au"):(mj?"Du":"du")).replace(/u$/,L?"ux":"u").replace(/^([Dd])ux$/,"$1es")+" "+r};
@@ -1771,10 +1771,11 @@ function motBrut(c,m,jour,demain,dc=0){
     if(!pasDemain(x))return false;
     return true};
   const net=t=>t.replace(/^(\[[a-z]+\])+/i,"");
+  const sp=((SPECIAL[c.s]&&SPECIAL[c.s][m.type])||[]).filter(valide);
+  if(STORY_SECT&&sp.length) return remplir(net(sp[(jourN+dc)%sp.length]));
   // Un jour sur trois, si la situation s'y prête, un sourire qui s'appuie sur les chiffres du jour
   if(tirage%3===1){const cx=[];for(const k of CONTEXTE){let ok=false;try{ok=k.si(m,d)}catch(e){}if(ok)cx.push(...k.p.filter(valide))}
     if(cx.length) return remplir(cx[(jourN+h+dc)%cx.length])}
-  const sp=((SPECIAL[c.s]&&SPECIAL[c.s][m.type])||[]).filter(valide);
   if(sp.length&&tirage%4===0) return remplir(net(sp[(jourN+h+dc)%sp.length]));
   const sa=SAISON[d.getMonth()+1];
   if(sa&&tirage%7===0&&["soleil","nuageux"].includes(m.type)){const ok=sa.filter(valide);if(ok.length) return remplir(net(ok[(jourN+h+dc)%ok.length]))}
@@ -3460,6 +3461,17 @@ function slideSuite(j){
    affichées sur le même visuel, pour que les chiffres concordent */
 function mSecteurMc(m,j){try{const b=bilanSecteur("mc",j);if(b&&b.max!=null){const ec=m.max-m.feel;return Object.assign({},m,{max:b.max,min:b.min,feel:b.max-ec})}}catch(e){}return m}
 /* Le sourire de la story du matin : jamais le même que celui du Reel de la veille au soir (même jour, autre phrase) */
+/* Le sourire de la story change de secteur chaque matin : tout le 13 (et les voisins) a son tour */
+const STORY_VILLE={mc:"Marseille",aix:"Aix-en-Provence",berre:"Martigues",salon:"Salon-de-Provence",arles:"Arles",voisins:"Pertuis"};
+let STORY_SECT=false;
+function lieuStory(J){let k=ORDRE[Math.floor(dayDate(J).getTime()/864e5)%ORDRE.length];
+  // Jamais d'humour chez un voisin en vigilance orange ou rouge : on revient alors sur Marseille
+  try{const v=vigPour(COMMUNES[idx(STORY_VILLE[k])],J);if(v&&v.phen&&v.phen.some(p=>p.c>=3))k="mc"}catch(e){}
+  const c=COMMUNES[idx(STORY_VILLE[k])];let m=meteo(c,st.scen,J);
+  // Les mêmes températures que la ligne du secteur dans le tableau
+  try{const b=bilanSecteur(k,J);if(b&&b.max!=null)m=Object.assign({},m,{max:b.max,min:b.min,feel:b.max-(m.max-m.feel)})}catch(e){}
+  return {k,c,m}}
+function texteStory(J,sansRafales){const o=lieuStory(J);STORY_SECT=true;try{return {k:o.k,nom:o.c.n,txt:motStory(o.c,o.m,J,sansRafales)}}finally{STORY_SECT=false}}
 function motStory(c,m,J,sansRafales){const t=motDuJour(c,m,J);
   // Rafales déjà écrites sous le titre : le sourire ne les répète pas et n'ajoute pas un second chiffre
   const libre=u=>!sansRafales||!/rafale|km/i.test(u);
@@ -3500,8 +3512,8 @@ function storyPlan(J,RS){
   const decor=paysageDuJour(d,1);   // jamais le paysage du Reel de la veille au soir
   // Vigilance jaune, direction du vent, retour de la pluie : les mêmes informations qu'avant, sous le titre
   const vj=RS.vj,sv=(()=>{try{const m=RS.vent&&RS.vent.m;if(!m||(vj&&!/vent/i.test(vj))||!(m.raf>=60||/mistral|vent/.test(RS.ico+" "+RS.dom)))return null;const de=m.deg==null?"":dirVentDe(m.deg);return "Rafales"+(de&&de!=="variable"?" "+de:"")+" jusqu'à "+m.raf+" km/h"}catch(e){return null}})(),sm=RS.moment&&RS.moment.soir?RS.moment.sous.replace(/\.$/,""):null;
-  const cm=COMMUNES[idx("Marseille")],txt=motStory(cm,mSecteurMc(meteo(cm,st.scen,J),J),J,!!sv).replace(/(^|\s)-(?=\d)/g,"$1\u2212").replace(/(\d) (?=km\/h|mm\b|%|h\b)/g,"$1\u00a0").replace(/ (?=[!?:;»])/g,"\u00a0").replace(/« /g,"«\u00a0");
-  return {ty,decor,d,vj,sv,sm,titre:RS.titre||"Le temps du jour",souffle:venteux,secteurs:ORDRE.map(k=>({k,n:SECTEURS[k].n,...bilanSecteur(k,J)})),txt}}
+  const S=texteStory(J,!!sv),txt=S.txt.replace(/(^|\s)-(?=\d)/g,"$1\u2212").replace(/(\d) (?=km\/h|mm\b|%|h\b)/g,"$1\u00a0").replace(/ (?=[!?:;»])/g,"\u00a0").replace(/« /g,"«\u00a0");
+  return {ty,decor,d,vj,sv,sm,titre:RS.titre||"Le temps du jour",souffle:venteux,secteurs:ORDRE.map(k=>({k,n:SECTEURS[k].n,...bilanSecteur(k,J)})),txt,ou:{k:S.k,nom:S.nom}}}
 // Ciel réel de la journée : part de nuages entre 9 h et 17 h, d'après les heures (0 = bleu, 1 = couvert) ; le vent masque parfois les nuages dans l'icône
 function nuagesJour(n,J){try{const h=DATA.par[n].h[J].slice(1,6).filter(e=>e&&e[1]!=null);return h.length?h.reduce((a,e)=>a+(e[1]<=1?0:e[1]===2?.5:1),0)/h.length:null}catch(e){return null}}
 function cielCouvert(J){const L=COMMUNES.filter(c=>c.dep==="13").map(c=>nuagesJour(c.n,J)).filter(v=>v!=null);return L.length?L.filter(v=>v>=.75).length/L.length:0}
@@ -3561,8 +3573,7 @@ function slideStory(){
     x.textAlign="right";x.font="700 30px "+FB;x.globalAlpha=.7;x.fillText(m.min+"°",860,y+66);x.globalAlpha=1;
     x.font="800 48px "+FD;x.fillText(m.max+"°",985,y+68);x.textAlign="left";
   });
-  const c=COMMUNES[idx("Marseille")], m=mSecteurMc(meteo(c,st.scen,J),J);
-  const txt=al?al.cons.slice(0,2).join(" "):motStory(c,m,J);
+  const txt=al?al.cons.slice(0,2).join(" "):texteStory(J).txt;
   x.fillStyle=al?B.white:B.sun;rr(x,70,1230,940,290,40);x.fill();
   x.fillStyle=al?CA(al).texte:B.sunInk;x.font="800 28px "+FB;x.fillText(al?"CONSIGNES":"LE SOURIRE DU JOUR",112,1292);
   x.font="600 44px "+FD;wrapText(x,txt,112,1354,856,54,3);
@@ -3623,10 +3634,10 @@ function controleStory(J,P){
     if(/^soleil$|^nuageux$/i.test(i)&&p(mouilleB)>.5)G.push(q.n+" : icône "+i+" sous la pluie");if(/^soleil$/i.test(i)&&p(o=>o.nu>=.75)>.5)G.push(q.n+" : icône soleil sous un ciel couvert");
     if(/mistral|vent/i.test(i)&&f(o=>o.m.raf)<35)G.push(q.n+" : icône vent avec "+f(o=>o.m.raf)+" km/h")}
   if(P.sv){const k=+(P.sv.match(/(\d+) km/)||[])[1],mx=Math.max(...COMMUNES.map(c=>({m:meteo(c,st.scen,J),d:brutJour(c.n,J)})).filter(o=>o.d).map(rafaleVue));if(Math.abs(k-mx)>1)G.push("« "+P.sv+" », maximum prévu "+Math.round(mx)+" km/h")}
-  const o=T.find(o=>o.n==="Marseille"),s=P.txt,mc=P.secteurs.find(q=>q.k==="mc");
-  if(o&&mc){for(const e of s.matchAll(/([−-]?\d+)\s?°/g)){const v=+e[1].replace("−","-");if(![o.m.max,o.m.min,o.m.feel,mc.max,mc.min,mc.max-(o.m.max-o.m.feel)].some(w=>Math.abs(w-v)<.6)&&!/1000|sous abri|écart/.test(s))A.push("sourire : "+v+"° ne correspond à aucune valeur de Marseille")}
-    const km=(s.match(/(\d+)\s?km/)||[])[1];if(km&&Math.abs(+km-o.m.raf)>2)A.push("sourire : "+km+" km/h, "+o.m.raf+" prévus à Marseille");
-    if(/(^|[^a-z])pluie|il pleut|averse/i.test(s)&&!/sans pluie|pas de pluie|pas une goutte|sèche|attend|ni parapluie/i.test(s)&&!(o.d[6]>=.3||o.m.prob>=30))A.push("sourire de pluie sans pluie à Marseille : « "+s+" »");
+  const lieu=P.ou||{k:"mc",nom:"Marseille"},o=(n=>({n,m:meteo(COMMUNES[idx(n)],st.scen,J),d:brutJour(n,J),nu:nuagesJour(n,J)}))(lieu.nom),s=P.txt,mc=P.secteurs.find(q=>q.k===lieu.k);
+  if(o.d&&mc){for(const e of s.matchAll(/([−-]?\d+)\s?°/g)){const v=+e[1].replace("−","-");if(![o.m.max,o.m.min,o.m.feel,mc.max,mc.min,mc.max-(o.m.max-o.m.feel)].some(w=>Math.abs(w-v)<.6)&&!/1000|sous abri|écart/.test(s))A.push("sourire : "+v+"° ne correspond à aucune valeur de "+lieu.nom)}
+    const km=(s.match(/(\d+)\s?km/)||[])[1];if(km&&Math.abs(+km-o.m.raf)>2)A.push("sourire : "+km+" km/h, "+o.m.raf+" prévus à "+lieu.nom);
+    if(/(^|[^a-z])pluie|il pleut|averse/i.test(s)&&!/sans pluie|pas de pluie|pas une goutte|sèche|attend|ni parapluie/i.test(s)&&!(o.d[6]>=.3||o.m.prob>=30))A.push("sourire de pluie sans pluie à "+lieu.nom+" : « "+s+" »");
     if(/mistral|rafales/i.test(s)&&!/sans mistral|pas de mistral|repos|congé|s.il est invité/i.test(s)&&o.m.raf<40)A.push("sourire de mistral avec "+o.m.raf+" km/h : « "+s+" »");
     if(/soleil généreux|grand soleil|plein soleil|ciel bleu/i.test(s)&&(o.nu>=.75))A.push("sourire de soleil sous un ciel couvert : « "+s+" »")}
   if(TEXTE_CASSE.test(s+t+(P.sv||"")+(P.sm||"")))G.push("texte abîmé dans la story");
