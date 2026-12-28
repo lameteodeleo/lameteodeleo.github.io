@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-oyrobrOG6LaWaqdK1S8vLz8Yh2sEf00JU5O45fn5vvg=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-29v/R0w2ouUVzqdtA7FOIiWv1T0L3geA9WsfxmsNhxw=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1250,20 +1250,20 @@ const BANQUE={
 
 /* Touches locales : remplacent parfois la phrase générale, selon le secteur et le temps */
 const SPECIAL={
- mc:{soleil:["Côte marseillaise : grand bleu. La mer fait la belle, le Vieux-Port aussi.",
-"Soleil sur Marseille et alentours. Les îles du Frioul semblent à portée de main.",
-       "Ciel limpide sur la côte. Les calanques sortent leurs plus belles couleurs."],
+ mc:{soleil:["Grand bleu sur la côte. Les râleurs sont bien embêtés : rien à critiquer.",
+"Soleil sur Marseille. Les îles du Frioul paraissent toutes proches. Prenez quand même le bateau.",
+       "Ciel limpide sur la côte. Les calanques prennent la pose, votre téléphone n'a plus de place."],
      mistral:["Côte marseillaise : mistral. Les calanques sont superbes, vues de la terre ferme.",
-       "Mistral sur la côte. La mer blanchit au large : les petits bateaux restent au port.",
-       "Mistral sur Marseille. Sur la Corniche, on marche penché et on tient son chapeau."],
-     pluie:["Côte marseillaise : pluie. La mer et le ciel portent la même couleur.",
-       "Pluie sur la côte. Les ruelles du Panier brillent comme si on les avait cirées.",
+       "Mistral sur la côte. La mer mousse au large, comme si elle faisait sa lessive.",
+       "Mistral sur Marseille. Sur la Corniche, on marche tellement penché qu'on se croit à Pise."],
+     pluie:["Pluie sur la côte. La mer s'en fiche : elle est déjà mouillée.",
+       "Pluie sur Marseille. Les ruelles du Panier brillent : enfin un ménage gratuit.",
        "Pluie sur Marseille et alentours. Les escaliers de la ville deviennent glissants : prudence."],
-     nuageux:["Côte marseillaise : ciel voilé. La mer reste belle, même en gris."],
-     vent:["Vent fort sur la côte. Les embruns montent jusqu'aux promenades : gare aux lunettes."],
+     nuageux:["Ciel voilé sur la côte. La mer a gardé son pyjama gris."],
+     vent:["Vent fort sur la côte. Les embruns salent tout : lunettes, cheveux et goûter."],
      orage:["Orages sur la côte. Loin de l'eau et des rochers tant que le ciel gronde."],
      chaleur:["Côte marseillaise : forte chaleur. La mer est là, l'ombre aussi : alternez.",
-       "[e]Chaleur sur la côte. La brise de mer fait ce qu'elle peut, l'ombre fait le reste."]},
+       "[e]Chaleur sur la côte. La brise de mer fait ce qu'elle peut, et elle demande des renforts."]},
  aix:{soleil:["Pays d'Aix : Sainte-Victoire dégagée. Cézanne aurait sorti son chevalet.",
         "[e]Soleil sur le Pays d'Aix. Le cours Mirabeau est à l'ombre de ses platanes, comme toujours.",
         "Grand bleu sur le Pays d'Aix. La Sainte-Victoire se découpe nette sur le ciel.",
