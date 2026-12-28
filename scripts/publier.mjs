@@ -73,7 +73,7 @@ async function api(chemin, { methode = "GET", params = {}, corps = null, entetes
 
 // ---------- Déjà publié aujourd'hui ? ----------
 const PHOTO_ABONNE = /^📸 Le ciel du 13 vu par /;
-const LIGNE_SOIR = /^(?:❄️|💨|🌧️|🔥|🌤️|☁️) (.+?) : .+ du 13\.$/m;   // première ligne des légendes du soir : « ❄️ Venelles : −1,6° demain au réveil, le plus froid du 13. »
+const LIGNE_SOIR = /^(?:❄️|💨|🌧️|🔥|🌤️|☁️) (.+?) : .+, (?:le|la|les|parmi les) .+\.$/m;   // première ligne des légendes du soir : « ❄️ Venelles : −1,6° demain au réveil, le plus froid du 13. »
 async function dejaPublie(type, reseau, IG) {
   const auj = maintenant.jour;
   try {
@@ -103,7 +103,7 @@ async function sujetVeille(IG) {
     const m = (r.data || []).find(x => x.media_product_type === "REELS" && !PHOTO_ABONNE.test(x.caption || "") && jourParis(x.timestamp) === hier);
     if (!m) return null;
     const c = (m.caption || "").toLowerCase();
-    return /vigilance/.test(c) ? "alerte" : /podium du froid|au réveil, (?:le|parmi les) plus froids? du 13/.test(c) ? "froid" : /podium du (mistral|vent)|km\/h de rafales.* du 13/.test(c) ? "vent" : /podium de la pluie|mm de pluie.* du 13/.test(c) ? "pluie" : /podium de la chaleur|🔥 .* du 13/.test(c) ? "chaud" : /podium de la douceur|(?:🌤️|☁️) .* du 13/.test(c) ? "temp" : null;
+    return /vigilance/.test(c) ? "alerte" : /podium du froid|au réveil, (?:le|parmi les) plus froids?/.test(c) ? "froid" : /podium du (mistral|vent)|km\/h de rafales.*(?:le|les) plus fortes/.test(c) ? "vent" : /podium de la pluie|mm de pluie.*plus gros cumuls?/.test(c) ? "pluie" : /podium de la chaleur|🔥 .+ : .+, (?:le|parmi les) plus chauds?/.test(c) ? "chaud" : /podium de la douceur|(?:🌤️|☁️) .+ : .+, (?:le|parmi les) plus (?:doux|chauds?)/.test(c) ? "temp" : null;
   } catch (e) { log(`  (sujet du Reel d'hier illisible : ${e.message})`); return null; }
 }
 

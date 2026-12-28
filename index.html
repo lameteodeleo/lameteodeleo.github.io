@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-SeyMvMkgTU43WGkzJL5yUYcKAHnjm3QhRJgt/YDj19k=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-oyrobrOG6LaWaqdK1S8vLz8Yh2sEf00JU5O45fn5vvg=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1286,7 +1286,7 @@ const SPECIAL={
         nuageux:["Ciel gris sur l'étang de Berre. L'eau prend des reflets d'argent."],
         vent:["Étang de Berre : vent fort. Kitesurfeurs ravis, chapeaux en danger."]},
  salon:{mistral:["Alpilles : mistral. Les oliviers font de l'aérobic, sans professeur.",
-          "Mistral sur Salon et les Alpilles. Les crêtes calcaires brillent sous un ciel lavé."],
+          "Mistral sur Salon et les Alpilles. Le ciel est lavé, rincé, essoré."],
         gel:["Alpilles : gelée. Les oliviers en ont vu d'autres, ils ne bronchent pas."],
         soleil:["Alpilles : grand soleil. Les oliviers présentent leur meilleur profil.",
           "Soleil sur Salon et les Alpilles. Les rochers blancs renvoient la lumière comme des miroirs."],
@@ -4095,8 +4095,14 @@ function affiche13(x,o,c,re,H){const W=1080,k0=re?1:.70;let y=re?300:o.vig?46:62
   const v=o.vig?0:re?20:14;y+=(re?62:50)+v;c(o.date,y,W-160,re?54:44,"800",FB,"#fff");
   // Titre : une ligne, ou deux si elle deviendrait trop petite
   const T0=re?132:112;x.font="800 "+T0+"px "+FD;let L=[o.titre];if(x.measureText(o.titre).width>(W-110)*1.35){const m=[...o.titre].map((ch,i)=>ch===" "?i:-1).filter(i=>i>0).sort((a,b)=>Math.abs(a-o.titre.length/2)-Math.abs(b-o.titre.length/2))[0];if(m)L=[o.titre.slice(0,m),o.titre.slice(m+1)]}
-  let ft=L.length>1?T0*.74:T0;for(const l of L)ft=Math.min(ft,ajuste(x,l,W-110,ft,"800",FD));y+=ft*(re?1.02:.98)+v*.6;L.forEach((l,i)=>{if(i)y+=ft*1.05;c(l,y,W-110,ft,"800",FD,"#fff",o.z)});
-  y+=(re?80:62)+v*.4;c(o.lien,y,W-150,re?56:46,"800",FB,"#fff");
+  let ft=L.length>1?T0*.74:T0;for(const l of L)ft=Math.min(ft,ajuste(x,l,W-110,ft,"800",FD));
+  // Jamais un petit mot seul en bout de ligne ; si deux lignes rendaient le titre trop petit, on passe à trois
+  if(L.length>1){const mots=o.titre.replace(/(?<=^| )(un|une|sur|la|le|les|de|du|des|et|à|au|aux|en|près) (?=\S)/g,"$1\u00a0").split(" ");
+    const coupes=n=>{let best=null;const essai=(d,l)=>{if(l.length===n-1){const t=l.concat(mots.slice(d).join(" "));x.font="800 100px "+FD;const w=Math.max(...t.map(s=>x.measureText(s).width));if(!best||w<best.w)best={w,t};return}
+      for(let i=d+1;i<mots.length;i++)essai(i,l.concat(mots.slice(d,i).join(" ")))};essai(0,[]);return best};
+    const taille=b=>Math.min(T0*.74,100*(W-110)/b.w);let b=coupes(2);if(b&&taille(b)<T0*.64){const t=coupes(3);if(t)b=t}
+    if(b){L=b.t;ft=taille(b);for(const l of L)ft=Math.min(ft,ajuste(x,l,W-110,ft,"800",FD))}}y+=ft*(re?1.02:.98)+v*.6;L.forEach((l,i)=>{if(i)y+=ft*1.05;c(l,y,W-110,ft,"800",FD,"#fff",o.z)});
+  y+=(re?80:62)+v*.4;c(/\b13\b/.test(o.titre)?o.lien.replace(/^dans le 13, /,""):o.lien,y,W-150,re?56:46,"800",FB,"#fff");
   const fn=(re?264:216)*(L.length>1?.88:1);y+=fn*.86+v*.4;c(o.txt.replace("-","\u2212"),y,W-110,fn,"800",FB,"#FFD43B",o.z);
   if(!re)y+=70+v*.4,c("En moyenne : "+moins(o.min)+"° le matin, "+moins(o.max)+"° l'après-midi",y,W-130,44,"800",FB,"#fff");}
 /* Une commune, un chiffre, une phrase. o : {ty,ciel,nom,txt,mot,date,ligne,t,z} ; reel : 1080 × 1920, sinon 1080 × 1350 */
@@ -4136,7 +4142,7 @@ function soirLegende(S,R,fb,fete,tags){const em={froid:"❄️",vent:"💨",plui
   const q={froid:"Et chez vous, ça pique aussi le matin ? Dites-nous votre commune 👇",vent:"Et chez vous, ça souffle fort ? Dites-nous votre commune 👇",pluie:"Plutôt parapluie ou plutôt canapé ? Dites-le en commentaire 👇",chaud:"Plutôt plage ou plutôt sieste au frais ? Dites-le en commentaire 👇",temp:"Et chez vous, quel est le programme ? Dites-le en commentaire 👇"}[S.ty];
   const url="https://lameteodeleo.fr",dejaLien=fete.includes(fb?url:"lien en bio");
   if(S.v13){
-    return (vj+"👉 "+cap(fmt(S.d))+" dans le 13 : "+(R.titre||"").replace(/^./,c=>c.toLowerCase())+(maxRaf13(S.J)>=60&&S.ty!=="vent"?", rafales jusqu'à "+maxRaf13(S.J)+" km/h":"")+". En moyenne, "+moins(S.min)+"° le matin et "+moins(S.max)+"° l'après-midi.\n\n"+em+" "+S.nom+" : "+S.txt.replace("-","\u2212")+" "+lig+", "+rang+".\n\n"+q+"\n\n"+fete+(fb?"":"💬 Vous connaissez quelqu'un "+aC(S.ami)+" ? Envoyez-lui ce Reel.\n")+(dejaLien?"":"📍 Votre commune, heure par heure : "+(fb?url:"lien en bio."))+(S.d.getDay()===1?"\n\n"+APPEL_PHOTOS:"")).replace(/\n+$/,"").replace(/\n{3,}/g,"\n\n")+"\n\n"+tags}
+    return (vj+"👉 "+cap(fmt(S.d))+" dans le 13 : "+(R.titre||"").replace(/^./,c=>c.toLowerCase()).replace("partie du 13","partie du département")+(maxRaf13(S.J)>=60&&S.ty!=="vent"?", rafales jusqu'à "+maxRaf13(S.J)+" km/h":"")+". En moyenne, "+moins(S.min)+"° le matin et "+moins(S.max)+"° l'après-midi.\n\n"+em+" "+S.nom+" : "+S.txt.replace("-","\u2212")+" "+lig+", "+rang.replace(/ du 13$/,"")+".\n\n"+q+"\n\n"+fete+(fb?"":"💬 Vous connaissez quelqu'un "+aC(S.ami)+" ? Envoyez-lui ce Reel.\n")+(dejaLien?"":"📍 Votre commune, heure par heure : "+(fb?url:"lien en bio."))+(S.d.getDay()===1?"\n\n"+APPEL_PHOTOS:"")).replace(/\n+$/,"").replace(/\n{3,}/g,"\n\n")+"\n\n"+tags}
   return (vj+em+" "+S.nom+" : "+S.txt.replace("-","\u2212")+" "+lig+", "+rang+".\n\n"+cap(fmt(S.d))+" dans le 13 : "+(R.titre||"").replace(/^./,c=>c.toLowerCase())+(maxRaf13(S.J)>=60&&S.ty!=="vent"?", rafales jusqu'à "+maxRaf13(S.J)+" km/h":"")+". En moyenne, "+moins(S.min)+"° le matin et "+moins(S.max)+"° l'après-midi.\n\n"+q+"\n\n"+fete+(fb?"":"💬 Vous connaissez quelqu'un "+aC(S.nom)+" ? Envoyez-lui ce Reel.\n")+(dejaLien?"":"📍 Votre commune, heure par heure : "+(fb?url:"lien en bio."))+(S.d.getDay()===1?"\n\n"+APPEL_PHOTOS:"")).replace(/\n+$/,"").replace(/\n{3,}/g,"\n\n")+"\n\n"+tags}
 /* Fêtes dans le Reel du soir : le 17, l'annonce ; le 18, le lancement du Défi de Noël ; du 19 au 23, le compte à rebours.
    Le Reel montre demain : le compte à rebours part du jour affiché (Reel du 19 sur dimanche 20 : « J-5 avant Noël »).
