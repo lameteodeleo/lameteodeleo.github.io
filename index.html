@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-5/72zqqWwTATJ8iYfIXT5c14lOfRO4+lpm+FqGdcZPU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-3FPkBU4nRBXwHOwHTIgLT2rFZ+Cl7b+GGx96dic5jWU=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1068,7 +1068,7 @@ const BANQUE={
   "{v} : nuages de passage, paraît-il. Comme les cousins venus « juste pour le week-end ».",
   "À {v}, chaque éclaircie déclenche la même urgence : sortir une chaise.",
   "{v} : nuages et soleil en colocation. Devinez qui garde la salle de bains.",
-  "À {v}, entre deux nuages, un rayon vient chauffer votre banc.",
+  "À {v}, entre deux nuages, un rayon chauffe votre banc. Vite, avant que le voisin s'installe.",
   "À {v}, au premier rayon, le chat arrête tout. Il ne faisait rien.",
   "{v} : ciel partagé. Plus équitablement que la dernière part de gâteau.",
   "À {v}, l'éclaircie, c'est comme une place de parking : foncez dès qu'elle se libère.",
@@ -1282,33 +1282,33 @@ const SPECIAL={
         soleil:["Étang de Berre : grand soleil. L'eau fait miroir, sans supplément.",
           "Soleil sur l'étang de Berre. Ça brille tant que l'eau voudrait des lunettes."],
         pluie:["Étang de Berre : pluie. Les flamants s'en moquent, ils ont déjà les pieds dans l'eau.",
-          "Pluie sur l'étang de Berre. Le ciel et l'eau se confondent dans le même gris."],
-        nuageux:["Ciel gris sur l'étang de Berre. L'eau prend des reflets d'argent."],
+          "Pluie sur l'étang de Berre. L'eau tombe dans l'eau : personne ne se plaint."],
+        nuageux:["Ciel gris sur l'étang de Berre. L'eau se met en argenté : le gris, très peu pour elle."],
         vent:["Étang de Berre : vent fort. Kitesurfeurs ravis, chapeaux en danger."]},
  salon:{mistral:["Alpilles : mistral. Les oliviers font de l'aérobic, sans professeur.",
           "Mistral sur Salon et les Alpilles. Le ciel est lavé, rincé, essoré."],
-        gel:["Alpilles : gelée. Les oliviers en ont vu d'autres, ils ne bronchent pas."],
-        soleil:["Alpilles : grand soleil. Les oliviers présentent leur meilleur profil.",
-          "Soleil sur Salon et les Alpilles. Les rochers blancs renvoient la lumière comme des miroirs."],
-        nuageux:["Ciel voilé sur les Alpilles. Les oliviers prennent une teinte argentée encore plus douce."],
-        pluie:["Alpilles : pluie. Les rochers des Baux brillent comme neufs.",
+        gel:["Gelée sur les Alpilles. Les oliviers en ont vu d'autres. Vos doigts, moins."],
+        soleil:["Grand soleil sur les Alpilles. Les oliviers posent de face, de profil, de dos. Impossible de les arrêter.",
+          "Soleil sur Salon et les Alpilles. Les rochers blancs éblouissent : ils abusent un peu."],
+        nuageux:["Ciel voilé sur les Alpilles. Le soleil se cache derrière un drap et croit qu'on ne le voit pas."],
+        pluie:["Pluie sur les Alpilles. Aux Baux, les vieilles pierres prennent leur douche. Il était temps.",
           "Pluie sur Salon et les Alpilles. Les sentiers deviennent glissants : la randonnée attendra."]},
  arles:{mistral:["Camargue : mistral. Rien pour l'arrêter : même les flamants marchent penchés.",
           "Mistral sur Arles et la Camargue. Les chevaux blancs tournent le dos au vent, ils ont l'habitude."],
         soleil:["Camargue : grand soleil. Les flamants roses prennent la pose.",
-          "Soleil sur Arles. Les pierres romaines prennent une couleur de miel.",
+          "Soleil sur Arles. Les pierres romaines bronzent depuis des siècles, sans crème solaire.",
           "Grand ciel sur la Camargue. L'horizon est si plat qu'on voit la météo arriver."],
         pluie:["Camargue : pluie. Les rizières adressent leurs remerciements.",
           "Pluie sur Arles et la Camargue. Les chemins de terre se transforment vite en boue."],
-        nuageux:["Ciel gris sur la Camargue. Les marais prennent des airs de tableau."],
-        brouillard:["Brume sur la Camargue. Les chevaux blancs apparaissent et disparaissent comme dans un rêve."],
+        nuageux:["Ciel gris sur la Camargue. Les flamants roses se chargent de la couleur."],
+        brouillard:["Brume sur la Camargue. Les chevaux blancs ont trouvé la cachette parfaite."],
         chaleur:["Camargue : forte chaleur. Les moustiques sont en pleine forme : protégez-vous."]},
- voisins:{gel:["Chez nos voisins : gelée. Le Luberon a sorti les gants."],
-          soleil:["Chez nos voisins : grand soleil. Le Luberon est de la partie.",
-            "Soleil sur le Luberon. Les villages perchés sont en pleine lumière."],
-          mistral:["Chez nos voisins : mistral. Le Luberon tient bon."],
-          nuageux:["Ciel gris sur le Luberon. Les villages perchés gardent leur charme, même en demi-teinte."],
-          pluie:["Chez nos voisins : pluie. Les villages perchés ont la tête dans les nuages."]}
+ voisins:{gel:["Gelée dans le Luberon. Il a sorti ses gants et ne compte pas les prêter."],
+          soleil:["Grand soleil chez nos voisins. Le Luberon bronze sans bouger d'un centimètre.",
+            "Soleil sur le Luberon. Les villages perchés sont aux premières loges : ils ont réservé au Moyen Âge."],
+          mistral:["Mistral chez nos voisins. Le Luberon ne bouge pas. Votre chapeau, si."],
+          nuageux:["Ciel gris sur le Luberon. Les villages perchés restent beaux. C'est presque vexant."],
+          pluie:["Pluie chez nos voisins. Les villages perchés ont la tête dans les nuages, comme vous au réveil."]}
 };
 
 /* Phrases de saison, par mois (1 = janvier) */
@@ -1583,7 +1583,7 @@ const CALENDRIER={
  "03-20":["Printemps officiel à {v} ! Les amandiers étaient au courant avant nous.","Premier jour du printemps à {v} : les cigales ne sont pas encore réveillées, mais elles s'étirent."],
  "04-01":["1er avril à {v} : {max}° au plus chaud. Méfiez-vous des blagues, pas de ce chiffre.","Aujourd'hui, la météo de {v} ne vous fera pas de poisson. Le ciel, on ne sait pas."],
  "05-01":["1er mai à {v} : jour de muguet et de grasse matinée. Le soleil, lui, travaille quand même.","Fête du travail à {v} : la météo, elle, ne fait jamais le pont."],
- "06-21":["Fête de la musique à {v} : {max}° pour l'échauffement. Le mistral fait les chœurs s'il est invité.","Plus long jour de l'année à {v} : de quoi profiter des terrasses jusque tard."],
+ "06-21":["Fête de la musique à {v} : {max}° pour l'échauffement. Le mistral fait les chœurs s'il est invité.","Plus long jour de l'année à {v} : le temps parfait pour une « dernière » partie de pétanque. Puis une autre."],
  "07-14":["14 juillet à {v} : {max}° au plus chaud. Le feu d'artifice, ce soir, c'est le seul éclair autorisé.","Fête nationale à {v} : bal, pétanque et crème solaire. Dans cet ordre ou pas."],
  "08-15":["15 août à {v} : la chaleur ne prend pas de vacances, elle les passe ici.","Mi-août à {v} : la meilleure place de la plage se réserve à 7 h du matin."],
  "09-01":["Rentrée à {v} : les cartables sont prêts, l'été joue les prolongations.","1er septembre à {v} : l'été n'a pas lu le calendrier scolaire."],
