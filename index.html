@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-+QtyRIBd3peragcldPrLgVqelcnhuxBi+idLbihlaU4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-pczJhIMjxCisdqnHnh02MRWOXVHmO65zBaYqvu0G+6I=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1779,11 +1779,11 @@ function motBrut(c,m,jour,demain,dc=0){
     return true};
   const net=t=>t.replace(/^(\[[a-z]+\])+/i,"");
   const sp=((SPECIAL[c.s]&&SPECIAL[c.s][m.type])||[]).filter(valide);
-  if(STORY_SECT&&sp.length) return remplir(net(sp[(jourN+dc)%sp.length]));
+  if(STORY_SECT&&sp.length&&(sp.length>1||jourN%2===0)) return remplir(net(sp[(jourN+dc)%sp.length]));
   // Un jour sur trois, si la situation s'y prête, un sourire qui s'appuie sur les chiffres du jour
   if(tirage%3===1){const cx=[];for(const k of CONTEXTE){let ok=false;try{ok=k.si(m,d)}catch(e){}if(ok)cx.push(...k.p.filter(valide))}
     if(cx.length) return remplir(cx[(jourN+h+dc)%cx.length])}
-  if(sp.length&&tirage%4===0) return remplir(net(sp[(jourN+h+dc)%sp.length]));
+  if(!STORY_SECT&&sp.length&&tirage%4===0) return remplir(net(sp[(jourN+h+dc)%sp.length]));
   const sa=SAISON[d.getMonth()+1];
   if(sa&&tirage%7===0&&["soleil","nuageux"].includes(m.type)){const ok=sa.filter(valide);if(ok.length) return remplir(net(ok[(jourN+h+dc)%ok.length]))}
   let list=(BANQUE[m.type]||BANQUE.nuageux).filter(valide);
