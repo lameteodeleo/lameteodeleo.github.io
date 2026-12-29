@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-Rv6IDIOXm0Vs5jN07FOFOQsKSjrwAN8AxCNqYdc8H+M=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-jCbuB08JXLxWK6lzgqwVSH75z6D8u4VFjH4kpH6zDwc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3479,7 +3479,7 @@ function mSecteurMc(m,j){try{const b=bilanSecteur("mc",j);if(b&&b.max!=null){con
 /* Le sourire de la story change de secteur chaque matin : tout le 13 (et les voisins) a son tour */
 const STORY_VILLE={mc:"Marseille",aix:"Aix-en-Provence",berre:"Martigues",salon:"Salon-de-Provence",arles:"Arles",voisins:"Pertuis"};
 let STORY_SECT=false;
-function lieuStory(J){let k=ORDRE[Math.floor(dayDate(J).getTime()/864e5)%ORDRE.length];
+function lieuStory(J){const d=dayDate(J);let k=ORDRE[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%ORDRE.length];
   // Jamais d'humour chez un voisin en vigilance orange ou rouge : on revient alors sur Marseille
   try{const v=vigPour(COMMUNES[idx(STORY_VILLE[k])],J);if(v&&v.phen&&v.phen.some(p=>p.c>=3))k="mc"}catch(e){}
   const c=COMMUNES[idx(STORY_VILLE[k])];let m=meteo(c,st.scen,J);
