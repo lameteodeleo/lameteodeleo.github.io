@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-jCbuB08JXLxWK6lzgqwVSH75z6D8u4VFjH4kpH6zDwc=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-UrX/JciAV1382zrXaTdzw/JPfGszC3Q7Re4FUTxavwA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4165,7 +4165,7 @@ function imageSoir(J){
 /* Légendes du soir : courtes, la commune et son chiffre d'abord (le robot relit cette première ligne le lendemain pour varier) */
 function soirLegende(S,R,fb,fete,tags){const em={froid:"❄️",vent:"💨",pluie:"🌧️",chaud:"🔥",temp:S.ciel==="gris"?"☁️":"🌤️"}[S.ty],vj=R.vj?"⚠️ "+R.vj+(R.vjH?" "+R.vjH:"")+" sur les Bouches-du-Rhône : soyez attentifs.\n\n":"";
   const [quoi,rang]=S.qual.split(", "),dem=S.J===1?"demain ":"",lig=S.ty==="vent"||S.ty==="pluie"?quoi+(dem?" demain":""):S.ty==="froid"?dem+quoi:dem?"demain après-midi":quoi;
-  const q={froid:"Et chez vous, ça pique aussi le matin ? Dites-nous votre commune 👇",vent:"Et chez vous, ça souffle fort ? Dites-nous votre commune 👇",pluie:"Plutôt parapluie ou plutôt canapé ? Dites-le en commentaire 👇",chaud:"Plutôt plage ou plutôt sieste au frais ? Dites-le en commentaire 👇",temp:"Et chez vous, quel est le programme ? Dites-le en commentaire 👇"}[S.ty];
+  const q={froid:"Et chez vous, ça pique aussi ? Dites-nous votre commune 👇",vent:"Et chez vous, ça souffle fort ? Dites-nous votre commune 👇",pluie:"Plutôt parapluie ou plutôt canapé ? Dites-le en commentaire 👇",chaud:"Plutôt plage ou plutôt sieste au frais ? Dites-le en commentaire 👇",temp:"Et chez vous, quel est le programme ? Dites-le en commentaire 👇"}[S.ty];
   const url="https://lameteodeleo.fr",dejaLien=fete.includes(fb?url:"lien en bio");
   if(S.v13){
     return (vj+"👉 "+cap(fmt(S.d))+" dans le 13 : "+(R.titre||"").replace(/^./,c=>c.toLowerCase()).replace("partie du 13","partie du département")+(maxRaf13(S.J)>=60&&S.ty!=="vent"?", rafales jusqu'à "+maxRaf13(S.J)+" km/h":"")+". En moyenne, "+moins(S.min)+"° le matin et "+moins(S.max)+"° l'après-midi.\n\n"+em+" "+S.nom+" : "+S.txt.replace("-","\u2212")+" "+lig+", "+rang.replace(/ du 13$/,"")+".\n\n"+q+"\n\n"+fete+(fb?"":"💬 Vous connaissez quelqu'un "+aC(S.ami)+" ? Envoyez-lui ce Reel.\n")+(dejaLien?"":"📍 Votre commune, heure par heure : "+(fb?url:"lien en bio."))+(S.d.getDay()===1?"\n\n"+APPEL_PHOTOS:"")).replace(/\n+$/,"").replace(/\n{3,}/g,"\n\n")+"\n\n"+tags}
@@ -4555,10 +4555,15 @@ function questionDuJour(H,R){const t=H&&H.t;
   if(t==="froid")return "Vous êtes plutôt frileux ou pas du tout ? Répondez avec un 🥶 ou un 😎, et dites-nous votre commune 👇";
   if(t==="chaud")return "Plutôt plage ou climatisation ? Répondez avec un 🏖️ ou un ❄️, et dites-nous votre commune 👇";
   return "Vous nous regardez depuis quelle commune ? Dites-le en un mot 👇"}
-/* Le sourire du Reel et de sa légende : Marseille si elle a le temps du jour, sinon une commune connue qui l'a */
-function villeSourire(J,R){const ville=COMMUNES[idx("Marseille")];
-  return [ville,...["Aix-en-Provence","Salon-de-Provence","Arles","Martigues","Aubagne","Istres","La Ciotat","Pertuis"].filter(n=>idx(n)>=0).map(n=>COMMUNES[idx(n)])]
-    .find(c=>{const m=meteo(c,st.scen,J);return m.type===R.dom||(R.dom==="mistral"&&m.raf>=50)})||ville}
+/* Le sourire du Reel et de sa légende : le secteur change chaque soir, différent de celui des stories de la veille et du jour,
+   et seulement là où le temps correspond à celui annoncé (sinon Marseille) */
+function villeSourire(J,R){const ville=COMMUNES[idx("Marseille")], d=dayDate(J), n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5), L=ORDRE.length;
+  const pareil=c=>{const m=meteo(c,st.scen,J);
+    try{const v=vigPour(c,J);if(v&&v.phen&&v.phen.some(p=>p.c>=3))return false}catch(e){}
+    if(R.dom==="mistral"&&m.raf>=50)return true;
+    return m.type===R.dom&&(R.dom!=="nuageux"||(m.ico==="couvert")===(R.ico==="couvert"))};
+  const story=[n%L,(n+L-1)%L], tour=[...Array(L).keys()].map(i=>(n+2+i)%L), ordre=[...tour.filter(i=>!story.includes(i)),...story];
+  return ordre.map(i=>COMMUNES[idx(STORY_VILLE[ORDRE[i]])]).find(pareil)||ville}
 /* Logo en image : icône d'app (carrée) et photo de profil Instagram (ronde) */
 function drawMark(x,cx,cy,s,bg){
   if(bg){x.fillStyle=B.brand;rr(x,cx-s/2,cy-s/2,s,s,s*.25);x.fill();s=s*.82;cy+=s*.03}
