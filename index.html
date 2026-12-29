@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-6+TQhwqhwtOgxf4GxQmUdyAahr40msmy4ujg02tFj28=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-+QtyRIBd3peragcldPrLgVqelcnhuxBi+idLbihlaU4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1768,6 +1768,13 @@ function motBrut(c,m,jour,demain,dc=0){
     if(m.type==="nuageux"){const cv=(m.ico||m.type)==="couvert";
       if(cv&&/éclaircie|intermittent|apparitions|rayon|partagé|colocation|nuages de passage|ne font que visiter|demi-journée|soleil et nuages|nuages et soleil/i.test(x))return false;
       if(!cv&&/\bgris|grisaille|couvert|pas de soleil|sans soleil|nuages bas|ciel chargé|ciel blanc|économie d'énergie|demi-teinte|timide/i.test(x))return false}
+    // Cohérence avec les chiffres du jour : vent très fort, douceur, vraie pluie, ciel bleu
+    if((m.type==="mistral"||m.type==="vent")&&m.raf<60&&/personne dans les rues|chapeau est parti|poubelle|nappes?\b|pigeons marchent|penché|se lit en vol|livrés à domicile|retrouver prend|cochonnet|surplace|vous vouliez marcher droit/i.test(x))return false;
+    if((m.type==="mistral"||m.type==="vent")&&/ciel bleu|grand bleu|ciel est lavé|si nette|calanques sont superbes/i.test(x)){let nu=null;try{nu=nuagesJour(c.n,jour)}catch(e){}if(nu!=null&&nu>=.5)return false}
+    if(m.type==="soleil"&&m.max<15&&/linge sèche/i.test(x))return false;
+    if(m.max<13&&/terrasses se remplissent|sieste/i.test(x))return false;
+    if(m.type==="pluie"&&m.pl<3&&/flaque|\bboue\b|bottes|escargots|rizières|canards|deviennent glissants|pas besoin d'arroser|prennent leur douche/i.test(x))return false;
+    if(/rizières/i.test(x)&&(mois<4||mois>9))return false;
     if(!pasDemain(x))return false;
     return true};
   const net=t=>t.replace(/^(\[[a-z]+\])+/i,"");
