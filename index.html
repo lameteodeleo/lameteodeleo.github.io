@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-1gTRqtoi0/ho9RWVWRhJkDvfi2u2pGjWxcg+qV14ikk=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-y6Y5Jd+j0/6Ujob0bmzq2b8YPx7A8LNGCQUFS/BCoHA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -790,7 +790,7 @@ html[data-fete] nav.tabs a[aria-current="page"] svg{background:#E9C46A;color:#2a
       </ul>
       <p class="sub" style="margin-top:6px">© La météo de Léo</p>
     </details>
-    <details class="cadenas"><summary aria-label="Accès éditeur"><svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></summary>
+    <details class="cadenas" id="cadenas" hidden><summary aria-label="Accès éditeur"><svg class="uico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></summary>
     <form class="code-acces" id="codeForm" autocomplete="off">
       <label for="codeAcces">Accès éditeur</label>
       <input id="codeAcces" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-describedby="codeMsg">
@@ -3050,7 +3050,7 @@ function list(){
   opts=[...slist.querySelectorAll(".opt")];
 }
 function choose(i){if(!$("bienvenue").hidden)finBienvenue();const nn=COMMUNES[+i]&&COMMUNES[+i].n;if(nn){recents=[nn,...recents.filter(x=>x!==nn)].slice(0,6);try{localStorage.setItem(RECENTS_CLE,JSON.stringify(recents))}catch(e){}}st.c=+i;st.jour=0;closeSearch();if(location.hash!=="#meteo"&&location.hash!=="")location.hash="#meteo";else render()}
-q.addEventListener("input",list);
+q.addEventListener("input",()=>{if(q.value.trim()==="0000"){montrerCadenas();return}list()});
 q.addEventListener("keydown",e=>{
   if(e.key==="ArrowDown"){e.preventDefault();hi=Math.min(opts.length-1,hi+1)}
   else if(e.key==="ArrowUp"){e.preventDefault();hi=Math.max(0,hi-1)}
@@ -4799,7 +4799,11 @@ window.addEventListener("hashchange",()=>{studioOuvert=false;route()});
 (()=>{const logo=document.querySelector(".brand");
   logo.addEventListener("click",e=>{e.preventDefault();studioOuvert=false;if(location.hash==="#meteo"||!location.hash)route();else location.hash="#meteo"});
 })();
-/* Espace créateur : s'ouvre avec le code à 4 chiffres saisi en bas de la page À propos */
+/* Espace créateur : le cadenas, en bas de la page À propos, reste caché sauf sur un appareil où le bon code a déjà été saisi */
+try{if(localStorage.getItem("umami.disabled")==="1")$("cadenas").hidden=false}catch(e){}
+function montrerCadenas(){const c=$("cadenas");q.value="";c.hidden=false;closeSearch();studioOuvert=false;
+  if(location.hash==="#apropos")route();else location.hash="#apropos";
+  setTimeout(()=>{c.open=true;c.scrollIntoView({block:"center"});$("codeAcces").focus({preventScroll:true})},150)}
 (()=>{const f=$("codeForm"),inp=$("codeAcces"),msg=$("codeMsg");try{f.closest("details").addEventListener("toggle",e=>{if(e.target.open)inp.focus()})}catch(e){}
   const verifier=()=>{
     const v=inp.value.replace(/\D/g,"");inp.value=v;
