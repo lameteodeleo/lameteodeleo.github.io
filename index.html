@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-TCFiQw5cVCTSetu8oMoll2+GDwdAQ5YEdPX2Yb0f8Ao=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-asha6Ob8KHRnrhK3fRrCL+6OG42qcJqWcxh4xNXyq40=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3490,7 +3490,7 @@ function texteStory(J,sansRafales){const o=lieuStory(J);STORY_SECT=true;try{retu
 function motStory(c,m,J,sansRafales){const t=motDuJour(c,m,J);
   // Rafales déjà écrites sous le titre : le sourire ne les répète pas et n'ajoute pas un second chiffre
   const libre=u=>!sansRafales||!/rafale|km/i.test(u);
-  try{const R=bilanDep(J),v=villeSourire(J,R),reel=motDuJour(v,meteo(v,st.scen,J),J),sq=x=>x.replace(/[\d,.\s]+/g,""),bon=u=>libre(u)&&sq(u)!==sq(reel);
+  try{const R=bilanDep(J),reel=sourireReel(J,R).t,sq=x=>x.replace(/[\d,.\s]+/g,""),bon=u=>libre(u)&&sq(u)!==sq(reel);
     if(bon(t))return t;
     for(let dc=1;dc<=30;dc++){const u=motDuJour(c,m,J,false,dc);if(bon(u))return u}
     // Vent très fort : les phrases dédiées citent toutes les km/h ; on reprend alors celles d'un mistral ordinaire
@@ -4229,17 +4229,18 @@ async function creerReel(btn){
   // Le sourire (jamais en vigilance orange ou rouge) ; la consigne ou le conseil important passent avant
   // Espaces insécables : un nombre et son unité restent sur la même ligne
   // Le sourire parle du même temps que le Reel : Marseille si elle a le temps du jour, sinon une commune connue qui l'a
-  const villeS=villeSourire(J,R);
-  const sourire=(!al||al.niveau<3)?motDuJour(villeS,meteo(villeS,st.scen,J),J).replace(/(\d) (?=km\/h|mm|%)/g,"$1 "):null;
+  const sourire=(!al||al.niveau<3)?sourireReel(J,R).t.replace(/(\d) (?=km\/h|mm|%)/g,"$1 "):null;
   const extra=(al||(cons&&cons.warn)||!sourire)?"cons":"sourire";
   // Format court (≈ 9 s) : une seule idée, le podium du jour, qui répond à la question de l'accroche. En vigilance : l'ancien format, sérieux et complet.
   const POD=al?null:podiumDe(J,hook,R), phraseR=POD?POD.q:phrase;
-  // Le sourire n'apparaît que s'il se lit d'un coup d'œil ; un conseil important (avertissement) est toujours gardé
-  const garde=extra==="cons"?!!(cons&&cons.warn):!!(sourire&&sourire.length<=SOURIRE_MAX);
+  // Le sourire est là chaque soir ; un conseil important (avertissement) est toujours gardé
+  const garde=extra==="cons"?!!(cons&&cons.warn):!!sourire, dS=sourire&&sourire.length>SOURIRE_MAX?2.9:2.2;
   const FR=(!al||al.niveau<3)?feteReel():null;
   const H2=HOOK_V&&!!POD;
-  const SC0=OUV13&&!al&&!POD?[{type:"hook",d:1.8},{type:"communes",d:3.4},...(garde?[{type:extra,d:extra==="cons"?2.6:2.2}]:[]),{type:"fin",d:1.5}]
-    :OUV13&&al?[{type:"hook",d:2.4},{type:"communes",d:3.4},{type:extra,d:2.8},{type:"fin",d:3.2}]:POD?[{type:"hook",d:1.8},{type:"podium",d:H2?3.4:3.2},...(garde?[{type:extra,d:extra==="cons"?2.6:2.2}]:[]),{type:"fin",d:H2?1.5:2.0}]
+  // Hors vigilance orange ou rouge, un conseil important ne remplace plus le sourire : il passe juste avant
+  const suite=[...(garde?[{type:extra,d:extra==="cons"?2.6:dS}]:[]),...(garde&&extra==="cons"&&!al&&sourire?[{type:"sourire",d:dS}]:[])];
+  const SC0=OUV13&&!al&&!POD?[{type:"hook",d:1.8},{type:"communes",d:3.4},...suite,{type:"fin",d:1.5}]
+    :OUV13&&al?[{type:"hook",d:2.4},{type:"communes",d:3.4},{type:extra,d:2.8},{type:"fin",d:3.2}]:POD?[{type:"hook",d:1.8},{type:"podium",d:H2?3.4:3.2},...suite,{type:"fin",d:H2?1.5:2.0}]
     :[{type:"hook",d:2.4},{type:"heures",d:3.0},{type:"communes",d:3.4},{type:extra,d:2.8},{type:"fin",d:3.2}];
   // Jour de lancement d'un défi : il ouvre le Reel, sauf en vigilance, où l'alerte passe toujours en premier
   const DF={type:"defi",d:2.2},SC=FR&&(FR.k==="lancement"||FR.k==="na-lancement")?(al||R.vj?[SC0[0],DF,...SC0.slice(1)]:[DF,...SC0]):SC0;
@@ -4544,7 +4545,7 @@ function majLegende(){if(!LEG)return;const {R,al,c,m,J,dj}=LEG, fb=RESEAU==="fac
         return "🎄 Défi de Noël : votre pronostic jusqu'au 24 à minuit, dans l'appli"+(fb?" : https://lameteodeleo.fr":" (lien en bio).")+"\n\n"};
   $("caption").value=al
     ?"⚠️ "+al.titre+" sur les Bouches-du-Rhône, "+fmt(dj)+".\n\n"+al.cons.slice(0,2).join("\n")+"\n\nConsignes officielles : vigilance.meteofrance.fr\n"+lien+"\n\n"+tags
-    :SPL?soirLegende(SPL,R,fb,texteFete(),tags):(R.vj?"⚠️ "+R.vj+(R.vjH?" "+R.vjH:"")+" sur les Bouches-du-Rhône : soyez attentifs.\n\n":"")+texteFete()+quand+" dans le 13, de Marseille à Arles : "+(R.moment?R.moment.leg:(R.plQuand&&/^(journée de )?(pluie|orages)$/i.test(R.titre)?R.titre.toLowerCase().replace(/^journée de /,"")+" "+R.plQuand:R.titre.toLowerCase())+(R.vj&&/orage/i.test(R.vj)&&!/orage/i.test(R.titre)?(/,/.test(R.titre)?" et":",")+" risque d'orages":R.vj&&/pluie/i.test(R.vj)&&!/pluie/i.test(R.titre)?", fortes pluies possibles":""))+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+(()=>{const v=villeSourire(J,R);return motDuJour(v,meteo(v,st.scen,J),J)})()+"\n\n"+questionDuJour(H,R)+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous aussi vos photos du ciel du 13 en message.":new Date().getDay()===0?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags;
+    :SPL?soirLegende(SPL,R,fb,texteFete(),tags):(R.vj?"⚠️ "+R.vj+(R.vjH?" "+R.vjH:"")+" sur les Bouches-du-Rhône : soyez attentifs.\n\n":"")+texteFete()+quand+" dans le 13, de Marseille à Arles : "+(R.moment?R.moment.leg:(R.plQuand&&/^(journée de )?(pluie|orages)$/i.test(R.titre)?R.titre.toLowerCase().replace(/^journée de /,"")+" "+R.plQuand:R.titre.toLowerCase())+(R.vj&&/orage/i.test(R.vj)&&!/orage/i.test(R.titre)?(/,/.test(R.titre)?" et":",")+" risque d'orages":R.vj&&/pluie/i.test(R.vj)&&!/pluie/i.test(R.titre)?", fortes pluies possibles":""))+(POD?".\n\n🏆 "+POD.titre+" ("+POD.sous+")\n"+POD.L.map((o,i)=>["🥇","🥈","🥉"][i]+" "+o.nom+" : "+o.txt).join("\n"):", "+chiffre+".")+"\n\n"+sourireReel(J,R).t+"\n\n"+questionDuJour(H,R)+"\n\n🔔 Chaque soir, la météo de demain : abonnez-vous ! "+lien+(photoCredit()?"\n\n📸 Photo : "+photoCredit()+". Merci ! Envoyez-nous aussi vos photos du ciel du 13 en message.":new Date().getDay()===0?"\n\n"+APPEL_PHOTOS:"")+"\n\n"+tags;
 }
 /* Appel à photos, le dimanche : les règles sont dites clairement, l'envoi de la photo vaut accord */
 const APPEL_PHOTOS="📸 Le ciel du 13 vu par vous : envoyez-nous votre photo en message privé. Elle pourra être publiée sur notre page, avec votre prénom et votre commune. En l'envoyant, vous confirmez en être l'auteur et acceptez qu'elle soit publiée.";
@@ -4557,16 +4558,23 @@ function questionDuJour(H,R){const t=H&&H.t;
   return "Vous nous regardez depuis quelle commune ? Dites-le en un mot 👇"}
 /* Le sourire du Reel et de sa légende : le secteur change chaque soir, différent de celui des stories de la veille et du jour,
    et seulement là où le temps correspond à celui annoncé (sinon Marseille) */
-const SOURIRE_MAX=95;   // au-delà, le sourire ne se lit pas d'un coup d'œil : le Reel ne l'affiche pas
-function villeSourire(J,R){const ville=COMMUNES[idx("Marseille")], d=dayDate(J), n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5), L=ORDRE.length;
+const SOURIRE_MAX=95;   // au-delà, le sourire ne se lit pas d'un coup d'œil : le Reel cherche une phrase plus courte
+function villesSourire(J,R){const ville=COMMUNES[idx("Marseille")], d=dayDate(J), n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5), L=ORDRE.length;
   const pareil=c=>{const m=meteo(c,st.scen,J);
     try{const v=vigPour(c,J);if(v&&v.phen&&v.phen.some(p=>p.c>=3))return false}catch(e){}
     if(R.dom==="mistral"&&m.raf>=50)return true;
     return m.type===R.dom&&(R.dom!=="nuageux"||(m.ico==="couvert")===(R.ico==="couvert"))};
   const story=[n%L,(n+L-1)%L], tour=[...Array(L).keys()].map(i=>(n+2+i)%L), ordre=[...tour.filter(i=>!story.includes(i)),...story];
-  // On prend d'abord une ville dont la phrase tient dans le Reel ; sinon la première qui a le bon temps
   const V=[...ordre.map(i=>STORY_VILLE[ORDRE[i]]),"Aubagne","Istres","La Ciotat"].filter(x=>idx(x)>=0).map(x=>COMMUNES[idx(x)]).filter(pareil);
-  return V.find(c=>motDuJour(c,meteo(c,st.scen,J),J).length<=SOURIRE_MAX)||V[0]||ville}
+  return V.length?V:[ville]}
+/* Le sourire du Reel : chaque soir (hors vigilance orange ou rouge), une phrase vraie ce jour-là et qui tient à l'écran.
+   Si celle du jour est trop longue, on prend la suivante de la même ville, puis celle d'une autre ville au même temps. */
+function phraseCourte(c,m,J){for(let dc=0;dc<=60;dc++){const t=motDuJour(c,m,J,false,dc);if(t.length<=SOURIRE_MAX)return t}return null}
+function sourireReel(J,R){const V=villesSourire(J,R);
+  for(const c of V){const m=meteo(c,st.scen,J),t=phraseCourte(c,m,J);if(t)return {c,m,t}}
+  // Journée extrême ou date particulière : ses phrases sont un peu plus longues ; on garde la plus courte, affichée plus longtemps
+  const L=[];for(const c of V){const m=meteo(c,st.scen,J);for(let dc=0;dc<8;dc++)L.push({c,m,t:motDuJour(c,m,J,false,dc)})}
+  return L.sort((a,b)=>a.t.length-b.t.length)[0]}
 /* Logo en image : icône d'app (carrée) et photo de profil Instagram (ronde) */
 function drawMark(x,cx,cy,s,bg){
   if(bg){x.fillStyle=B.brand;rr(x,cx-s/2,cy-s/2,s,s,s*.25);x.fill();s=s*.82;cy+=s*.03}
