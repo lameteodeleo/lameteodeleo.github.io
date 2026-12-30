@@ -219,7 +219,7 @@ async function controleGeneral(IG, complet) {
     const age = (Date.now() - new Date(d.maj).getTime()) / 36e5, n = (d.communes || []).length;
     if (age > 5) G.push(`prévisions en ligne vieilles de ${age.toFixed(1)} h`); else if (age > 3.5) A.push(`prévisions en ligne vieilles de ${age.toFixed(1)} h`);
     if (n < 110) G.push(`seulement ${n} communes dans les prévisions en ligne`);
-    if (!d.vigilance) A.push("bulletin de vigilance absent de la dernière mise à jour");
+    if (!d.vigilance) G.push("vigilances indisponibles dans l'appli : le bulletin de Météo-France n'est plus lu");
   } catch (e) { G.push("prévisions en ligne illisibles : " + e.message); }
   for (const u of ["meteo/aix-en-provence/", "meteo/", "sitemap.xml", "manifest.webmanifest"]) {
     // Une page peut être indisponible quelques secondes pendant une mise en ligne : on réessaie 3 fois (toutes les 30 s) avant d'alerter

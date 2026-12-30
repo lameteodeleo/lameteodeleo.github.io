@@ -1064,7 +1064,10 @@ for (const x of ok) x.dep = x.dep || (x.code ? String(x.code).slice(0, 2) : x.s 
 // Communes au bord de la mer : elles reçoivent aussi la vigilance du littoral
 const BORD_DE_MER = ["Marseille", "Cassis", "La Ciotat", "Le Rove", "Ensuès-la-Redonne", "Carry-le-Rouet", "Sausset-les-Pins", "Martigues", "Port-de-Bouc", "Fos-sur-Mer", "Port-Saint-Louis-du-Rhône", "Arles", "Saintes-Maries-de-la-Mer"].map(norm);
 for (const x of ok) if (BORD_DE_MER.includes(norm(x.n))) x.cote = 1;
-const vig = await bonus("Vigilance", () => vigilance([...new Set(ok.map(x => x.dep))]));
+let vig = await bonus("Vigilance", () => vigilance([...new Set(ok.map(x => x.dep))]));
+if (vig) vig.lu = Date.now();
+// Lecture impossible : on garde le dernier bulletin lu, 12 heures au plus. Au-delà, l'appli dit que les vigilances sont indisponibles.
+else await bonus("Dernier bulletin de vigilance", async () => { const v = (await lireSite("/data/meteo.json", 2))?.vigilance; if (v && Date.now() - v.lu < 12 * 36e5) { vig = v; console.log("Vigilance : dernier bulletin lu conservé"); } });
 await mkdir("site/data", { recursive: true });
 // Test à la demande : lit les mesures horaires d'hier et affiche ce qu'on en tire, sans rien enregistrer
 if (process.env.TEST_MESURES === "true") await bonus("Test des mesures", async () => {
