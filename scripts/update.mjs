@@ -959,7 +959,12 @@ if (process.env.EVENEMENT === "push") try {
     console.log(`Modification de l'app : prévisions déjà en ligne conservées (${prec.maj}), aucune demande à Open-Meteo`);
   }
 } catch (e) { console.warn("Prévisions en ligne illisibles (" + e.message + ") : nouvelle demande à Open-Meteo."); }
-if (!REPRIS) await previsions(liste);
+// Juste avant minuit, on attend le changement de jour : sinon une partie des communes commencerait à la veille
+if (!REPRIS) {
+  const [h, m, s] = new Date().toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hourCycle: "h23" }).split(":").map(Number);
+  if (h === 23 && m >= 50) { const att = 3600 - m * 60 - s + 30; console.log(`Presque minuit : attente de ${att} s avant de demander les prévisions`); await new Promise(r => setTimeout(r, att * 1000)); DATE_DONNEES = new Date(); }
+  await previsions(liste);
+}
 // Communes restées sans prévisions : on reprend celles de la mise à jour précédente si elle a moins de 5 heures,
 // plutôt que de faire disparaître la commune de l'app. Le contrôle qualité les vérifie comme les autres.
 let reprises = 0;

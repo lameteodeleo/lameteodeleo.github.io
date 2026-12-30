@@ -53,3 +53,15 @@ jobs:
     steps:
       - id: deploiement
         uses: actions/deploy-pages@v4
+
+  # Une mise à jour lancée par l'horloge ne déclenche pas la publication toute seule : on la demande ici
+  suite:
+    needs: publier
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run publier.yml -R "${{ github.repository }}" --ref main -f mode=auto
+        env:
+          GH_TOKEN: ${{ github.token }}

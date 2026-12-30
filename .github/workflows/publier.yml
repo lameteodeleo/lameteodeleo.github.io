@@ -24,9 +24,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = tout préparer sans publier ; reel ou story = publier maintenant"
+        description: "test = tout préparer sans publier ; auto = comme après une mise à jour (dans les créneaux seulement) ; reel ou story = publier maintenant"
         type: choice
-        options: [test, reel, story, test-alerte, test-lieu]
+        options: [test, auto, reel, story, test-alerte, test-lieu]
         default: test
       type_test:
         description: "En mode test : préparer le Reel ou la story"
@@ -75,13 +75,15 @@ jobs:
         run: |
           hm=$(TZ=Europe/Paris date +%H%M); hm=$((10#$hm))
           go=true
-          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "$PUBLICATION_AUTO" != "oui" ]; then go=false; echo "Publication automatique en pause."; fi
-          if [ "${{ github.event_name }}" = "workflow_run" ] || [ "${{ github.event.schedule }}" = "12 5,6 * * *" ] || [ "${{ github.event.schedule }}" = "32 17 * * *" ]; then
+          # « apres » : passage qui suit une mise à jour météo (lancée par GitHub, ou par l'horloge en mode auto)
+          apres=non; if [ "${{ github.event_name }}" = "workflow_run" ] || [ "${{ inputs.mode }}" = "auto" ]; then apres=oui; fi
+          if { [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "$apres" = oui ]; } && [ "$PUBLICATION_AUTO" != "oui" ]; then go=false; echo "Publication automatique en pause."; fi
+          if [ "$apres" = oui ] || [ "${{ github.event.schedule }}" = "12 5,6 * * *" ] || [ "${{ github.event.schedule }}" = "32 17 * * *" ]; then
             if ! { [ $hm -ge 645 ] && [ $hm -lt 1030 ]; } && ! { [ $hm -ge 1700 ] && [ $hm -lt 2100 ]; }; then go=false; fi
           fi
           # De 7 h à 22 h, le robot passe à chaque mise à jour, même hors des créneaux : contrôle de l'appli et du site,
           # et alerte si le 13 est en vigilance orange ou rouge (il ne publie un Reel ou une story que dans leurs créneaux)
-          if [ "$go" = false ] && [ "${{ github.event_name }}" = "workflow_run" ] && [ "$PUBLICATION_AUTO" = "oui" ] && [ $hm -ge 700 ] && [ $hm -lt 2200 ]; then go=true; fi
+          if [ "$go" = false ] && [ "$apres" = oui ] && [ "$PUBLICATION_AUTO" = "oui" ] && [ $hm -ge 700 ] && [ $hm -lt 2200 ]; then go=true; fi
           if false; then
             niv=$(curl -sf --retry 3 "https://lameteodeleo.fr/data/meteo.json?t=$(date +%s)" | python3 -c '
           import sys, json
