@@ -111,12 +111,12 @@ jobs:
           if [ "$go" = false ] && [ "${{ github.run_attempt }}" != "1" ]; then echo "::warning::Relance d'un ancien passage hors des créneaux : RIEN n'a été publié. Pour publier maintenant : Actions > Publication Instagram et Facebook > Run workflow > mode story ou reel."; fi
           echo "Heure de Paris : $(TZ=Europe/Paris date '+%H h %M') ; publier : $go"
           echo "go=$go" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.creneau.outputs.go == 'true'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.creneau.outputs.go == 'true'
         with:
-          node-version: 20
+          node-version: 22
       # Chaque installation a une limite de temps et jusqu'à 3 essais : un serveur lent ou en panne ne bloque plus le passage
       - name: Outils (Chrome, ffmpeg)
         if: steps.creneau.outputs.go == 'true'
@@ -137,7 +137,7 @@ jobs:
       - name: Reprendre le carnet des publications
         if: steps.creneau.outputs.go == 'true'
         continue-on-error: true
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: carnet
           key: carnet-${{ github.run_id }}-${{ github.run_attempt }}
@@ -157,7 +157,7 @@ jobs:
       - name: Garder le carnet des publications
         if: always() && steps.publier.outcome != 'skipped' && hashFiles('carnet/publications.json') != ''
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: carnet
           key: carnet-${{ github.run_id }}-${{ github.run_attempt }}
@@ -168,7 +168,7 @@ jobs:
         run: gh issue create --repo "${{ github.repository }}" --title "$(head -n 1 publication/alerte.txt)" --body-file publication/alerte.txt
       - name: Images de l'essai d'alerte
         if: always() && inputs.mode == 'test-alerte'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: essai-alerte
           path: |

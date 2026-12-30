@@ -32,6 +32,10 @@ jobs:
       - name: Tic-tac
         run: |
           debut=$(date +%s)
+          # GitHub coupe les tâches programmées après 60 jours sans modification du projet : on les réactive à chaque passage (sans effet si elles tournent)
+          for f in meteo.yml publier.yml horloge.yml photo.yml controle-fetes.yml diagnostic.yml; do
+            gh api -X PUT "repos/$REPO/actions/workflows/$f/enable" >/dev/null && echo "$f : actif" || echo "$f : réactivation refusée"
+          done
           story_fait=""; reel_fait=""
           age_meteo() {   # minutes depuis la dernière vraie mise à jour météo (une modification de l'app, « push », reprend les prévisions en ligne : elle ne compte pas)
             t=$(gh run list -R "$REPO" -w meteo.yml -L 40 --json createdAt,event --jq '[.[] | select(.event != "push")][0].createdAt // empty' 2>/dev/null || true)

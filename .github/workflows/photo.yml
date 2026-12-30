@@ -40,7 +40,7 @@ jobs:
           hm=$(TZ=Europe/Paris date +%H%M); hm=$((10#$hm)); go=true
           if [ "${{ github.event_name }}" != "workflow_dispatch" ] && ! { [ $hm -ge 1200 ] && [ $hm -lt 1500 ]; }; then go=false; fi
           echo "Heure de Paris : $(TZ=Europe/Paris date '+%H h %M') ; continuer : $go"; echo "go=$go" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.go.outputs.go == 'true'
       - name: Y a-t-il une photo en attente ?
         id: attente
@@ -50,10 +50,10 @@ jobs:
           echo "Photos en attente : ${n:-0}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "test" ]; then n=1; fi
           echo "n=${n:-0}" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.go.outputs.go == 'true' && steps.attente.outputs.n != '0'
         with:
-          node-version: 20
+          node-version: 22
       - name: Outils
         if: steps.go.outputs.go == 'true' && steps.attente.outputs.n != '0'
         run: |

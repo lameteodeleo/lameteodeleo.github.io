@@ -1,0 +1,36 @@
+# Télécharge une fois les polices et un contour de commune, pour les héberger avec l'appli
+name: Ressources hébergées
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prendre:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Télécharger
+        run: |
+          cat > /tmp/r.py <<'PY'
+          import re, os, json, urllib.request
+          def lire(u, ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"):
+              return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": ua}), timeout=60).read()
+          html = open("index.html", encoding="utf-8").read()
+          url = re.search(r'id="gfonts"[^>]*href="([^"]+)"', html).group(1).replace("&amp;", "&")
+          css = lire(url).decode(); os.makedirs("vendor/polices", exist_ok=True); out = []; vus = {}
+          for nom, bloc in re.findall(r"/\* ([\w-]+) \*/\s*(@font-face \{.*?\})", css, re.S):
+              if nom not in ("latin", "latin-ext"): continue
+              src = re.search(r"url\((https://[^)]+\.woff2)\)", bloc).group(1)
+              if src not in vus:
+                  fam = re.search(r"font-family: '([^']+)'", bloc).group(1).lower().replace(" ", "-")
+                  vus[src] = f"{fam}-{nom}-{len(vus)}.woff2"; open("vendor/polices/" + vus[src], "wb").write(lire(src))
+              out.append(bloc.replace(src, vus[src]))
+          open("vendor/polices/polices.css", "w").write("\n".join(out) + "\n"); print(url, len(vus), "fichiers")
+          c = json.loads(lire("https://geo.api.gouv.fr/communes?nom=La%20Tour-d%27Aigues&codeDepartement=84&fields=nom,contour"))
+          open("vendor/contour-la-tour-daigues.json", "w").write(json.dumps([x for x in c if x["nom"] == "La Tour-d'Aigues"][0]["contour"]))
+          PY
+          python3 /tmp/r.py
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor && git commit -m "Polices et contour hébergés" && git pull --rebase && git push
