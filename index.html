@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-y2oIJ/2V6fyBPr862eMyEYNeV9YZBuKNh2258ETsTow=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-TCFiQw5cVCTSetu8oMoll2+GDwdAQ5YEdPX2Yb0f8Ao=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1577,7 +1577,7 @@ const dayName=i=>i===0?"Auj.":i===1?"Demain":cap(dayDate(i).toLocaleDateString("
 
 /* ---------- Surprises : dates du calendrier, journées extrêmes, phrases rares ---------- */
 const CALENDRIER={
- "01-01":["Bonne année à {v}\u00a0! Les bonnes résolutions sont en pleine forme. Profitez-en, ça ne dure pas.","1er janvier à {v}\u00a0: jusqu'à {max}°. Le plus dur sera d'arrêter d'écrire l'ancienne année."],
+ "01-01":["Bonne année à {v}\u00a0! Les résolutions sont en forme. Profitez-en, ça ne dure pas.","Bonne année à {v}\u00a0! Le plus dur\u00a0: ne plus écrire l'ancienne année."],
  "02-02":["Chandeleur à {v} : {max}° au maximum. Si la crêpe tient dans la poêle, la journée tiendra aussi.","À la Chandeleur, l'hiver se meurt ou prend vigueur, dit le dicton. À {v}, il hésite encore."],
  "02-14":["Saint-Valentin à {v} : {max}° au plus chaud. Le cœur, lui, n'a pas besoin de prévisions.","14 février à {v} : prévoyez un manteau pour deux, c'est plus romantique."],
  "03-20":["Printemps officiel à {v} ! Les amandiers étaient au courant avant nous.","Premier jour du printemps à {v} : les cigales ne sont pas encore réveillées, mais elles s'étirent."],
@@ -1592,7 +1592,7 @@ const CALENDRIER={
  "12-21":["C'est le jour le plus court de l'année. Dès demain, la lumière revient, seconde après seconde.","Solstice d'hiver à {v} : la nuit bat son record. Ensuite, le jour reprend l'avantage."],
  "12-24":["Réveillon à {v} : {max}° au plus chaud. Le Père Noël vérifie la météo avant de partir.","24 décembre à {v} : treize desserts au menu, zéro reste prévu."],
  "12-25":["Joyeux Noël à {v} ! Si le traîneau tangue, c'est sûrement le mistral.","Joyeux Noël ! À {v}, {max}° au plus chaud : parfait pour une petite marche digestive."],
- "12-31":["31 décembre à {v}\u00a0: à minuit, tout le monde s'embrasse. Même le voisin qui se gare n'importe comment.","Dernier jour de l'année à {v}. Il vous reste quelques heures pour vous mettre au sport, comme promis en janvier."]
+ "12-31":["À minuit, à {v}, tout le monde s'embrasse. Même le voisin qui se gare mal.","Dernier jour de l'année à {v}. Plus que quelques heures pour se mettre au sport."]
 };
 // Journées hors du commun (hors vigilance, gérée à part et sans humour)
 function extreme(m){
@@ -4235,7 +4235,7 @@ async function creerReel(btn){
   // Format court (≈ 9 s) : une seule idée, le podium du jour, qui répond à la question de l'accroche. En vigilance : l'ancien format, sérieux et complet.
   const POD=al?null:podiumDe(J,hook,R), phraseR=POD?POD.q:phrase;
   // Le sourire n'apparaît que s'il se lit d'un coup d'œil ; un conseil important (avertissement) est toujours gardé
-  const garde=extra==="cons"?!!(cons&&cons.warn):!!(sourire&&sourire.length<=95);
+  const garde=extra==="cons"?!!(cons&&cons.warn):!!(sourire&&sourire.length<=SOURIRE_MAX);
   const FR=(!al||al.niveau<3)?feteReel():null;
   const H2=HOOK_V&&!!POD;
   const SC0=OUV13&&!al&&!POD?[{type:"hook",d:1.8},{type:"communes",d:3.4},...(garde?[{type:extra,d:extra==="cons"?2.6:2.2}]:[]),{type:"fin",d:1.5}]
@@ -4557,13 +4557,16 @@ function questionDuJour(H,R){const t=H&&H.t;
   return "Vous nous regardez depuis quelle commune ? Dites-le en un mot 👇"}
 /* Le sourire du Reel et de sa légende : le secteur change chaque soir, différent de celui des stories de la veille et du jour,
    et seulement là où le temps correspond à celui annoncé (sinon Marseille) */
+const SOURIRE_MAX=95;   // au-delà, le sourire ne se lit pas d'un coup d'œil : le Reel ne l'affiche pas
 function villeSourire(J,R){const ville=COMMUNES[idx("Marseille")], d=dayDate(J), n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5), L=ORDRE.length;
   const pareil=c=>{const m=meteo(c,st.scen,J);
     try{const v=vigPour(c,J);if(v&&v.phen&&v.phen.some(p=>p.c>=3))return false}catch(e){}
     if(R.dom==="mistral"&&m.raf>=50)return true;
     return m.type===R.dom&&(R.dom!=="nuageux"||(m.ico==="couvert")===(R.ico==="couvert"))};
   const story=[n%L,(n+L-1)%L], tour=[...Array(L).keys()].map(i=>(n+2+i)%L), ordre=[...tour.filter(i=>!story.includes(i)),...story];
-  return ordre.map(i=>COMMUNES[idx(STORY_VILLE[ORDRE[i]])]).find(pareil)||ville}
+  // On prend d'abord une ville dont la phrase tient dans le Reel ; sinon la première qui a le bon temps
+  const V=[...ordre.map(i=>STORY_VILLE[ORDRE[i]]),"Aubagne","Istres","La Ciotat"].filter(x=>idx(x)>=0).map(x=>COMMUNES[idx(x)]).filter(pareil);
+  return V.find(c=>motDuJour(c,meteo(c,st.scen,J),J).length<=SOURIRE_MAX)||V[0]||ville}
 /* Logo en image : icône d'app (carrée) et photo de profil Instagram (ronde) */
 function drawMark(x,cx,cy,s,bg){
   if(bg){x.fillStyle=B.brand;rr(x,cx-s/2,cy-s/2,s,s,s*.25);x.fill();s=s*.82;cy+=s*.03}
