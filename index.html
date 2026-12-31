@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-y6Y5Jd+j0/6Ujob0bmzq2b8YPx7A8LNGCQUFS/BCoHA=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-yrkbeOIiQyH0SlYqSEiQMKAcCn/kL+4QQpcDNMpUyPE=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2063,18 +2063,22 @@ async function liveMaintenant(c,force){
 /* Pluie dans l'heure : 8 quarts d'heure, intensité en mm par quart d'heure */
 /* La pluie des 2 prochaines heures (Météo-France au quart d'heure) : une seule règle, lue par l'encadré et par le conseil.
    deb = premier quart d'heure de pluie, fin = premier quart d'heure sec après, reprise = retour de la pluie (-1 si aucun). */
+const nivPluie=mm=>mm<0.05?0:mm<0.25?1:mm<1?2:3;
 function pluie2h(P){const n=P.map(x=>x.mm>=0.05), deb=n.indexOf(true), fin=deb<0?-1:n.indexOf(false,deb), reprise=fin<0?-1:n.indexOf(true,fin);
   return {deb,fin,reprise,hm:d=>d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0")}}
+// Les prévisions heure par heure annoncent-elles encore de la pluie dans les 3 heures qui suivent ? Alors on parle d'accalmie, pas de fin
+function pluieApres(c,t){const h=(enReel()&&prochainesHeures(c))||[], n=new Date();
+  return h.slice(1).some(x=>{if(!["pluie","orage","neige"].includes(x.type))return false;const d=new Date(n);d.setHours(x.h,0,0,0);if(x.demain)d.setDate(d.getDate()+1);return d>t&&d-t<=3*36e5})}
 function renderPluie(c){
   const box=$("pdh"), v=LIVE[c.n];
   if(st.jour!==0||!v||!v.pluie){box.hidden=true;return}
-  const niv=mm=>mm<0.05?0:mm<0.25?1:mm<1?2:3, mots=["","faible","modérée","forte"], hm=d=>d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0");
+  const niv=nivPluie, mots=["","faible","modérée","forte"], hm=d=>d.getHours()+" h "+String(d.getMinutes()).padStart(2,"0");
   const P=v.pluie, n=P.map(x=>niv(x.mm)), premier=n.findIndex(x=>x>0), maxN=Math.max(...n);
   let titre,sous;
   // Pas de pluie dans les 2 heures : on n'affiche rien, l'encadré n'apparaît que quand il a quelque chose à dire
   if(premier<0){box.hidden=true;return}
   const iMax=n.indexOf(maxN), hp=d=>d.getHours()+"\u00a0h"+(d.getMinutes()?" "+String(d.getMinutes()).padStart(2,"0"):"");
-  if(premier===0){const R=pluie2h(P),fin=R.fin;titre="Pluie "+mots[n[0]]+" en ce moment"+(maxN>n[0]?", "+mots[maxN]+" vers "+hp(P[iMax].t):"");sous=R.reprise>0?"Accalmie de "+hm(P[fin].t)+" à "+hm(P[R.reprise].t):fin>0?"Fin prévue vers "+hm(P[fin].t):"Elle devrait durer au moins 2 heures"}
+  if(premier===0){const R=pluie2h(P),fin=R.fin;titre="Pluie "+mots[n[0]]+" en ce moment"+(maxN>n[0]?", "+mots[maxN]+" vers "+hp(P[iMax].t):"");sous=R.reprise>0?"Accalmie de "+hm(P[fin].t)+" à "+hm(P[R.reprise].t):fin>0?(pluieApres(c,P[fin].t)?"Accalmie vers ":"Fin prévue vers ")+hm(P[fin].t):"Elle devrait durer au moins 2 heures"}
   else{const dans=Math.max(5,Math.round((P[premier].t-Date.now())/6e4/5)*5);titre=maxN>=2&&iMax===premier?"Pluie "+mots[maxN]+" vers "+hp(P[premier].t):"Pluie vers "+hp(P[premier].t)+(maxN>=2?", "+mots[maxN]+" vers "+hp(P[iMax].t):"");sous="Dans "+(dans<60?dans+" min":"environ "+(dans/60).toFixed(0).replace(".",",")+"\u00a0h")+" · au quart d'heure près"}
   $("pdhTitre").textContent=titre;$("pdhSous").textContent=sous;
   $("pdhBars").innerHTML=n.map(x=>'<i class="l'+x+'"></i>').join("");
@@ -2538,10 +2542,10 @@ function render(){
     const now=new Date();let tNow=classer(cur[2],cur[3],cur[4],cur[0],cur[0]);
     const nuitNow=estNuit(now,now.getHours()*60+now.getMinutes());if(nuitNow) tNow=versNuit(tNow);let iNow=variante(cur[2],tNow,nuitNow);
     // L'instant présent suit la « pluie dans l'heure » de Météo-France (au quart d'heure, plus fiable que le modèle) : jamais « Pluie » en haut et « Pas de pluie » juste en dessous.
-    // Seul le quart d'heure en cours compte (± 10 min) : une pluie annoncée « dans 20 min » ne fait pas dire « il pleut » maintenant
-    {const vp=vif&&vif.pluie, t0=Date.now();if(vp){const ici=vp.filter(x=>Math.abs(x.t.getTime()-t0)<=10*6e4), mx=ici.length?Math.max(...ici.map(x=>x.mm)):null;
-      if(mx!=null){if(tNow==="pluie"&&mx<0.05){tNow=nuitNow?"nuitNuageux":"nuageux";iNow="couvert"}
-        else if(mx>=0.05&&!["pluie","orage","neige"].includes(tNow)){tNow="pluie";iNow=mx<0.25?"bruine":mx<1?"pluie":"pluieForte"}}}}
+    // En haut et dans l'encadré : la même valeur (le premier quart d'heure), donc jamais deux forces de pluie différentes. Orage, neige et verglas gardent leur nom
+    {const q=vif&&vif.pluie&&vif.pluie[0];if(q){
+      if(q.mm<0.05){if(tNow==="pluie"&&iNow!=="verglas"){tNow=nuitNow?"nuitNuageux":"nuageux";iNow="couvert"}}
+      else if(tNow!=="orage"&&tNow!=="neige"&&iNow!=="verglas"){tNow="pluie";iNow=["","bruine","pluie","pluieForte"][nivPluie(q.mm)]}}}
     $("tempLbl").textContent=quand?"Maintenant · "+quand.getHours()+" h "+String(quand.getMinutes()).padStart(2,"0"):"Maintenant · "+DATA.maj.getHours()+"\u00a0h";$("temp").textContent=Math.round(cur[0])+"°";
     heroNow={t:Math.round(cur[0]),type:tNow,ico:iNow};
     $("hero").dataset.t=tNow;$("heroIco").innerHTML=ICONS[iNow];$("cond").textContent=LIB[iNow];
