@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-reg+AtyQ5bgLhvdzN5oevjswn0aFTkzrY6KRcIvCMA4=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-p2eqZ9Ev/Pv4USrVZCagMmLIgopZMA6lCfOH24hkcUQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4708,7 +4708,7 @@ function defisFetesHTML(J){
   return '<div style="margin-top:12px;padding:10px 12px;border-radius:12px;border:1.5px solid #E2B84A;background:rgba(226,184,74,.12)">'+
     '<div style="font-weight:800">✨ Défis des fêtes</div><div class="sub" style="line-height:1.6">'+
     ligne("noel","🎄","Défi de Noël",yN+"-12-18")+ligne("nouvelan","🎆","Défi du Nouvel An",yN+"-12-26")+
-    '<div style="margin-top:6px;opacity:.8">Les badges sont comptés à partir du 25 décembre au soir. Une personne n\'est comptée qu\'une fois.</div></div></div>'}
+    '<div style="margin-top:6px;opacity:.8">Une personne n\'est comptée qu\'une fois.</div></div></div>'}
 /* Suivi du jeu et de l'audience (espace créateur) : chiffres anonymes relevés par le robot */
 async function renderSuivi(){const el=$("suiviJeu");if(!el)return;
   let S=null;try{const r=await fetch("data/suivi.json?"+Date.now(),{cache:"no-store"});if(r.ok)S=await r.json()}catch(e){}
