@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-p2eqZ9Ev/Pv4USrVZCagMmLIgopZMA6lCfOH24hkcUQ=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TuavwBlKZEzBryjNeNP9+0blSXiSxHuje5fn2t7lEEk=' 'sha256-QgCOidExlyYoVdJvwkKiW9HyDrPkCXk+nMwZVi41S+k=' 'sha256-Hr44atCfI0Y2L9pDSDSNuf6YR/ORvenixO2LzGOFW1s=' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob: https://api.open-meteo.com https://cloud.umami.is https://gateway.umami.is https://*.umami.is https://*.umami.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La météo de Léo · Météo des Bouches-du-Rhône, commune par commune</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1711,6 +1711,29 @@ const CONTEXTE=[
   "Week-end nuageux à {v}. Le ciel fait la grasse matinée, vous aussi si vous voulez.",
   "Nuages ce week-end à {v}. Parfait pour les photos sans grimace."]}
 ];
+/* Reels et stories parlent à tout le 13 : leurs sourires ne nomment aucune commune (dans l'appli, chacun garde la sienne) */
+const SOURIRE_13={
+  soleil:["Soleil sur le 13. La poussière des meubles est démasquée.","Soleil dans le 13\u00a0: les lunettes noires sortent de leur cachette.","Soleil sur le 13\u00a0: chaque trace sur les vitres devient une œuvre d'art.","Ciel bleu dans le 13. Envoyer une photo aux cousins reste permis.","Soleil sur le 13\u00a0: les chats ont réservé la meilleure place.","Soleil dans le 13. Même le linge a l'air de bonne humeur."],
+  gris:["Ciel gris sur le 13. Le soleil a posé un jour de congé.","Grisaille dans le 13\u00a0: le canapé retrouve tous ses amis.","Ciel couvert sur le 13. Les lunettes noires font la grasse matinée.","Le 13 sous les nuages\u00a0: parfait pour les photos sans grimace."],
+  nuages:["Nuages et éclaircies dans le 13. Le ciel hésite, comme vous devant le placard.","Soleil et nuages sur le 13\u00a0: la garde est alternée."],
+  pluie:["Pluie sur le 13\u00a0: la voiture a droit à un lavage offert.","Pluie dans le 13. Le parapluie oublié se rappelle à votre bon souvenir.","Il pleut sur le 13\u00a0: les plantes applaudissent des deux feuilles.","Pluie dans le 13. La sieste vient de trouver un excellent prétexte.","Pluie sur le 13\u00a0: les bottes quittent le placard d'un air victorieux.","Pluie dans le 13. L'arrosoir prend des vacances."],
+  mistral:["Mistral dans le 13\u00a0: la coiffure du matin tient jusqu'au palier.","Mistral sur le 13\u00a0: vos papiers partent en voyage sans vous.","Mistral dans le 13\u00a0: marcher contre lui compte comme une séance de sport.","Mistral sur le 13. Les parapluies demandent à rester à l'intérieur."],
+  vent:["Vent sur le 13\u00a0: le linge révise sa chorégraphie.","Vent dans le 13\u00a0: les portes claquent sans demander la permission."],
+  froid:["Froid sur le 13\u00a0: le lit défend ses positions avec talent.","Frisquet dans le 13. Les chaussettes dépareillées chauffent aussi bien.","Froid dans le 13\u00a0: le volant réclame des gants."],
+  chaud:["Chaleur sur le 13\u00a0: le ventilateur devient le chouchou de la famille.","Il fait chaud dans le 13. L'ombre est très demandée, arrivez tôt."],
+  brouillard:["Brouillard dans le 13\u00a0: on salue les silhouettes, par politesse."],
+  orage:["Orage sur le 13\u00a0: le ciel déplace ses meubles."],
+  neige:["Neige dans le 13\u00a0: un événement qui mérite d'appeler toute la famille."]};
+function sourire13(J,R,reel){const d=dayDate(J),md=(d.getMonth()+1)+"-"+d.getDate();
+  if(md==="12-25")return "Joyeux Noël à tout le 13\u00a0!";
+  if(md==="1-1")return "Bonne année à tout le 13\u00a0!";
+  const M=COMMUNES.filter(c=>c.dep==="13").map(c=>meteo(c,st.scen,J)),max=mediane(M.map(m=>m.max)),dom=R.dom||"",ico=R.ico||dom;
+  let k=/orage/.test(dom+ico)?"orage":/neige/.test(dom+ico)?"neige":/pluie|bruine|averse/.test(dom+ico)?"pluie":/mistral/.test(dom)?"mistral":/vent/.test(dom)?"vent":/brouillard/.test(dom+ico)?"brouillard":/gel|froid/.test(dom)?"froid":/chaleur/.test(dom)?"chaud":/soleil/.test(dom)?"soleil":/couvert/.test(ico)?"gris":"nuages";
+  let L=SOURIRE_13[k];
+  if(["soleil","gris","nuages"].includes(k)){if(max<=9)L=L.concat(SOURIRE_13.froid);else if(max>=32)L=SOURIRE_13.chaud}
+  // Un jour, une phrase ; la story et le Reel d'une même journée n'ont pas la même
+  const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+  return L[(n+(reel?Math.floor(L.length/2):0))%L.length]}
 function motDuJour(c,m,jour,demain,dc=0){
   // Quelques gouttes seulement (icône « pluie faible ») : pas de blague de pluie, mais le sourire dit la bruine, pour rester juste.
   // Le 25 décembre et le 1er janvier gardent leur phrase de fête (sur un ciel nuageux).
@@ -1842,6 +1865,9 @@ function creneaux(c,m){
 /* Pourquoi ce moment est le meilleur, en quelques mots */
 /* Conseils : le début de la phrase (la réponse) en gras, le reste en explication */
 function essentiel(t){const m=t.match(/^(.{3,38}?)( \(| : |, |\. )/);if(!m||/^(Pluie|Neige|Avec|Le matin|L'après-midi|D'ici)/.test(t))return beau(t);return "<b>"+beau(m[1])+"</b>"+beau(t.slice(m[1].length))}
+/* Verglas : passé 10 h, le gel du matin est derrière nous ; on ne prévient plus que s'il peut geler d'ici demain 9 h (dans le doute, on prévient) */
+function gelAVenir(c){if(st.jour!==0||new Date().getHours()<10)return true;
+  try{const H=enReel()&&prochainesHeures(c);return !H||H.some(x=>(!x.demain||x.h<=9)&&x.t<=1)}catch(e){return true}}
 /* Heure où l'appli passe à « demain » : une heure après le coucher du soleil, entre 18 h (hiver) et 20 h (été) */
 function heureSoir(){try{return Math.min(20,Math.max(18,Math.floor(enMin(soleil(dayDate(0)).coucher)/60)+1))}catch(e){return 18}}
 function raisonSortie(c,m,b){
@@ -1924,7 +1950,7 @@ function conseils(m,c,profondeur){
   if(m.max>=35) add("sante","Forte chaleur ("+m.max+"°) : buvez régulièrement, évitez l'effort entre 12 h et 17 h et prenez des nouvelles des personnes fragiles.",1);
   else if(m.max>=32) add("sante","Chaleur ("+m.max+"°) : buvez régulièrement et évitez l'effort aux heures les plus chaudes.",1);
   if(m.type==="neige") add("route","Neige possible : évitez la route si vous le pouvez, sinon roulez très doucement et gardez vos distances.",1);
-  else if(m.min<=0&&plP>=0.5) add("route","Pluie et températures négatives : risque de verglas, surtout sur les ponts et à l'ombre.",1);
+  else if(m.min<=0&&plP>=0.5&&gelAVenir(c)) add("route","Pluie et températures négatives : risque de verglas, surtout sur les ponts et à l'ombre.",1);
   else if(m.type==="brouillard"&&!matinPasse) add("route",varie("Brouillard le matin : feux de croisement allumés et distances doublées.","Brouillard au réveil : feux allumés et distances doublées."));
   else if(m.min<=1&&m.raf<40&&!matinPasse) add("route",varie("Jusqu'à "+m.min+"° au petit matin : prévoyez 5 minutes pour dégivrer le pare-brise.","Pare-brise probablement givré au réveil ("+m.min+"°) : un peu d'avance ne fera pas de mal."));
   else if(plP>=30) add("route","Fortes pluies ("+Math.round(m.pl)+" mm) : routes glissantes, et ne traversez jamais un passage inondé.",1);
@@ -3498,23 +3524,14 @@ function lieuStory(J){const d=dayDate(J);let k=ORDRE[Math.floor(Date.UTC(d.getFu
   // Les mêmes températures que la ligne du secteur dans le tableau
   try{const b=bilanSecteur(k,J);if(b&&b.max!=null)m=Object.assign({},m,{max:b.max,min:b.min,feel:b.max-(m.max-m.feel)})}catch(e){}
   return {k,c,m}}
-function texteStory(J,sansRafales){const o=lieuStory(J);STORY_SECT=true;try{return {k:o.k,nom:o.c.n,txt:motStory(o.c,o.m,J,sansRafales)}}finally{STORY_SECT=false}}
-function motStory(c,m,J,sansRafales){const t=motDuJour(c,m,J);
-  // Rafales déjà écrites sous le titre : le sourire ne les répète pas et n'ajoute pas un second chiffre
-  const libre=u=>!sansRafales||!/rafale|km/i.test(u);
-  try{const R=bilanDep(J),reel=sourireReel(J,R).t,sq=x=>x.replace(/[\d,.\s]+/g,""),bon=u=>libre(u)&&sq(u)!==sq(reel);
-    if(bon(t))return t;
-    for(let dc=1;dc<=30;dc++){const u=motDuJour(c,m,J,false,dc);if(bon(u))return u}
-    // Vent très fort : les phrases dédiées citent toutes les km/h ; on reprend alors celles d'un mistral ordinaire
-    if(sansRafales&&m.raf>75)for(let dc=0;dc<=30;dc++){const u=motDuJour(c,{...m,raf:75},J,false,dc);if(bon(u))return u}}catch(e){}
-  return t}
+function texteStory(J){const o=lieuStory(J);return {k:o.k,nom:o.c.n,txt:sourire13(J,bilanDep(J))}}
 /* 7. Le sourire du jour, puis le lien vers l'app */
 function slideFin(j){
   const [cv,x]=toile(), R=bilanDep(j), al=R.al, c=COMMUNES[idx("Marseille")], m=mSecteurMc(meteo(c,st.scen,j),j);
   x.fillStyle=al?CA(al).fort:B.sun;x.fillRect(0,0,1080,1350);
   x.fillStyle=al?B.white:B.sunInk;x.font="800 30px "+FB;x.fillText(al?"VIGILANCE":"LE SOURIRE DU JOUR",70,150);
   x.font="800 28px "+FB;x.textAlign="right";x.fillText("7 / 7",1010,150);x.textAlign="left";
-  const txt=al?al.cons.slice(0,2).join(" "):motStory(c,m,j);
+  const txt=al?al.cons.slice(0,2).join(" "):sourire13(j,R);
   let fs=76;x.font="700 "+fs+"px "+FD;
   const lignes=t=>{const w=insec(t).split(" ");let l="",n=1;for(const k of w){const u=l?l+" "+k:k;if(x.measureText(u).width>940&&l){n++;l=k}else l=u}return n};
   while(lignes(txt)*fs*1.18>640&&fs>40){fs-=4;x.font="700 "+fs+"px "+FD}
@@ -3539,7 +3556,7 @@ function storyPlan(J,RS){
   const decor=paysageDuJour(d,1);   // jamais le paysage du Reel de la veille au soir
   // Vigilance jaune, direction du vent, retour de la pluie : les mêmes informations qu'avant, sous le titre
   const vj=RS.vj,sv=(()=>{try{const m=RS.vent&&RS.vent.m;if(!m||(vj&&!/vent/i.test(vj))||!(m.raf>=60||/mistral|vent/.test(RS.ico+" "+RS.dom)))return null;const de=m.deg==null?"":dirVentDe(m.deg);return "Rafales"+(de&&de!=="variable"?" "+de:"")+" jusqu'à "+m.raf+" km/h"}catch(e){return null}})(),sm=RS.moment&&RS.moment.soir?RS.moment.sous.replace(/\.$/,""):null;
-  const S=texteStory(J,!!sv),txt=S.txt.replace(/(^|\s)-(?=\d)/g,"$1\u2212").replace(/(\d) (?=km\/h|mm\b|%|h\b)/g,"$1\u00a0").replace(/ (?=[!?:;»])/g,"\u00a0").replace(/« /g,"«\u00a0");
+  const S=texteStory(J),txt=S.txt.replace(/(^|\s)-(?=\d)/g,"$1\u2212").replace(/(\d) (?=km\/h|mm\b|%|h\b)/g,"$1\u00a0").replace(/ (?=[!?:;»])/g,"\u00a0").replace(/« /g,"«\u00a0");
   return {ty,decor,d,vj,sv,sm,titre:RS.titre||"Le temps du jour",souffle:venteux,secteurs:ORDRE.map(k=>({k,n:SECTEURS[k].n,...bilanSecteur(k,J)})),txt,ou:{k:S.k,nom:S.nom}}}
 // Ciel réel de la journée : part de nuages entre 9 h et 17 h, d'après les heures (0 = bleu, 1 = couvert) ; le vent masque parfois les nuages dans l'icône
 function nuagesJour(n,J){try{const h=DATA.par[n].h[J].slice(1,6).filter(e=>e&&e[1]!=null);return h.length?h.reduce((a,e)=>a+(e[1]<=1?0:e[1]===2?.5:1),0)/h.length:null}catch(e){return null}}
@@ -4571,22 +4588,8 @@ function questionDuJour(H,R){const t=H&&H.t;
 /* Le sourire du Reel et de sa légende : le secteur change chaque soir, différent de celui des stories de la veille et du jour,
    et seulement là où le temps correspond à celui annoncé (sinon Marseille) */
 const SOURIRE_MAX=95;   // au-delà, le sourire ne se lit pas d'un coup d'œil : le Reel cherche une phrase plus courte
-function villesSourire(J,R){const ville=COMMUNES[idx("Marseille")], d=dayDate(J), n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5), L=ORDRE.length;
-  const pareil=c=>{const m=meteo(c,st.scen,J);
-    try{const v=vigPour(c,J);if(v&&v.phen&&v.phen.some(p=>p.c>=3))return false}catch(e){}
-    if(R.dom==="mistral"&&m.raf>=50)return true;
-    return m.type===R.dom&&(R.dom!=="nuageux"||(m.ico==="couvert")===(R.ico==="couvert"))};
-  const story=[n%L,(n+L-1)%L], tour=[...Array(L).keys()].map(i=>(n+2+i)%L), ordre=[...tour.filter(i=>!story.includes(i)),...story];
-  const V=[...ordre.map(i=>STORY_VILLE[ORDRE[i]]),"Aubagne","Istres","La Ciotat"].filter(x=>idx(x)>=0).map(x=>COMMUNES[idx(x)]).filter(pareil);
-  return V.length?V:[ville]}
-/* Le sourire du Reel : chaque soir (hors vigilance orange ou rouge), une phrase vraie ce jour-là et qui tient à l'écran.
-   Si celle du jour est trop longue, on prend la suivante de la même ville, puis celle d'une autre ville au même temps. */
-function phraseCourte(c,m,J){for(let dc=0;dc<=60;dc++){const t=motDuJour(c,m,J,false,dc);if(t.length<=SOURIRE_MAX)return t}return null}
-function sourireReel(J,R){const V=villesSourire(J,R);
-  for(const c of V){const m=meteo(c,st.scen,J),t=phraseCourte(c,m,J);if(t)return {c,m,t}}
-  // Journée extrême ou date particulière : ses phrases sont un peu plus longues ; on garde la plus courte, affichée plus longtemps
-  const L=[];for(const c of V){const m=meteo(c,st.scen,J);for(let dc=0;dc<8;dc++)L.push({c,m,t:motDuJour(c,m,J,false,dc)})}
-  return L.sort((a,b)=>a.t.length-b.t.length)[0]}
+/* Le sourire du Reel : chaque soir (hors vigilance orange ou rouge), une phrase vraie pour tout le département */
+function sourireReel(J,R){const c=COMMUNES[idx("Marseille")];return {c,m:meteo(c,st.scen,J),t:sourire13(J,R,true)}}
 /* Logo en image : icône d'app (carrée) et photo de profil Instagram (ronde) */
 function drawMark(x,cx,cy,s,bg){
   if(bg){x.fillStyle=B.brand;rr(x,cx-s/2,cy-s/2,s,s,s*.25);x.fill();s=s*.82;cy+=s*.03}

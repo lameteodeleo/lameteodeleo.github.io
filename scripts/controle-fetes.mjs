@@ -19,7 +19,7 @@ L(`===== ${D} =====`);
 try {
   const p = await ouvrir("07:10");
   const r = await p.evaluate(async () => { studioOuvert = true; route(); postJour = 0; postJourChoisi = Date.now(); await buildSlides(); STORY_AUTO = "instagram"; let b64; try { b64 = slideStory().toDataURL("image/jpeg", .9).split(",")[1]; } finally { STORY_AUTO = null; }
-    const out = []; for (const n of ["Marseille", "Aix-en-Provence", "Arles"]) { try { const c = COMMUNES[idx(n)]; out.push(n + " : " + motStory(c, meteo(c, st.scen, 0), 0)); } catch (e) { out.push(n + " : ? " + e.message); } } return { b64, out }; });
+    const out = []; try { out.push("Tout le 13 : " + texteStory(0).txt); } catch (e) { out.push("? " + e.message); } return { b64, out }; });
   writeFileSync(`${OUT}/${D}-1-story.jpg`, Buffer.from(r.b64, "base64")); L("STORY — sourire du jour :\n  " + r.out.join("\n  "));
   await p.context().close();
 } catch (e) { L("ÉCHEC story : " + e.message); }
