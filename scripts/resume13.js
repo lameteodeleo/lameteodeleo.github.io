@@ -33,8 +33,8 @@ function resume13(J){
     return z.length===1?mot+" vers "+e[0]:z.length===2?mot+" vers "+e[0]+" et "+e[1]:z.length===3&&["berre","salon","arles"].every(k=>z.includes(k))?mot+" à l'ouest":null};
   let titre,det,ty,cas;
   const PLUIE=M.m||M.a,mm=mediane13(L.filter(o=>o.mat||o.apm),o=>o.m.pl)||0;
-  if(PLUIE){const T=blocs.slice(0,2).map(b=>b[1]);cas="pluie";ty="pluie";titre=T.includes("neige")?"Neige":T.includes("orage")?"Orages":mm>=15?"Forte pluie":mm<2?"Pluie faible":"Pluie";det=quand;if(!L.find(o=>o.n==="Marseille")[M.a?"apm":"mat"])det="sauf à Marseille";else if(raf>=60&&maj(o=>o.m.raf>=60))det="rafales "+r5(raf)+" km/h"}
-  else if(maj(o=>o.m.raf>=60)){cas="vent";ty="vent";titre=maj(o=>o.m.raf>=60&&NO(o))?"Mistral":"Vent fort";det=L.find(o=>o.n==="Marseille").m.raf<50?"sauf à Marseille":"rafales "+r5(raf)+" km/h"}
+  if(PLUIE){const T=blocs.slice(0,2).map(b=>b[1]);cas="pluie";ty="pluie";titre=T.includes("neige")?"Neige":T.includes("orage")?"Orages":mm>=15?"Forte pluie":mm<2?"Pluie faible":"Pluie";det=quand;if(raf>=60&&maj(o=>o.m.raf>=60))det="rafales "+r5(raf)+" km/h"}
+  else if(maj(o=>o.m.raf>=60)){cas="vent";ty="vent";titre=maj(o=>o.m.raf>=60&&NO(o))?"Mistral":"Vent fort";det="rafales "+r5(raf)+" km/h"}
   else if(maj(o=>o.ta>=34)){cas="chaud";ty="chaud";titre="Forte chaleur"}
   else if(maj(o=>o.ta<=5)){cas="froid";ty="froid";titre="Grand froid"}
   else if(maj(o=>o.brume)){cas="brouillard";ty="gris";titre="Brouillard";det="le matin"}
