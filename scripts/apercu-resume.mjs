@@ -1,6 +1,7 @@
 // Contrôle du résumé du 13 (essai du prochain Reel) avec les vraies prévisions : rien n'est publié, rien n'est enregistré.
 import { chromium } from "playwright-core";
 import { readFile } from "node:fs/promises";
+import { verifierResume } from "./verif-resume.mjs";
 const nav = await chromium.launch({ channel: "chrome" }), page = await nav.newPage();
 await page.goto("https://lameteodeleo.fr/?robot=" + Date.now(), { waitUntil: "load", timeout: 60000 });
 await page.waitForFunction(() => typeof DATA !== "undefined" && DATA && DATA.maj && DATA.par, null, { timeout: 60000 });
@@ -22,10 +23,12 @@ const R = await page.evaluate(c => {
   }
   return out;
 }, code);
+const brutes = await (await fetch("https://lameteodeleo.fr/data/meteo.json?x=" + Date.now())).json();
 console.log("Prévisions du", R.maj, "| réelles :", R.reel, "| communes sans habitants :", R.inconnues.join(", ") || "aucune");
 for (const d of R.jours) {
   console.log("\n=== " + d.date + " ===" + (d.vj ? "  [" + d.vj + "]" : ""));
   console.log(d.r.erreur ? "BLOQUÉ : " + d.r.erreur : d.r.titre + " | " + d.r.ligne + " | " + d.r.blocs.map(b => b[0] + " " + b[1] + " " + b[2] + "°").join(" · ") + " | " + JSON.stringify(d.r.controle));
+  if (!d.r.erreur) { const V = verifierResume(brutes, d.date, d.r); console.log("   VERIF " + (V.erreurs.length ? "DÉSACCORD : " + V.erreurs.join(" ; ") : "d'accord ✔") + " | " + V.details); }
   for (const [k, v] of Object.entries(d.S)) console.log("   " + k.padEnd(6) + v);
   console.log("   Marseille 7-21 h : " + d.mh);
 }

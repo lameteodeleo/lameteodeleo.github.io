@@ -54,7 +54,7 @@ function resume13(J){
       else{const z=ou(fo,"x");if(z&&!/ à /.test(z))exc=ou(fo,mist(L.filter(fo)))}
       if(!exc&&maj(o=>o.m.raf>=40&&NO(o)))exc="mistral à "+r5(raf)+" km/h"}
     if(!exc&&cas!=="froid"){if(maj(o=>o.m.min<=0))exc="gel le matin";else{const T=L.filter(o=>!o.cote&&(o.s==="aix"||o.s==="salon"));if(T.filter(o=>o.m.min<=-1).length>=T.length*.6&&L.find(o=>o.n==="Marseille").m.min>0)exc="gel dans les terres"}}
-    if(!exc&&cas!=="chaud"){const T=L.filter(o=>!o.cote&&o.s!=="mc");if(T.filter(o=>o.ta>=35).length>=T.length*.6)exc="forte chaleur dans les terres"}
+    if(!exc&&cas!=="chaud"){const T=L.filter(o=>!o.cote&&o.s!=="mc");if(T.filter(o=>o.ta>=35).length>=T.length*.6)exc="35° dans les terres"}
     if(cas==="vent"&&exc&&/averses|pluie/.test(exc)===false)exc=null;
     if(exc&&cas!=="vent")det=exc;}
   if(!det)det=raf<30?"vent faible":raf<50?"vent modéré":"vent soutenu";

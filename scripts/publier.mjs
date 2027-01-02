@@ -21,7 +21,8 @@ import { chromium } from "playwright-core";
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { composer, ambianceDe, genreDe, mastering } from "./compose.mjs";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { verifierResume } from "./verif-resume.mjs";
 import { estNote, noter } from "./carnet.mjs";
 
 const SITE = process.env.SITE_URL || "https://lameteodeleo.fr/";
@@ -282,6 +283,26 @@ async function controleGeneral(IG, complet) {
 }
 
 // ---------- Fabrication des vidéos et images, avec l'appli elle-même ----------
+async function nouveauReel(page, J) {
+  try {
+    const code = readFileSync(new URL("./resume13.js", import.meta.url), "utf8") + "\n" + readFileSync(new URL("./reel13.js", import.meta.url), "utf8");
+    await page.addScriptTag({ content: code + "\nwindow.REEL13 = REEL13;" }); await page.evaluate(() => REEL13.polices().then(() => 1));
+    const P = await page.evaluate(J => { const p = REEL13.plan(J); if (p.ancien) return p; const B = bilanDep(J), c = p.R.cas; return { date: p.date, titre: p.R.titre, ligne: p.R.ligne, blocs: p.R.blocs, phrase: p.phrase, ciels: p.ciels, decor: p.decor, alerte: p.alerte, duree: REEL13.duree, controle: p.R.controle,
+      musique: { t: ["pluie", "vent", "chaud", "froid"].includes(c) ? c : p.R.blocs[0][2] <= 3 ? "froid" : "temp", n: c === "vent" ? p.R.controle.raf : p.R.blocs[c === "chaud" ? 1 : 0][2], dom: B.dom, ico: B.ico, max: B.max, niveau: 0, date: dayDate(J).toLocaleDateString("sv-SE") } }; }, J);
+    if (P.ancien) { log(`Nouveau Reel : ${P.ancien} → ancien format.`); return null; }
+    log(`Nouveau Reel : ${P.date} | ${P.titre} | ${P.ligne} | ${P.blocs.map(b => b[0] + " " + b[1] + " " + b[2] + "°").join(", ")} | « ${P.phrase} » | ciels ${P.ciels.join(" → ")} | ${P.decor}${P.alerte ? " | " + P.alerte : ""} | ${JSON.stringify(P.controle)}`);
+    // Deuxième calcul, écrit séparément, à partir du fichier de prévisions : au moindre désaccord, l'ancien Reel prend sa place
+    const brutes = await (await fetch(SITE + "data/meteo.json?x=" + Date.now())).json(), V = verifierResume(brutes, P.musique.date, P); log(`Vérification : ${V.details}`);
+    if (V.erreurs.length) { log(`❌ Les deux calculs ne sont pas d'accord : ${V.erreurs.join(" ; ")} → ancien format.`); return null; }
+    log("Vérification : les deux calculs sont d'accord ✔");
+    const legendes = {}; for (const r of RESEAUX) { legendes[r] = await page.evaluate(r => REEL13.legende(r), r); const G = await page.evaluate(l => REEL13.controle(l), legendes[r]); if (G.length) { log(`❌ Nouveau Reel : ${G.join(" ; ")} → ancien format.`); return null; } }
+    const dir = `${OUT}/images`; await mkdir(dir, { recursive: true }); const n = Math.round(P.duree * 30);
+    for (let i = 0; i < n; i++) await writeFile(`${dir}/${String(i).padStart(4, "0")}.jpg`, Buffer.from(await page.evaluate(t => REEL13.jpeg(t), i / 30), "base64"));
+    const res = {}; for (const r of RESEAUX) { const brut = `${OUT}/reel-${r}-brut.mp4`; ffmpeg(["-framerate", "30", "-i", `${dir}/%04d.jpg`, "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "18", "-g", "60", "-r", "30", "-pix_fmt", "yuv420p", "-movflags", "+faststart", brut]); res[r] = { video: brut, legende: legendes[r], plan: P.musique }; }
+    log(`Contrôle du nouveau Reel : tout est bon ✔ (${n} images)`);
+    return res;
+  } catch (e) { log(`⚠️ Nouveau Reel impossible (${String(e.message).slice(0, 200)}) → ancien format.`); return null; }
+}
 async function fabriquer(type) {
   await mkdir(OUT, { recursive: true });
   const nav = await chromium.launch({ ...(process.env.CHROME_CHANNEL === "aucun" ? {} : { channel: process.env.CHROME_CHANNEL || "chrome" }), args: ["--autoplay-policy=no-user-gesture-required"] });
@@ -308,6 +329,8 @@ async function fabriquer(type) {
     if (/audit=1/.test(process.env.REEL_URL_EXTRA || "")) for (const l of await page.evaluate(() => { const O = []; for (let j = 0; j < 7; j++) { try { const R = bilanDep(j); if (R.al) { O.push(`J+${j} : vigilance, format sobre`); continue; } const P = storyPlan(j, R), c = controleStory(j, P); O.push(`J+${j} story : ${P.titre} | ciel ${P.ty} | ${P.decor} | ${P.sv || ""} | ${P.txt} → ${[...c.graves, ...c.avert].join(" ; ") || "juste"}`); if (j) { const S = soirPlan(j, choixAccroche(j, R, R.al), R); if (!S) { O.push(`J+${j} soir : ancien format`); continue; } const d = controleSoir(j, S, soirLegende(S, R, true, "", "")); O.push(`J+${j} soir : ${S.nom} ${S.txt} ${S.qual} | ciel ${S.ciel} | ${S.decor} | ${S.mot.replace("\n", " ")} → ${[...d.graves, ...d.avert].join(" ; ") || "juste"}`); } } catch (e) { O.push(`J+${j} : ERREUR ${e.message}`); } } return O; })) log("AUDIT " + l);
     await page.evaluate(async J => { studioOuvert = true; route(); document.querySelectorAll("#v-studio details").forEach(d => d.open = true); postJour = J; postJourChoisi = Date.now(); await buildSlides(); }, J);
     const res = {};
+    // Nouveau Reel (essai, seulement à la demande) : l'essentiel du 13, le sourire, l'appli. Au moindre doute, l'ancien Reel prend sa place.
+    if (type === "reel" && process.env.REEL_FORMAT === "nouveau") { const n = await nouveauReel(page, J); if (n) return n; }
     for (const reseau of RESEAUX) {
       if (type === "story") {
         const b64 = await page.evaluate(async r => { STORY_AUTO = r; try { return slideStory().toDataURL("image/jpeg", .92).split(",")[1]; } finally { STORY_AUTO = null; } }, reseau);
