@@ -49,8 +49,8 @@ const paris = (d = new Date()) => {
   return { jour: `${p.year}-${p.month}-${p.day}`, min: (+p.hour % 24) * 60 + +p.minute };
 };
 const maintenant = paris();
-// Nouveau Reel à partir du 3 janvier 2027 au soir. Pour revenir à l'ancien : mettre NOUVEAU_DES à "2099-01-01".
-const NOUVEAU_DES = "2027-01-03", NOUVEAU_REEL = process.env.REEL_FORMAT === "nouveau" || (process.env.REEL_FORMAT !== "actuel" && maintenant.jour >= NOUVEAU_DES);
+// Nouveau Reel à partir du 2 janvier 2027 au soir. Pour revenir à l'ancien : mettre NOUVEAU_DES à "2099-01-01".
+const NOUVEAU_DES = "2027-01-02", NOUVEAU_REEL = process.env.REEL_FORMAT === "nouveau" || (process.env.REEL_FORMAT !== "actuel" && maintenant.jour >= NOUVEAU_DES);
 const jourParis = d => paris(new Date(d)).jour;
 // Créneaux (heure de Paris) : la première mise à jour réussie dans le créneau déclenche la publication
 const CRENEAU = { story: [6 * 60 + 45, 10 * 60 + 30], reel: [17 * 60, 21 * 60] };
