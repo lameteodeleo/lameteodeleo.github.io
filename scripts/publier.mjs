@@ -49,6 +49,8 @@ const paris = (d = new Date()) => {
   return { jour: `${p.year}-${p.month}-${p.day}`, min: (+p.hour % 24) * 60 + +p.minute };
 };
 const maintenant = paris();
+// Nouveau Reel à partir du 3 janvier 2027 au soir. Pour revenir à l'ancien : mettre NOUVEAU_DES à "2099-01-01".
+const NOUVEAU_DES = "2027-01-03", NOUVEAU_REEL = process.env.REEL_FORMAT === "nouveau" || (process.env.REEL_FORMAT !== "actuel" && maintenant.jour >= NOUVEAU_DES);
 const jourParis = d => paris(new Date(d)).jour;
 // Créneaux (heure de Paris) : la première mise à jour réussie dans le créneau déclenche la publication
 const CRENEAU = { story: [6 * 60 + 45, 10 * 60 + 30], reel: [17 * 60, 21 * 60] };
@@ -329,8 +331,8 @@ async function fabriquer(type) {
     if (/audit=1/.test(process.env.REEL_URL_EXTRA || "")) for (const l of await page.evaluate(() => { const O = []; for (let j = 0; j < 7; j++) { try { const R = bilanDep(j); if (R.al) { O.push(`J+${j} : vigilance, format sobre`); continue; } const P = storyPlan(j, R), c = controleStory(j, P); O.push(`J+${j} story : ${P.titre} | ciel ${P.ty} | ${P.decor} | ${P.sv || ""} | ${P.txt} → ${[...c.graves, ...c.avert].join(" ; ") || "juste"}`); if (j) { const S = soirPlan(j, choixAccroche(j, R, R.al), R); if (!S) { O.push(`J+${j} soir : ancien format`); continue; } const d = controleSoir(j, S, soirLegende(S, R, true, "", "")); O.push(`J+${j} soir : ${S.nom} ${S.txt} ${S.qual} | ciel ${S.ciel} | ${S.decor} | ${S.mot.replace("\n", " ")} → ${[...d.graves, ...d.avert].join(" ; ") || "juste"}`); } } catch (e) { O.push(`J+${j} : ERREUR ${e.message}`); } } return O; })) log("AUDIT " + l);
     await page.evaluate(async J => { studioOuvert = true; route(); document.querySelectorAll("#v-studio details").forEach(d => d.open = true); postJour = J; postJourChoisi = Date.now(); await buildSlides(); }, J);
     const res = {};
-    // Nouveau Reel (essai, seulement à la demande) : l'essentiel du 13, le sourire, l'appli. Au moindre doute, l'ancien Reel prend sa place.
-    if (type === "reel" && process.env.REEL_FORMAT === "nouveau") { const n = await nouveauReel(page, J); if (n) return n; }
+    // Nouveau Reel : l'essentiel du 13, le sourire, l'appli. Au moindre doute, l'ancien Reel prend sa place.
+    if (type === "reel" && J === 1 && NOUVEAU_REEL) { const n = await nouveauReel(page, J); if (n) return n; }
     for (const reseau of RESEAUX) {
       if (type === "story") {
         const b64 = await page.evaluate(async r => { STORY_AUTO = r; try { return slideStory().toDataURL("image/jpeg", .92).split(",")[1]; } finally { STORY_AUTO = null; } }, reseau);
