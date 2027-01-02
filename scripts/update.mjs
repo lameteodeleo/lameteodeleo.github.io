@@ -24,16 +24,25 @@ async function lireSite(chemin, essais) {
 const norm = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’\-]/g, " ").replace(/\s+/g, " ").trim();
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
+// Quota d'Open-Meteo épuisé pour l'heure ou la journée : il est compté par machine, et celles de GitHub sont partagées.
+// Insister ne sert à rien : on s'arrête, et la mise à jour est relancée sur une autre machine (meteo.yml, « relance »).
+// Au 4e essai, on garde l'ancien fonctionnement : ce qui manque est repris de la mise à jour précédente.
+const ESSAI = Math.max(1, parseInt(process.env.ESSAI, 10) || 1), ESSAIS_MAX = 4;
+function quotaEpuise(e) {
+  if (!e.quota || ESSAI >= ESSAIS_MAX) return;
+  console.error(`Quota d'Open-Meteo épuisé sur cette machine (essai ${ESSAI}/${ESSAIS_MAX}) : arrêt immédiat, nouvel essai sur une autre machine.`);
+  process.exit(3);
+}
 async function lireJSON(url, essais = 4) {
   for (let i = 1; i <= essais; i++) {
     try {
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 30000);
       const r = await fetch(url, { headers: UA, signal: ctl.signal }); clearTimeout(to);
-      if (!r.ok) { const err = new Error("HTTP " + r.status + " " + (await r.text()).slice(0, 200)); err.status = r.status; throw err; }
+      if (!r.ok) { const err = new Error("HTTP " + r.status + " " + (await r.text()).slice(0, 200)); err.status = r.status; err.quota = r.status === 429 && /(daily|hourly) api request limit/i.test(err.message); throw err; }
       return await r.json();
     } catch (e) {
       console.warn(`Essai ${i}/${essais} échoué pour ${url.slice(0, 90)}… : ${e.message}`);
-      if (i === essais) throw e;
+      if (i === essais || e.quota) throw e;
       // Trop de demandes en une minute (429) : on attend que le compteur d'Open-Meteo se remette à zéro
       await pause(e.status === 429 ? 65000 : 4000 * i);
     }
@@ -182,14 +191,14 @@ async function previsions(liste) {
     const lot = liste.slice(i, i + 25);
     if (i > 0) await pause(6000); // on étale les demandes pour rester sous la limite par minute d'Open-Meteo
     try { await traiterLot(lot); }
-    catch (e) { console.warn(`Lot ${i / 25 + 1} sans prévisions : ${e.message}`); rates.push([i / 25 + 1, lot]); }
+    catch (e) { quotaEpuise(e); console.warn(`Lot ${i / 25 + 1} sans prévisions : ${e.message}`); if (!e.quota) rates.push([i / 25 + 1, lot]); }
     await pause(1200);
   }
   // Deuxième chance pour les lots en échec (coupure passagère du réseau ou du service)
   for (const [n, lot] of rates) {
     await pause(30000);
     try { await traiterLot(lot); console.log(`Lot ${n} récupéré au second passage`); }
-    catch (e) { console.warn(`Lot ${n} toujours sans prévisions : ${e.message}`); }
+    catch (e) { quotaEpuise(e); console.warn(`Lot ${n} toujours sans prévisions : ${e.message}`); }
   }
 }
 async function traiterLot(lot) {
@@ -205,7 +214,7 @@ async function traiterLot(lot) {
         "&longitude=" + lot.map(x => x.lon.toFixed(4)).join(",") + "&" + PARAMS_MF.toString();
       await pause(3000);
       mf = await lireJSON(urlMF, 2); if (!Array.isArray(mf)) mf = [mf];
-    } catch (e) { console.warn("Modèles Météo-France indisponibles pour ce lot : " + e.message); }
+    } catch (e) { quotaEpuise(e); console.warn("Modèles Météo-France indisponibles pour ce lot : " + e.message); }
     rep.forEach((p, j) => {
       const x = lot[j], d = p.daily, h = p.hourly, c = p.current;
       x.cur = [r1(c.temperature_2m), r1(c.apparent_temperature), c.weather_code, Math.round(c.wind_gusts_10m), c.wind_direction_10m];

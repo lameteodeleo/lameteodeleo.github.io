@@ -12,6 +12,10 @@ on:
         description: "Tester la lecture des mesures horaires de Météo-France (journal seulement)"
         type: boolean
         default: false
+      essai:
+        description: "Numéro de l'essai (rempli par le robot quand il relance une mise à jour)"
+        type: string
+        default: "1"
 
 permissions:
   contents: read
@@ -32,7 +36,9 @@ jobs:
           node-version: 22
       - name: Récupérer les prévisions et préparer le site
         run: node scripts/update.mjs
+        timeout-minutes: 15   # une mise à jour normale prend 2 à 4 minutes : au-delà, elle laisse passer la suivante
         env:
+          ESSAI: ${{ inputs.essai || '1' }}
           MF_VIGILANCE_KEY: ${{ secrets.MF_VIGILANCE_KEY }}
           MF_OBS_KEY: ${{ secrets.MF_OBS_KEY }}
           UMAMI_SHARE_URL: ${{ secrets.UMAMI_SHARE_URL }}
@@ -53,6 +59,25 @@ jobs:
     steps:
       - id: deploiement
         uses: actions/deploy-pages@v5
+
+  # Mise à jour ratée (quota d'Open-Meteo épuisé sur cette machine, blocage…) : nouvel essai 2 minutes plus tard, sur une autre machine.
+  # Quatre essais au plus. Pendant ce temps, l'appli garde les dernières prévisions reçues.
+  relance:
+    needs: construire
+    if: failure() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      actions: write
+    steps:
+      - run: |
+          n=$(( 10#${ESSAI:-1} + 1 ))
+          if [ "$n" -gt 4 ]; then echo "Quatre essais ratés : la prochaine mise à jour prévue prendra le relais."; exit 0; fi
+          sleep 120
+          gh workflow run meteo.yml -R "${{ github.repository }}" --ref main -f essai="$n" && echo "Essai $n demandé"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ESSAI: ${{ inputs.essai }}
 
   # Une mise à jour lancée par l'horloge ne déclenche pas la publication toute seule : on la demande ici
   suite:
