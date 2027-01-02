@@ -83,7 +83,7 @@ const REEL13 = (() => {
     if (t > T1 - .1 && t < T2 + .15) { const u = t - T1, o = 1 - s2, d = -34 * s2, B = P.blague, n = B.chute.length, y0 = n > 2 ? 560 : n > 1 ? 600 : 640, lh = Math.round(B.fs * 1.18); li(x, B.debut, y0, 76, "#fff", o * s3(u / .3), d + (1 - eo(u / .4)) * 60, 1, 700);
       const q = u - 1.25; if (q > 0) B.chute.forEach((l, i) => li(x, l, y0 + 160 + i * lh, B.fs, JAUNE, o * cl(q / .1), d, pop(q / .35))); }
     if (t > T2 - .1) { const u = t - T2, en = v => s3((u - v) / .3), mo = v => (1 - eo((u - v) / .4)) * 60; li(x, "Et chez vous ?", 540, 136, "#fff", en(0), mo(0)); bouton(x, 605, 150, "#fff", "#1D1838", "lameteodeleo.fr", 92, cl((u - .35) / .15), pop((u - .35) / .4));
-      const k = u - .8, re = 1 + (k > .9 && k < 1.5 ? .035 * Math.sin((k - .9) / .6 * Math.PI) : 0); bouton(x, 865, 180, JAUNE, "#433100", "Abonnez-vous", 108, cl(k / .15), pop(k / .45) * re); li(x, "Votre rendez-vous météo du soir", 1145, 58, "#fff", en(1.05), mo(1.05), 1, 700); }
+      const k = u - .8, re = 1 + (k > .9 && k < 1.5 ? .035 * Math.sin((k - .9) / .6 * Math.PI) : 0); bouton(x, 865, 180, JAUNE, "#433100", "Abonnez-vous", 108, cl(k / .15), pop(k / .45) * re); li(x, "Votre rendez-vous météo du soir", 1145, 48, "#fff", en(1.05), mo(1.05), 1, 700); }
     etiquette(x, P.date, 276, 96, 58, 700, "#fff", "#1D1838");   // la date ne bouge jamais : c'est le fil du Reel
   }
   const cv = toile();
