@@ -25,8 +25,8 @@ function resume13(J){
   const raf=mediane13(L,o=>o.m.raf),r5=v=>Math.round(v/5)*5,NO=o=>o.m.deg!=null&&(o.m.deg>=290||o.m.deg<=20);
   const M={m:maj(o=>o.mat),a:maj(o=>o.apm),s:maj(o=>o.soi)},quand=M.m&&M.a&&M.s?"toute la journée":M.m&&M.a?"matin et après-midi":M.a&&M.s?"après-midi et soir":M.m&&M.s?"matin et soir":M.m?"le matin":M.a?"l'après-midi":"";
   // Où : les secteurs où au moins 6 communes sur 10 sont concernées (jamais une commune isolée)
-  const NOM={mc:"Marseille",aix:"Aix",berre:"l'étang de Berre",salon:"Salon",arles:"Arles"};
-  const ou=(f,mot)=>{const z=Object.keys(NOM).filter(k=>{const a=L.filter(o=>o.s===k);return a.length&&a.filter(f).length>=a.length*.6}),autres=L.filter(o=>f(o)&&!z.includes(o.s)).length;
+  const NOM={mc:"Marseille",aix:"Aix",berre:"Berre",salon:"Salon",arles:"Arles"};
+  const ou=(f,mot,seuil=.6)=>{const z=Object.keys(NOM).filter(k=>{const a=L.filter(o=>o.s===k);return a.length&&a.filter(f).length>=a.length*seuil}),autres=L.filter(o=>f(o)&&!z.includes(o.s)).length;
     const gens=L.filter(f).reduce((s,o)=>s+o.p,0)/hab,G=["Marseille","Aix-en-Provence"].filter(n=>{const o=L.find(o=>o.n===n);return o&&f(o)});
     if(!z.length&&gens>=.3&&G.length)return mot+" à "+G.map(n=>n.replace("-en-Provence","")).join(" et ");
     if(!z.length||autres>L.length*.08)return null;const e=z.map(k=>NOM[k]);
@@ -46,7 +46,12 @@ function resume13(J){
     const eauS=o=>(o.mat||o.apm||o.soi)&&o.sur;
     if(M.s)exc="pluie le soir";
     else if(part(eauS)>0)exc=ou(eauS,"averses");
-    if(!exc&&cas!=="vent")exc=ou(o=>o.m.raf>=65,ou(o=>o.m.raf>=65&&NO(o),"x")?"mistral":"vent fort");
+    if(!exc&&cas!=="vent"){
+      // Le vent : d'abord un côté du 13 où il souffle bien plus fort, sinon le mistral quand il concerne la majorité (dès 40 km/h, comme dans l'appli)
+      const W=L.filter(o=>["berre","salon","arles"].includes(o.s)),E=L.filter(o=>["mc","aix"].includes(o.s)),md=l=>mediane13(l,o=>o.m.raf),fo=o=>o.m.raf>=65,mist=l=>l.filter(NO).length>=l.length*.6?"mistral":"vent fort";
+      if(md(W)>=65&&md(E)<55)exc=mist(W)+" à l'ouest";else if(md(E)>=65&&md(W)<55)exc=mist(E)+" à l'est";
+      else{const z=ou(fo,"x");if(z&&!/ à /.test(z))exc=ou(fo,mist(L.filter(fo)))}
+      if(!exc&&maj(o=>o.m.raf>=40&&NO(o)))exc="mistral à "+r5(raf)+" km/h"}
     if(!exc&&cas!=="froid"){if(maj(o=>o.m.min<=0))exc="gel le matin";else{const T=L.filter(o=>!o.cote&&(o.s==="aix"||o.s==="salon"));if(T.filter(o=>o.m.min<=-1).length>=T.length*.6&&L.find(o=>o.n==="Marseille").m.min>0)exc="gel dans les terres"}}
     if(!exc&&cas!=="chaud"){const T=L.filter(o=>!o.cote&&o.s!=="mc");if(T.filter(o=>o.ta>=35).length>=T.length*.6)exc="forte chaleur dans les terres"}
     if(cas==="vent"&&exc&&/averses|pluie/.test(exc)===false)exc=null;
