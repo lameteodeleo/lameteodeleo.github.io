@@ -108,6 +108,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;letter-spacing:-.01em}
 .sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
 .sub{font-size:.85rem;color:var(--muted)}
+#when{font-size:min(.975rem,4.4vw);font-weight:700;color:#fff}   /* la date du jour se lit d'un coup d'œil, sur une ligne même sur un petit téléphone */
 /* hero */
 .hero{--glow:var(--brand);padding:18px 18px 20px;background:radial-gradient(circle at 92% -10%,color-mix(in srgb,var(--glow) 30%,transparent),transparent 58%),var(--surface);display:flex;flex-direction:column;gap:12px}
 .hero[data-t="soleil"],.hero[data-t="nuageux"]{--glow:var(--sun)}
@@ -210,8 +211,8 @@ h2{font-family:var(--f-display);font-size:1.02rem;font-weight:700;margin:0;lette
 .day .ic{display:flex;flex-direction:column;align-items:center;gap:0}
 .days-note{margin:8px 4px 0;font-size:.8rem;color:var(--muted);line-height:1.4}.days-note svg{width:11px;height:11px;color:var(--cool);vertical-align:-1px}
 .day .ic small.nuit{display:inline-flex;align-items:center;gap:2px}.day .ic small.nuit svg{width:11px;height:11px}
-.day .ic small{font-size:.66rem;font-weight:800;color:var(--cool);line-height:1;margin-top:-1px;white-space:nowrap}
-.day .ic small em{display:block;font-style:normal;font-weight:700;font-size:.9em;opacity:.8;margin-top:2px;text-align:center}
+.day .ic small{font-size:.79rem;font-weight:800;color:var(--cool);line-height:1;margin-top:-1px;white-space:nowrap}
+.day .ic small em{display:block;font-style:normal;font-weight:700;font-size:.9em;opacity:.9;margin-top:2px;text-align:center}
 .day .lo{color:var(--muted);text-align:right}.day .lo.gel{color:var(--cool);font-weight:700}
 .day .hi{font-weight:800}
 .bar{position:relative;height:8px;border-radius:4px;background:var(--line)}
