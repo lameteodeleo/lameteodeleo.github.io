@@ -49,7 +49,8 @@ function resume13(J){
     if(!exc&&cas!=="vent"){
       // Le vent : d'abord un côté du 13 où il souffle bien plus fort, sinon le mistral quand il concerne la majorité (dès 40 km/h, comme dans l'appli)
       const W=L.filter(o=>["berre","salon","arles"].includes(o.s)),E=L.filter(o=>["mc","aix"].includes(o.s)),md=l=>mediane13(l,o=>o.m.raf),fo=o=>o.m.raf>=65,mist=l=>l.filter(NO).length>=l.length*.6?"mistral":"vent fort";
-      if(md(W)>=65&&md(E)<55)exc=mist(W)+" à l'ouest";else if(md(E)>=65&&md(W)<55)exc=mist(E)+" à l'est";
+      const mc=l=>mediane(l.map(o=>o.m.raf)),net=(A,B)=>md(A)>=65&&mc(A)>=65&&md(A)-md(B)>=12&&mc(A)-mc(B)>=12;   // vrai pour les habitants ET pour les communes
+      if(net(W,E))exc=mist(W)+" à l'ouest";else if(net(E,W))exc=mist(E)+" à l'est";
       else{const z=ou(fo,"x");if(z&&!/ à /.test(z))exc=ou(fo,mist(L.filter(fo)))}
       if(!exc&&maj(o=>o.m.raf>=40&&NO(o)))exc="mistral à "+r5(raf)+" km/h"}
     if(!exc&&cas!=="froid"){if(maj(o=>o.m.min<=0))exc="gel le matin";else{const T=L.filter(o=>!o.cote&&(o.s==="aix"||o.s==="salon"));if(T.filter(o=>o.m.min<=-1).length>=T.length*.6&&L.find(o=>o.n==="Marseille").m.min>0)exc="gel dans les terres"}}
