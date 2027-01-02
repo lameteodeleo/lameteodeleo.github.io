@@ -11,13 +11,11 @@ const REEL13 = (() => {
   let P = null;
 
   // ---------- Le sourire : les phrases déjà validées, choisies selon le résumé du 13 ----------
-  // La blague du manteau, en trois temps (jours froids, dans le Reel seulement)
-  const MANTEAU = "Il y en a toujours un qui sort sans manteau. Même en grelottant, il dira\u00a0: « J'ai pas froid. »";
   function sourire(R, d) {
     const md = (d.getMonth() + 1) + "-" + d.getDate();
     if (md === "12-25") return "Joyeux Noël à tout le 13\u00a0!";
     if (md === "1-1") return "Bonne année à tout le 13\u00a0!";
-    const S = { ...SOURIRE_13, froid: SOURIRE_13.froid.concat(MANTEAU) }, k = R.titre === "Neige" ? "neige" : R.titre === "Orages" ? "orage" : R.cas === "pluie" ? "pluie" : R.titre === "Mistral" ? "mistral" : R.cas;
+    const S = SOURIRE_13, k = R.titre === "Neige" ? "neige" : R.titre === "Orages" ? "orage" : R.cas === "pluie" ? "pluie" : R.titre === "Mistral" ? "mistral" : R.cas;
     let L = S[k] || S.nuages; if (["soleil", "gris", "nuages"].includes(k) && R.blocs[1][2] <= 9) L = L.concat(S.froid);
     return L[(Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) + Math.floor(L.length / 2)) % L.length];
   }
@@ -31,7 +29,6 @@ const REEL13 = (() => {
     go(0, []); return best && best.L;
   }
   function decouperBlague(s) {
-    if (s === MANTEAU) return { trois: true, debut: "qui sort sans manteau.", chute: ["« J'ai pas froid. »"], fs: 132 };
     const k = s.match(/^(.*?)(\u00a0:|\.)\s+(.+)$/), debut = k ? k[1] + (k[2] === "." ? "" : k[2]) : "", b = k ? cap1(k[3]) : s;
     for (const fs of [112, 102, 92, 84, 76, 68]) { const L = couper(b, fs); if (L && (L.length <= 3 || fs <= 76)) return { debut, chute: L, fs }; }
     return null;
@@ -53,7 +50,7 @@ const REEL13 = (() => {
   function legende(reseau) {
     const { R, date } = P, [m, a, s] = R.blocs, det = R.ligne.replace(/^dans le 13, /, ""), froid = a[2] <= 9 && R.cas !== "pluie" && R.cas !== "vent";
     const E = { pluie: "🌧️", vent: "💨", chaud: "🥵", froid: "🥶", brouillard: "🌫️", soleil: "☀️", gris: "☁️", nuages: "⛅" }, emo = R.titre === "Neige" ? "❄️" : R.titre === "Orages" ? "⛈️" : E[R.cas];
-    const Q = R.titre === "Neige" ? "Et vous, plutôt bonhomme de neige ou chocolat chaud ? 😄" : R.titre === "Orages" ? "Et vous, l'orage, vous le regardez ou vous fermez les volets ? 😄" : R.cas === "pluie" ? "Et vous, plutôt parapluie ou capuche ? 😄" : R.cas === "vent" ? (R.titre === "Mistral" ? "Et vous, le mistral, vous l'aimez ou il vous agace ? 😄" : "Et vous, le vent, vous l'aimez ou il vous agace ? 😄") : froid || R.cas === "froid" ? "Et vous, plutôt manteau ou « j'ai pas froid » ? 😄" : R.cas === "chaud" ? "Et vous, plutôt plage ou volets fermés ? 😄" : R.cas === "soleil" ? "Et vous, plutôt balade ou terrasse ? 😄" : "Et vous, plutôt canapé ou balade ? 😄";
+    const Q = R.titre === "Neige" ? "Et vous, plutôt bonhomme de neige ou chocolat chaud ? 😄" : R.titre === "Orages" ? "Et vous, l'orage, vous le regardez ou vous fermez les volets ? 😄" : R.cas === "pluie" ? "Et vous, plutôt parapluie ou capuche ? 😄" : R.cas === "vent" ? (R.titre === "Mistral" ? "Et vous, le mistral, vous l'aimez ou il vous agace ? 😄" : "Et vous, le vent, vous l'aimez ou il vous agace ? 😄") : froid || R.cas === "froid" ? "Et vous, plutôt gros manteau ou petite veste ? 😄" : R.cas === "chaud" ? "Et vous, plutôt plage ou volets fermés ? 😄" : R.cas === "soleil" ? "Et vous, plutôt balade ou terrasse ? 😄" : "Et vous, plutôt canapé ou balade ? 😄";
     const t = v => String(v) + "°";
     return (P.alerte ? "⚠️ " + P.alerte.replace(/^⚠\u00a0 /, "").replace(/ · /, " ") + ".\n\n" : "") + emo + " " + date + " dans le 13 : " + R.titre.toLowerCase() + ", " + det + ".\n\n🌡️ " + t(m[2]) + " le matin, " + t(a[2]) + " l'après-midi, " + t(s[2]) + " le soir.\n\n" + Q + "\n\n📍 Votre commune, heure par heure : " + (reseau === "facebook" ? "https://lameteodeleo.fr" : "lameteodeleo.fr (lien en bio)") + "\n\n#meteo #bouchesdurhone #marseille #provence #aixenprovence";
   }
@@ -83,13 +80,12 @@ const REEL13 = (() => {
         x.textAlign = "center"; x.fillStyle = "#fff"; x.font = "700 46px " + POL; x.fillText(n, cx, y + 84); tx.clearRect(0, 0, W, H); cIcon(tx, ic, cx - 68, y + 116, 136, true, { sun: JAUNE, hot: "#FF8C82", cloud: "#FFFFFF", rain: "#8FC4FF", wind: "#8FD3FF" }); x.drawImage(tmp, 0, u);
         x.textAlign = "center"; x.fillStyle = "#fff"; x.font = "800 112px " + POL; const k = signe(te), m = x.measureText(k); x.fillText(k, cx + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, y + 358 + u); });
       x.restore(); if (P.alerte) etiquette(x, P.alerte, 1188, 74, 42, 800, "#FFD43B", "#2A2005", a); }
-    if (t > T1 - .1 && t < T2 + .15) { const u = t - T1, o = 1 - s2, d = -34 * s2, B = P.blague, n = B.chute.length, y0 = n > 2 ? 560 : n > 1 ? 600 : 640, lh = Math.round(B.fs * 1.18); if (B.trois) { li(x, "Il y en a toujours un", 530, 92, "#fff", o * s3(u / .3), d + (1 - eo(u / .4)) * 60, 1, 700); li(x, B.debut, 650, 92, "#fff", o * s3((u - .08) / .3), d + (1 - eo((u - .08) / .4)) * 60, 1, 700); } else li(x, B.debut, y0, 76, "#fff", o * s3(u / .3), d + (1 - eo(u / .4)) * 60, 1, 700);
-      if (B.trois) { const en = v => o * s3((u - v) / .3), mo = v => d + (1 - eo((u - v) / .4)) * 60, k = u - 2.05; li(x, "Même en grelottant, il dira\u00a0:", 870, 64, "#fff", en(1.25), mo(1.25), 1, 700); if (k > 0) li(x, B.chute[0], 1040, B.fs, JAUNE, o * cl(k / .1), d, pop(k / .35)); }
-      const q = u - 1.25; if (!B.trois && q > 0) B.chute.forEach((l, i) => li(x, l, y0 + 160 + i * lh, B.fs, JAUNE, o * cl(q / .1), d, pop(q / .35))); }
+    if (t > T1 - .1 && t < T2 + .15) { const u = t - T1, o = 1 - s2, d = -34 * s2, B = P.blague, n = B.chute.length, y0 = n > 2 ? 560 : n > 1 ? 600 : 640, lh = Math.round(B.fs * 1.18); li(x, B.debut, y0, 76, "#fff", o * s3(u / .3), d + (1 - eo(u / .4)) * 60, 1, 700);
+      const q = u - 1.25; if (q > 0) B.chute.forEach((l, i) => li(x, l, y0 + 160 + i * lh, B.fs, JAUNE, o * cl(q / .1), d, pop(q / .35))); }
     if (t > T2 - .1) { const u = t - T2, en = v => s3((u - v) / .3), mo = v => (1 - eo((u - v) / .4)) * 60; li(x, "Et chez vous ?", 540, 136, "#fff", en(0), mo(0)); bouton(x, 605, 150, "#fff", "#1D1838", "lameteodeleo.fr", 92, cl((u - .35) / .15), pop((u - .35) / .4));
       const k = u - .8, re = 1 + (k > .9 && k < 1.5 ? .035 * Math.sin((k - .9) / .6 * Math.PI) : 0); bouton(x, 865, 180, JAUNE, "#433100", "Abonnez-vous", 108, cl(k / .15), pop(k / .45) * re); li(x, "Votre rendez-vous météo du soir", 1145, 58, "#fff", en(1.05), mo(1.05), 1, 700); }
     etiquette(x, P.date, 276, 96, 58, 700, "#fff", "#1D1838");   // la date ne bouge jamais : c'est le fil du Reel
   }
   const cv = toile();
-  return { MANTEAU, duree: T3, plan, legende, controle, decouperBlague, jpeg(t) { image(cv.getContext("2d"), t); return cv.toDataURL("image/jpeg", .94).split(",")[1]; }, polices: () => Promise.all([700, 800].map(w => document.fonts.load(w + ' 60px "Nunito Sans"', "é°3"))) };
+  return { duree: T3, plan, legende, controle, decouperBlague, jpeg(t) { image(cv.getContext("2d"), t); return cv.toDataURL("image/jpeg", .94).split(",")[1]; }, polices: () => Promise.all([700, 800].map(w => document.fonts.load(w + ' 60px "Nunito Sans"', "é°3"))) };
 })();
