@@ -11,7 +11,7 @@ function resume13(J){
     const H=h.map(e=>({t:e[0],k:codeFiable(e[1],e[2],e[5]),pr:e[2],mm:e[5]||0,raf:e[3]||0,dir:e[4]})),S=(a,b)=>H.slice(a,b),eau=l=>l.some(e=>PR(e.k));
     L.push({n:c.n,s:c.s,cote:c.cote,p,m,H,mat:eau(S(0,3)),apm:eau(S(3,6)),soi:eau(S(6,8)),
       sur:H.filter(e=>PR(e.k)).some(e=>e.pr!=null&&e.pr>=70)&&m.pl>=1,
-      tm:(H[0].t+H[1].t)/2,ta:Math.max(H[3].t,H[4].t,H[5].t),ts:(H[6].t+H[7].t)/2,
+      tm:Math.min(H[0].t,H[1].t,H[2].t),ta:Math.max(H[3].t,H[4].t,H[5].t),ts:(H[6].t+H[7].t)/2,
       ciel:moy(S(0,6).map(e=>nb(e.k))),brume:S(0,2).every(e=>e.k===45||e.k===48)})}
   // Sécurité : au moins 95 % des communes et des habitants doivent avoir une prévision complète
   const hab=L.reduce((s,o)=>s+o.p,0),tot=Object.values(HAB13).reduce((s,v)=>s+v,0);
